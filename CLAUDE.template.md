@@ -1,0 +1,119 @@
+# <PROJECT NAME> — Project Conventions
+
+> **How to use this template.** Copy this file to your project root as `CLAUDE.md`, then fill in the
+> `<...>` placeholders and the sections marked _project specific, varies_. The prescriptive lines
+> (TypeScript, npm, Tailwind/shadcn, Drizzle + Neon, Vercel, etc.) are shared across all our projects —
+> keep them. The final line `@~/.claude/bmad/bmad-workflow.md` pulls in the shared BMAD workflow; leave
+> it in place so workflow updates propagate automatically. Everything above that line is yours to edit.
+
+This document is the source of truth for all agents working on this project.
+Read it fully before writing any code.
+
+<One-paragraph description of what this project is and does.>
+
+## Technology Stack
+
+- **Framework**: _project specific, varies_ — <e.g. TanStack Start, Next.js, Remix>
+- **UI library**: _project specific, varies_ — <e.g. React 19>
+- **Language**: TypeScript — always. Never create `.js` or `.jsx` files.
+- **Build tool**: _project specific, varies_ — <e.g. Vite>
+- **Package manager**: **npm** (`package-lock.json` is the committed lockfile). Do not use Bun, pnpm, or Yarn.
+- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`) + shadcn/ui (Radix primitives), CVA for variants
+- **Server state**: _project specific, varies_ — <e.g. TanStack Query>
+- **Server code**: _project specific, varies_ — <e.g. TanStack Start server functions, Express, Hono>
+- **Database**: Drizzle ORM + Neon Postgres. Migrations are versioned via drizzle-kit (`db:generate` + `db:migrate`) and owned solely by the `dba` agent — never `db:push`.
+- **AI runtime** (optional): Anthropic Claude TS SDK — Sonnet for deep reasoning, Haiku for quick/cheap calls.
+- **Auth** (optional): prefer Jose (email + password).
+- **Charts**: Recharts + the `Sparkline` primitive
+- **Animation**: _project specific, varies_ — if used, always honour `prefers-reduced-motion`.
+- **Forms / validation**: react-hook-form + Zod
+- **Icons**: `lucide-react`
+- **Toasts**: `sonner`
+- **Linting**: ESLint (flat config, `eslint.config.js`) with TypeScript + React Hooks plugins
+- **Formatting**: Prettier
+- **Deploy**: Vercel, preview deploys per branch
+
+## File Organisation
+
+Framework-specific directories (routes/pages/server entrypoints) _vary_ — document yours here. The
+following are constant across our projects:
+
+- `src/` — application source. Alias: `@/` resolves to `src/`.
+- `src/components/ui/` — shadcn/ui primitives (generated/managed by the shadcn CLI; `components.json` configures it).
+- `src/lib/` — utilities, types, data access. `*.server.ts` is server-only code.
+- `src/lib/db/schema/` — Drizzle table schemas (one file per table + `index.ts` barrel). **Only the `dba` agent edits these.**
+- `src/lib/db/` — DB client and idempotent seed (`seed.ts`).
+- `drizzle/` — drizzle-kit migration output: generated SQL + `meta/_journal.json`. **Only the `dba` agent edits this; all other agents treat it as read-only.**
+- `src/styles.css` — global styles + the Tailwind v4 `@theme` token block.
+- `docs/specs/` — locked planning artefacts (`architecture.md`, `PRD.md`, etc.). Never modify during implementation.
+- `docs/stories/` — story files. Dev implements from these. Append completion notes only.
+- `docs/qa/` — QA review reports.
+
+## Design System
+
+- Use shadcn/ui primitives from `src/components/ui/` and compose with `cn()` (`src/lib/utils.ts`).
+- Variant-based styling uses `class-variance-authority` (`cva()`). Conditional classes use `clsx`/`cn`.
+- All design tokens live in the `@theme` block in `src/styles.css`. Reference them via Tailwind utilities — avoid raw `style={{ ... }}` and avoid arbitrary values; add a token instead.
+- Icons: import from `lucide-react`.
+
+## API Conventions
+
+- All endpoints and server functions return JSON.
+- Success shape: the resource or collection directly.
+- Error shape (everywhere): `{ ok: false, error: { code: string, message: string } }` — stable error codes, no raw stack traces.
+- Server-only modules use the `.server.ts` suffix and must never be imported into client code.
+
+## Code Style
+
+### TypeScript
+
+- Single quotes for strings in TS/TSX code.
+- Double quotes for JSX attribute values (`className="nav"`).
+- Functional components with explicit prop interfaces.
+- Arrow functions for inline event handlers.
+- **Named exports only — no default exports.**
+- Trailing commas in multiline object literals and arrays.
+- Never use `any`. Use `unknown` and narrow it.
+
+### React Components (when using React)
+
+- Component files use `.tsx`.
+- Define prop interfaces explicitly.
+- Use `cn()` / `clsx` for conditional Tailwind class composition.
+- Use `class-variance-authority` for variant-based styles.
+
+### Tailwind CSS
+
+- Utility classes only. No inline styles.
+- Avoid arbitrary values — add a token to the `@theme` block instead.
+- Extract complex repeated styles into components, not `@apply`.
+
+## Git Conventions
+
+- Branch naming: `feature/short-description`, `fix/short-description`, `chore/short-description`
+- Commit messages: conventional commits format (`feat:`, `fix:`, `chore:`).
+- Never commit directly to `main`.
+- One logical change per commit.
+- **Remote feature branches are auto-deleted by GitHub on merge.** No manual `git push origin --delete` is needed or expected.
+
+## Development Scripts
+
+Run with npm (`npm run <script>`):
+
+- `npm install` — install dependencies (writes/uses `package-lock.json`)
+- `npm run dev` — start the dev server
+- `npm run build` — production build
+- `npm run lint` — ESLint (`eslint .`)
+- `npm run format` — Prettier (`prettier --write .`)
+
+> DB scripts (`dba`-only): `db:generate` (drizzle-kit generate — author a migration from a schema change), `db:migrate` (drizzle-kit migrate — apply pending migrations), `db:seed` (idempotent seed). `db:push` is intentionally **not** used: schema changes ship as versioned migrations, not direct pushes.
+
+## Testing
+
+<Describe the project's test framework and conventions, or state "not yet configured".>
+
+- Unit tests alongside source (`.test.ts` / `.test.tsx`).
+- Prefer testing pure logic and server functions.
+- "Verify before done" means: `npm run build` is green, `npm run lint` is clean, and the story's acceptance criteria pass.
+
+@~/.claude/bmad/bmad-workflow.md
