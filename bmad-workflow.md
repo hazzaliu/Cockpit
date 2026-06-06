@@ -16,17 +16,18 @@ For any non-trivial feature:
 
 1. **PRD** — invoke `pm` to draft `docs/specs/PRD.md`. STOP and surface for user approval.
 2. **Architecture** — invoke `architect` to draft/update `docs/specs/architecture.md`. STOP for user approval.
-3. **Story sharding** — invoke `pm` again to shard approved epics into `docs/stories/story-NNN.md`. STOP for user approval. The **foundational phase must always include a story to build the `/style-guide` page** (owned by `ui-dev`) — it establishes the theme tokens and component showcase that every later front-end story builds on, so it lands before other UI work.
+3. **Story sharding** — invoke `pm` again to shard approved epics into the **Story HQ** (`docs/stories/story-hq.html`) — one story row per story under the relevant **feature section**. Each feature section names the single feature branch that ALL its stories are committed to (work is tracked and branched at the feature level, 1 feature ↔ 1 branch); there are no per-story branches and no per-story `.md` files. STOP for user approval. The **foundational phase must always include a story to build the `/style-guide` page** (owned by `ui-dev`) — it establishes the theme tokens and component showcase that every later front-end story builds on, so it lands before other UI work.
 4. **Implementation loop, per story:**
    - **Route the story by what it touches:**
      - **Front-end** (pages, components, styling, design tokens, UX) → `ui-dev`.
      - **Back-end / logic** (server functions, data wiring, non-UI logic) → `developer`.
      - **Schema / migrations** → `dba` first, then the implementing agent resumes on the same branch.
      - A story spanning layers is handed off on the **same branch** in order (`dba` → `developer` → `ui-dev`), or split into separate stories. Only the agent that owns each layer touches it.
-   - The implementing agent works from the approved story file (commits locally only).
-   - `release` (Mode A) pushes the feature branch to the remote for backup.
+   - The implementing agent works from the approved story (its row in `docs/stories/story-hq.html`) and commits locally only.
+   - `release` (Mode A) pushes the feature branch to the remote for backup. This is a backup push only — it does not deploy anything.
    - `qa` verifies against the story's acceptance criteria.
-   - On QA `APPROVED`: `release` (Mode B) merges the feature branch into main. GitHub auto-deletes the remote branch on merge — no manual deletion needed.
+   - On QA `APPROVED` **and explicit user consent**: `release` (Mode B) merges the feature branch into main. No feature branch merges to main without the user's explicit go-ahead for that specific merge — the user is the release gate. GitHub auto-deletes the remote branch on merge — no manual deletion needed.
+   - **Deployment model is project-defined — check the importing project's `CLAUDE.md`.** The default assumption is that merging to `main` triggers the production deploy and there is no preview environment unless `CLAUDE.md` documents one. Do not wait for, poll for, or attempt to create a preview deployment unless the project explicitly has one. Deploy verification (per `release` Mode B) runs against whatever environment the merge produced — production, by default.
    - On QA `NEEDS CHANGES`: re-invoke the story's implementing agent (`ui-dev` / `developer` / `dba`) with QA's Fix Request, then `release` Mode A, then `qa` again.
    - On QA `BLOCKED` (spec ambiguity): STOP, surface to user. Update PRD/architecture or re-shard the story.
 5. **Wrap** — when all stories are merged, confirm `main` is up to date. GitHub auto-deletes remote feature branches on merge, so no branch cleanup is needed.
@@ -41,6 +42,7 @@ For any non-trivial feature:
 - **Trust QA over Dev** on verification claims. **Trust the spec** over both on requirements.
 - **Branch budget is managed automatically.** GitHub is configured to auto-delete remote branches on merge. No agent needs to run `git push origin --delete` — the ref will already be gone.
 - **Front-end work goes through `ui-dev` only.** Any story that touches the UI — pages, components, styling, design tokens — is implemented by `ui-dev`, never `developer` or `code`. `ui-dev` owns the design system (the `@theme` token block, the shadcn component layer) and the directly-accessible `/style-guide` showcase route. No hand-rolled design tokens are permitted anywhere; the foundational `/style-guide` story is built before other UI stories.
+- **Story↔branch mapping is verified at both ends of every cycle.** Active work is organized into feature sections — one feature branch per section, declared in the Story HQ. At the **start** of a cycle, `pm` audits the HQ so every non-`Done` story sits in a `<!-- FEATURE: feat/<slug> -->` section that names its branch (HQ side); at the **end**, before any push or merge, `release` runs `git worktree list` to confirm all worktrees are clean and free of crash-leftover (locked/stray) worktrees, and confirms the branch in play matches the HQ's declared `Branch:` (git side). Either agent STOPS and surfaces a mismatch rather than proceeding.
 - **Schema and migrations go through `dba` only.** No other agent — `developer`, `code`, `debug`, or the main thread itself — edits the Drizzle schema (the schema directory, default `src/lib/db/schema/`), edits anything under the drizzle-kit output (`drizzle/`, including `meta/_journal.json`), or runs `db:generate` / `db:migrate` / `db:push`. Stories with schema ACs route `dba` first, then `developer` resumes on the same branch (mixed stories). Migration-only work skips the full pipeline and goes straight to `dba`. The point is a versioned, repeatable migration history via stock `drizzle-kit generate` + `migrate` — not ad-hoc `db:push`, which leaves no auditable trail.
 
 ## When to Skip the Pipeline
@@ -71,9 +73,9 @@ For work that doesn't justify the spec overhead, invoke specialists directly:
 
 ## BMAD Agent Behaviour
 
-- **Read `docs/stories/story-NNN.md`** before implementing any task. Never invent requirements.
+- **Read your story's block in `docs/stories/story-hq.html`** (locate `<!-- STORY:NNN START -->`) before implementing any task. Never invent requirements.
 - **Never modify `docs/specs/`** — these are locked planning artefacts. Treat them as read-only.
-- **After completing a task**, append a short completion note to the relevant story file: what changed, files touched, verification results.
+- **After completing a task**, write a short completion note into your story's `IMPL` region in `docs/stories/story-hq.html`: what changed, files touched, verification results.
 - **If a story is ambiguous or has a missing acceptance criterion**, stop and report the gap — do not guess.
 - **No scope creep** — implement exactly what the story specifies. Note anything extra as a follow-up.
 
