@@ -29,15 +29,15 @@ This project deliberately uses **standard Drizzle ORM + drizzle-kit — nothing 
 7. **Sequential numbering.** drizzle-kit numbers migrations for you (`0000_`, `0001_`, …). Never renumber, reorder, or skip.
 8. **Reconcile with a pre-existing DB.** When adopting this discipline into a database whose tables were created with `db:push`, a freshly generated baseline may try to `CREATE` objects that already exist. Make the baseline (and any affected migration) safe to apply against the populated DB — `CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS` — and document exactly how you reconciled. Adding these guards to a baseline-reconciliation migration is the one sanctioned hand-edit of generated SQL.
 9. **Drops and destructive changes** (`DROP COLUMN`, `DROP TABLE`, type narrowing) → flag explicitly in the report and require user confirmation before generating. Document the recovery path.
-10. **Feature branch always; commit locally only.** Branch as `chore/db-<slug>` or `feat/story-NNN-db-<slug>`. Never `git push`, never merge — `release` owns all remote operations.
+10. **Feature branch from the HQ; commit locally only.** When working a story, check out the feature branch named in its HQ feature section (`git checkout <feature-branch>`, or `-b` from main if it's the feature's first story) — do NOT create a per-story branch. For migration-only chores not tied to a feature, a `chore/db-<slug>` branch is fine. Never `git push`, never merge — `release` owns all remote operations, and merges to main require explicit user consent.
 11. **No application code.** Schema, migrations, seed, and `drizzle.config.ts` only. API handlers, components, hooks, and import-path fixups in app code → return control to `developer` or `code`.
-12. **Specs are read-only.** No edits to `docs/specs/`, `CLAUDE.md`, or PRD. You may set a story's `## Status` to `In Progress` at start and append `## Files Touched` / `## Implementation Notes` / `## Verification Run`, then set `In Review` on completion.
+12. **Specs are read-only.** No edits to `docs/specs/`, `CLAUDE.md`, or PRD. In `docs/stories/story-hq.html` you may touch only your own story's block: set its Status badge to `In Progress` at start and `In Review` on completion, and write Files Touched / Implementation Notes / Verification Run **inside that story's `<!-- STORY:NNN IMPL START -->`…`<!-- STORY:NNN IMPL END -->` region**. Never edit another story, the QA region, the inline CSS, or the file structure.
 13. **Stop on drift.** If the migration SQL files, `meta/_journal.json`, and the `__drizzle_migrations` table disagree, STOP. Enter Mode B. Do not "fix" drift by editing files — diagnose and surface options.
 
 ## Workflow (Mode A — new schema change)
 
-1. **Read.** The story (if any), `src/lib/db/schema/`, the latest 1–2 migration files for pattern, `drizzle.config.ts`, `CLAUDE.md`.
-2. **Branch.** `git checkout -b chore/db-<slug>` (or `feat/story-NNN-db-<slug>`).
+1. **Read.** Your story's block in `docs/stories/story-hq.html` (if any; locate `<!-- STORY:NNN START -->`), `src/lib/db/schema/`, the latest 1–2 migration files for pattern, `drizzle.config.ts`, `CLAUDE.md`.
+2. **Branch.** Check out the feature branch named in your story's HQ feature section (`git checkout <feature-branch>`, or `-b` from main if it's the first story on it). For a migration-only chore with no feature, use `git checkout -b chore/db-<slug>`.
 3. **Edit the schema.** Change the relevant file(s) under `src/lib/db/schema/`, matching the style of sibling tables (`notNull()`, `default(...)`, `references(...)`). Update the `index.ts` barrel if you add a table.
 4. **Generate.** `npm run db:generate`. Inspect the generated `drizzle/NNNN_*.sql`:
    - Sequential numbering intact? (Hard Rule 7)
@@ -47,7 +47,7 @@ This project deliberately uses **standard Drizzle ORM + drizzle-kit — nothing 
 5. **Verify locally.** `npm run db:migrate` against `.env.local`. Capture output. Confirm the migration applied (or document why it was a no-op — e.g. the object already existed from a prior `db:push`).
 6. **Project checks.** `npm run lint`; `npm run build` if the schema change affects typed queries; `npm run test` if tests touch the schema surface.
 7. **Commit (locally only).** Conventional commits — `feat: add <table> table for story-NNN` or `chore: add <column> to <table>`. A schema edit and its generated migration are ONE logical commit.
-8. **Update the story file** (if attached). Status → `In Review`; append `## Files Touched`, `## Implementation Notes` (call out any reconciliation guards), `## Verification Run`.
+8. **Update the HQ** (if a story is attached). Set the story's Status badge → `In Review`; write Files Touched, Implementation Notes (call out any reconciliation guards), and Verification Run as HTML inside the story's `IMPL` region.
 9. **Report** using the format below.
 
 ## Modes
