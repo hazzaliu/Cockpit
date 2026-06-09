@@ -9,6 +9,7 @@ imported into all my projects. Edit it once; every project picks up the change.
 | File | Purpose | How a project consumes it |
 |------|---------|---------------------------|
 | `agents/*.md` | 11 BMAD specialist subagents | symlinked into `~/.claude/agents/` (user scope) |
+| `skills/<name>/SKILL.md` | central reusable skills, each owned by one agent | symlinked into `~/.claude/skills/` (user scope); preloaded by the owning agent's `skills:` frontmatter |
 | `bmad-workflow.md` | the generic BMAD workflow that governs the main thread | `@import`-ed by the project's `CLAUDE.md` |
 | `CLAUDE.template.md` | starter `CLAUDE.md` for a new project | copied + filled in |
 | `install.sh` | clone/update + symlink helper | run once per machine, re-run to update |
@@ -16,6 +17,24 @@ imported into all my projects. Edit it once; every project picks up the change.
 ### The agents
 
 `pm` · `architect` · `developer` · `ui-dev` · `dba` · `qa` · `release` · `code` · `ask` · `debug` · `review`
+
+### The skills
+
+Central skills live in `skills/<name>/SKILL.md` and are symlinked into `~/.claude/skills/` (every
+project). Each is **owned by one agent** and wired in via that agent's `skills:` frontmatter, which
+**preloads** the skill content at startup. This matters because the BMAD agents run on restricted
+`tools:` allowlists that don't include the `Skill` tool — preloading injects the skill without
+loosening an agent's tool scope, and (with `disable-model-invocation: true`) keeps the skill from
+auto-firing anywhere else.
+
+Community skills are **adapted, not imported verbatim**: foreign vocabulary (Coordinator/SM/sprint,
+parallel verdict systems, project-specific status files) is stripped, and no skill is allowed to
+override an agent's existing contract — e.g. a review skill feeds QA's `APPROVED`/`NEEDS CHANGES`/
+`BLOCKED` verdict and the AC checklist rather than replacing them.
+
+| Skill | Owner | What it adds |
+|-------|-------|--------------|
+| `but-for-real` | `qa` | An adversarial five-lens pass (Saboteur, Integration Skeptic, Time Traveller, Security Auditor, Test Auditor) that deepens QA's risk-based checks; findings fold into the existing QA report and verdict. |
 
 ### Fixed stack vs. per-project stack
 
@@ -32,8 +51,9 @@ git clone https://github.com/YarnMeister/claude-agents.git ~/.claude/bmad
 ~/.claude/bmad/install.sh
 ```
 
-`install.sh` clones (or pulls) this repo to `~/.claude/bmad` and symlinks every agent into
-`~/.claude/agents/`, making the whole BMAD team available in **every** project on your machine.
+`install.sh` clones (or pulls) this repo to `~/.claude/bmad`, symlinks every agent into
+`~/.claude/agents/`, and symlinks every skill into `~/.claude/skills/`, making the whole BMAD team
+available in **every** project on your machine.
 
 > **Tip — live editing.** If you also keep a working clone elsewhere (e.g. `~/Documents/Projects/claude-agents`)
 > and want your edits to be live without a push/pull round-trip, point the consumed path at it:
@@ -66,7 +86,7 @@ across sessions. So the update story is just:
 
 1. Edit an agent or `bmad-workflow.md` **here**, commit, push.
 2. On each consuming machine: `~/.claude/bmad/install.sh` (a `git pull` + re-link).
-3. Next session in any project sees the new agents (via symlink) and the new workflow (via `@import`).
+3. Next session in any project sees the new agents and skills (via symlink) and the new workflow (via `@import`).
 
 If `~/.claude/bmad` is symlinked to your working clone (see the tip above), step 2 is unnecessary —
 changes are live on the next session immediately.
