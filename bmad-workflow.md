@@ -30,7 +30,7 @@ For any non-trivial feature:
    - **Deployment model is project-defined — check the importing project's `CLAUDE.md`.** The default assumption is that merging to `main` triggers the production deploy and there is no preview environment unless `CLAUDE.md` documents one. Do not wait for, poll for, or attempt to create a preview deployment unless the project explicitly has one. Deploy verification (per `release` Mode B) runs against whatever environment the merge produced — production, by default.
    - On QA `NEEDS CHANGES`: re-invoke the story's implementing agent (`ui-dev` / `developer` / `dba`) with QA's Fix Request, then `release` Mode A, then `qa` again.
    - On QA `BLOCKED` (spec ambiguity): STOP, surface to user. Update PRD/architecture or re-shard the story.
-5. **Wrap** — when all stories are merged, confirm `main` is up to date. GitHub auto-deletes remote feature branches on merge, so no branch cleanup is needed.
+5. **Wrap** — when all stories are merged, confirm `main` is up to date. GitHub auto-deletes remote feature branches on merge, so no branch cleanup is needed. **Optionally run the `reflect-and-learn` retrospective** (once per cycle, never mid-cycle): it reads the session's corrections and the Story HQ, then proposes durable learnings and stops at a human review gate. Approved **project-level** learnings are written to *this project's own* `CLAUDE.md` by `pm`; generic improvements to an agent, this workflow, or a skill are surfaced as **upstream recommendations** for the `claude-agents` template — never auto-written, since the agents and workflow are shared across every project.
 
 ## Hard Rules for the Main Thread
 

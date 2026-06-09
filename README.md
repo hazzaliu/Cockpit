@@ -21,11 +21,17 @@ imported into all my projects. Edit it once; every project picks up the change.
 ### The skills
 
 Central skills live in `skills/<name>/SKILL.md` and are symlinked into `~/.claude/skills/` (every
-project). Each is **owned by one agent** and wired in via that agent's `skills:` frontmatter, which
-**preloads** the skill content at startup. This matters because the BMAD agents run on restricted
-`tools:` allowlists that don't include the `Skill` tool — preloading injects the skill without
-loosening an agent's tool scope, and (with `disable-model-invocation: true`) keeps the skill from
-auto-firing anywhere else.
+project). A skill is wired into the flow one of two ways:
+
+- **Preloaded into an owning agent** via that agent's `skills:` frontmatter, which injects the skill
+  content at startup (e.g. `but-for-real` → `qa`). This matters because the BMAD agents run on
+  restricted `tools:` allowlists that don't include the `Skill` tool — preloading injects the skill
+  without loosening an agent's tool scope.
+- **Invoked from the main thread at a workflow gate**, referenced from `bmad-workflow.md` (e.g.
+  `reflect-and-learn` at the Wrap step). The main thread has the `Skill` tool by default.
+
+Both kinds set `disable-model-invocation: true`, so a skill only runs where it's deliberately wired
+in — never auto-firing in some unrelated context.
 
 Community skills are **adapted, not imported verbatim**: foreign vocabulary (Coordinator/SM/sprint,
 parallel verdict systems, project-specific status files) is stripped, and no skill is allowed to
@@ -35,6 +41,7 @@ override an agent's existing contract — e.g. a review skill feeds QA's `APPROV
 | Skill | Owner | What it adds |
 |-------|-------|--------------|
 | `but-for-real` | `qa` | An adversarial five-lens pass (Saboteur, Integration Skeptic, Time Traveller, Security Auditor, Test Auditor) that deepens QA's risk-based checks; findings fold into the existing QA report and verdict. |
+| `reflect-and-learn` | main thread (Wrap step) | A once-per-cycle, human-gated retrospective. Reads the session's corrections + the Story HQ, proposes durable learnings, and (on approval) has `pm` write project-level ones into the project's own `CLAUDE.md`. Generic improvements are surfaced as upstream recommendations — it never edits the shared template. |
 
 ### Fixed stack vs. per-project stack
 
