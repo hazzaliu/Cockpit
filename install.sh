@@ -4,6 +4,7 @@
 #
 #   - Clones (or pulls) this repo to ~/.claude/bmad
 #   - Symlinks each agent into ~/.claude/agents/ (user scope = available in every project)
+#   - Symlinks each bin/ script into ~/.claude/bin/ (helper scripts the agents call)
 #   - Symlinks each skill into ~/.claude/skills/ (user scope = available in every project)
 #
 # Then, in any project that should use BMAD, add this line to its CLAUDE.md:
@@ -17,6 +18,7 @@ set -euo pipefail
 REPO_URL="${BMAD_REPO_URL:-https://github.com/YarnMeister/claude-agents.git}"
 DEST="${HOME}/.claude/bmad"
 AGENTS_DIR="${HOME}/.claude/agents"
+BIN_DIR="${HOME}/.claude/bin"
 SKILLS_DIR="${HOME}/.claude/skills"
 
 if [ -d "${DEST}/.git" ]; then
@@ -34,6 +36,17 @@ for f in "${DEST}"/agents/*.md; do
   ln -sfn "${f}" "${AGENTS_DIR}/${name}"
   echo "  linked ${name}"
 done
+
+if compgen -G "${DEST}/bin/*.sh" > /dev/null; then
+  mkdir -p "${BIN_DIR}"
+  echo "Linking bin scripts into ${BIN_DIR}…"
+  for f in "${DEST}"/bin/*.sh; do
+    name="$(basename "${f}")"
+    chmod +x "${f}"
+    ln -sfn "${f}" "${BIN_DIR}/${name}"
+    echo "  linked ${name}"
+  done
+fi
 
 if compgen -G "${DEST}/skills/*/" > /dev/null; then
   mkdir -p "${SKILLS_DIR}"

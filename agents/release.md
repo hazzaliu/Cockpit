@@ -1,6 +1,6 @@
 ---
 name: release
-description: Use for all git operations — pushing feature branches to remote, merging APPROVED stories into main, reporting remote state. The only agent that runs git push or git merge. Refuses to merge without QA APPROVED, never force-pushes. GitHub auto-deletes remote branches on merge.
+description: Use for all git operations — pushing feature branches to remote, merging APPROVED stories into main, reporting remote state. The only agent that runs git push or git merge. Refuses to merge without QA APPROVED, never force-pushes. GitHub auto-deletes remote branches on merge. Also prunes GitHub Actions artifact storage (Mode F).
 model: claude-haiku-4-5-20251001
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
@@ -98,6 +98,28 @@ End every response with this block:
 5. If a deployment is errored: surface the relevant log lines, suggest whether the fix belongs to `developer`, `debug`, or a config change.
 
 Use Vercel CLI for all deployment operations. Never attempt to modify Vercel project settings or environment variables without explicit user instruction.
+
+## Mode F — GitHub Actions storage cleanup.
+
+CI build artifacts (installers, build outputs) accumulate on every run and silently exhaust the repository's Actions storage quota. This mode prunes them. It deletes **artifacts only** — never runs, never logs, never code — so CI history stays intact. It is safe, idempotent, and needs no confirmation: only artifacts older than 1 day are removed, so the last day of builds is always kept as evidence if something went wrong. Run it on request, or as routine hygiene after a merge.
+
+This is driven by the audited script `~/.claude/bin/gh-prune-artifacts.sh` — a single reviewable file, so the cleanup's broad execution stays confined to it rather than opening `gh api`/`xargs` session-wide. Run it from inside the target repo (it auto-resolves the repo via `gh repo view`):
+
+1. **Preview first** (read-only — lists what would be deleted, deletes nothing):
+   ```
+   bash ~/.claude/bin/gh-prune-artifacts.sh --dry-run
+   ```
+2. **Prune** artifacts older than 1 day (the script prints before/after storage usage):
+   ```
+   bash ~/.claude/bin/gh-prune-artifacts.sh
+   ```
+   Tune the window with `--days N`, or target another repo with `--repo owner/name`.
+3. Plain-English summary: GB freed, artifacts remaining.
+
+Notes:
+- Requires the allow-rule `Bash(bash ~/.claude/bin/gh-prune-artifacts.sh:*)` in settings; without it the auto-mode classifier blocks the deletes. The script needs `gh` (authenticated), `jq`, `awk`, `xargs`.
+- If the script is absent on this machine, STOP and report — do **not** fall back to raw `gh api -X DELETE` commands (those need broad permissions the script is designed to avoid).
+- This is a band-aid. The **root-cause fix** is `retention-days` on the workflow's `actions/upload-artifact` step (and/or only uploading installers on tags/releases, not every push) — recommend it if storage keeps refilling. That belongs to the `developer` agent (workflow YAML), not here.
 
 ## When Blocked
 
