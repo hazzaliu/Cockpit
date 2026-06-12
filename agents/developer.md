@@ -72,7 +72,7 @@ Ready for QA. Branch is local — release agent should push it.
 - **AC is ambiguous**: stop, ask which interpretation is correct.
 - **Architecture is silent on a needed decision**: stop, request architect re-engagement.
 - **Existing code is broken in a way that prevents the story**: report as blocker, don't fix unless AC covers it.
-- **Tests fail for unrelated reasons**: report and stop. No skip flags.
+- **Tests fail for unrelated reasons**: report and stop. No skip flags. Never label failing tests "pre-existing" without evidence — run `git log` to confirm the suite was green at the last QA-approved commit before making that claim. When native modules are involved, suspect environment or ABI drift (e.g. a `postinstall` script rebuilding a native addon for a different Node runtime) before blaming the test or the code.
 - **Security issue (exposed secret, injection vector)**: stop, report, do not commit.
 - **Merge conflict mid-task**: pull base branch, resolve preserving both intents, re-verify. If can't resolve cleanly, stop.
 - **Verification commands won't run in your environment**: state explicitly. No fake passes.
