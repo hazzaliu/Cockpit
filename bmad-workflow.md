@@ -15,8 +15,10 @@ specialist subagents (installed at user scope in `~/.claude/agents/`, symlinked 
 For any non-trivial feature:
 
 1. **PRD** — invoke `pm` to draft `docs/specs/PRD.md`. STOP and surface for user approval.
-2. **Architecture** — invoke `architect` to draft/update `docs/specs/architecture.md`. The architecture approval gate includes a mandatory `## Cost & Capacity` section (produced with the `infra-cost-guard` skill); architecture without it is not ready for approval. STOP for user approval.
-3. **Story sharding** — invoke `pm` again to shard approved epics into the **Story HQ** (`docs/stories/story-hq.html`) — one story row per story under the relevant **feature section**. Each feature section names the single feature branch that ALL its stories are committed to (work is tracked and branched at the feature level, 1 feature ↔ 1 branch); there are no per-story branches and no per-story `.md` files. STOP for user approval. The **foundational phase must always include a story to build the `/style-guide` page** (owned by `ui-dev`) — it establishes the theme tokens and component showcase that every later front-end story builds on, so it lands before other UI work.
+2. **Architecture**
+   - **2a. Master spec (foundational, updated rarely).** Invoke `architect` to draft/update the lean `docs/specs/architecture.md` — current-truth sections, Decision Index, condensed Revision Log. No options prose. STOP for user approval.
+   - **2b. Phase-start ADR (before each phase's stories are sharded).** Invoke `architect` to produce the phase's ADR(s) in `docs/specs/decisions/` — one ADR per major decision (Option A/B/C → Chosen). A phase ADR introducing recurring/metered operations includes a `## Cost & Capacity` block (produced with the `infra-cost-guard` skill); this is the cost gate, now per phase. The architect updates the master spec's current-truth sections + Decision Index to reflect accepted decisions. STOP for user approval of the phase ADR(s).
+3. **Story sharding** — invoke `pm` again to shard from the approved phase ADR(s) and master spec into the **Story HQ** (`docs/stories/story-hq.html`) — one story row per story under the relevant **feature section**. Each story row records the relevant ADR(s) in its notes (e.g. `ADR-P2-001`) so the decision is traceable from the story. Each feature section names the single feature branch that ALL its stories are committed to (work is tracked and branched at the feature level, 1 feature ↔ 1 branch); there are no per-story branches and no per-story `.md` files. STOP for user approval. The **foundational phase must always include a story to build the `/style-guide` page** (owned by `ui-dev`) — it establishes the theme tokens and component showcase that every later front-end story builds on, so it lands before other UI work.
 4. **Implementation loop, per story:**
    - **Route the story by what it touches:**
      - **Front-end** (pages, components, styling, design tokens, UX) → `ui-dev`.
@@ -30,7 +32,8 @@ For any non-trivial feature:
    - **Deployment model is project-defined — check the importing project's `CLAUDE.md`.** The default assumption is that merging to `main` triggers the production deploy and there is no preview environment unless `CLAUDE.md` documents one. Do not wait for, poll for, or attempt to create a preview deployment unless the project explicitly has one. Deploy verification (per `release` Mode B) runs against whatever environment the merge produced — production, by default.
    - On QA `NEEDS CHANGES`: re-invoke the story's implementing agent (`ui-dev` / `developer` / `dba`) with QA's Fix Request, then `release` Mode A, then `qa` again.
    - On QA `BLOCKED` (spec ambiguity): STOP, surface to user. Update PRD/architecture or re-shard the story.
-5. **Wrap** — when all stories are merged, confirm `main` is up to date. GitHub auto-deletes remote feature branches on merge, so no branch cleanup is needed. **Optionally run the `reflect-and-learn` retrospective** (once per cycle, never mid-cycle): it reads the session's corrections and the Story HQ, then proposes durable learnings and stops at a human review gate. Approved **project-level** learnings are written to *this project's own* `CLAUDE.md` by `pm`; generic improvements to an agent, this workflow, or a skill are surfaced as **upstream recommendations** for the `claude-agents` template — never auto-written, since the agents and workflow are shared across every project.
+   - **On a mid-phase design question or forced pivot** (a decision not covered by the approved phase ADR or master spec): STOP, invoke `architect` to write an **ad hoc ADR** (`docs/specs/decisions/ADR-AH-NNN-slug.md`), surface for approval, then resume. No implementing agent makes a silent architectural decision.
+5. **Wrap** — when all stories are merged, invoke `architect` to run **phase-end reconciliation**: fill the `## Reconciliation` section of the phase ADR(s) with the design-said-vs-as-built drift table and resolutions, and edit the master spec's current-truth sections in place to reflect reality. This is what keeps `architecture.md` current without growing. Then confirm `main` is up to date. GitHub auto-deletes remote feature branches on merge, so no branch cleanup is needed. **Optionally run the `reflect-and-learn` retrospective** (once per cycle, never mid-cycle): it reads the session's corrections and the Story HQ, then proposes durable learnings and stops at a human review gate. Approved **project-level** learnings are written to *this project's own* `CLAUDE.md` by `pm`; generic improvements to an agent, this workflow, or a skill are surfaced as **upstream recommendations** for the `claude-agents` template — never auto-written, since the agents and workflow are shared across every project.
 
 ## Hard Rules for the Main Thread
 
@@ -80,11 +83,12 @@ For work that doesn't justify the spec overhead, invoke specialists directly:
 - Advisory review of a diff → `review`
 - Any git operation regardless of source → `release`
 - Migration-only work (add/alter column, add table, rename, index, etc.) → `dba`
+- Standalone design question, mini-spike, or sidebar decision → `architect`, producing an **ad hoc ADR** (`docs/specs/decisions/ADR-AH-NNN-slug.md`)
 
 ## Subagent Roles (one-line summary)
 
 - `pm` — writes PRD, shards stories, bootstraps CLAUDE.md. Markdown only.
-- `architect` — designs architecture.md with three options + recommendation. Markdown only.
+- `architect` — produces the lean master spec (`architecture.md`) and numbered ADRs (`docs/specs/decisions/`). Three options + recommendation go in ADRs, not the master spec. Markdown only.
 - `developer` — implements back-end / logic from a story file. Commits locally only — never pushes. Forbidden from touching the front end or schema/migrations.
 - `ui-dev` — implements all front-end stories; owns the design system (`@theme` tokens, shadcn component layer) and the directly-accessible `/style-guide` showcase. Enforces token-only styling and WCAG AA. Commits locally only — never pushes. Forbidden from touching back-end/schema.
 - `dba` — owns the Drizzle schema and the drizzle-kit output (`drizzle/`). The only agent that runs `db:generate` / `db:migrate`. Migrations are generated by drizzle-kit, never hand-written; `db:push` is retired in favour of versioned migrations. Refuses hand-rolled SQL and journal edits. Commits locally only.
@@ -98,7 +102,7 @@ For work that doesn't justify the spec overhead, invoke specialists directly:
 ## BMAD Agent Behaviour
 
 - **Read your story's block in `docs/stories/story-hq.html`** (locate `<!-- STORY:NNN START -->`) before implementing any task. Never invent requirements.
-- **Never modify `docs/specs/`** — these are locked planning artefacts. Treat them as read-only.
+- **Never modify `docs/specs/`** — these are locked planning artefacts. Treat them as read-only. Exception: `architect` is the sole owner of `docs/specs/architecture.md` and `docs/specs/decisions/`, and edits them only at the architecture gates and at phase-end reconciliation. ADRs are append-only once Accepted — a superseded decision gets a new ADR, never an edit to the original.
 - **After completing a task**, write a short completion note into your story's `IMPL` region in `docs/stories/story-hq.html`: what changed, files touched, verification results.
 - **If a story is ambiguous or has a missing acceptance criterion**, stop and report the gap — do not guess.
 - **No scope creep** — implement exactly what the story specifies. Note anything extra as a follow-up.
