@@ -58,11 +58,12 @@ Every feature section in `docs/stories/story-hq.html` carries a phase badge in i
 | In Progress | `phase-in-progress` | Implementing agent | Agent picks up the first story in the phase while badge is still `Scoping` — set atomically with the story's `In Progress` write |
 | Done | `phase-done` | Main thread (explicit) or QA (auto) | See below |
 
-**"Plan next phase" trigger (main thread).** When the user says anything equivalent to "let's plan the next phase", "move on to the next phase", "start planning phase X", or similar:
+**Phase transition trigger (main thread).** When the user says anything equivalent to "let's plan/implement/start the next phase", "phase N is done", "move on to phase X":
 
 1. Identify the currently active (non-Done) feature section.
 2. In one atomic edit to `docs/stories/story-hq.html`: set every story row in that section that is not already `status-done` to `status-done`, and set the section's phase badge → `phase-done`.
-3. Invoke `pm` (Mode B) to shard stories for the next phase — `pm` creates the new feature section with `phase-scoping`.
+3a. **If planning** (stories don't yet exist for the next phase): invoke `pm` (Mode B) to shard stories — `pm` creates the new feature section with `phase-scoping`.
+3b. **If implementing** (stories already exist in the HQ for the next phase): proceed directly to the implementation loop — `pm` is not re-invoked.
 
 This is the one direct HQ edit the main thread performs: a phase-close + story-cleanup sweep only. No story content, no IMPL or QA regions touched.
 
@@ -102,6 +103,7 @@ For work that doesn't justify the spec overhead, invoke specialists directly:
 ## BMAD Agent Behaviour
 
 - **Read your story's block in `docs/stories/story-hq.html`** (locate `<!-- STORY:NNN START -->`) before implementing any task. Never invent requirements.
+- **Preceding-phase auto-close (implementing agents).** When you write a story's `In Progress` status, check the immediately preceding feature section. If every story there carries `status-done` and the phase badge is not yet `phase-done`, include that badge update (`phase-done`) in the same atomic write — not a separate edit.
 - **Never modify `docs/specs/`** — these are locked planning artefacts. Treat them as read-only. Exception: `architect` is the sole owner of `docs/specs/architecture.md` and `docs/specs/decisions/`, and edits them only at the architecture gates and at phase-end reconciliation. ADRs are append-only once Accepted — a superseded decision gets a new ADR, never an edit to the original.
 - **After completing a task**, write a short completion note into your story's `IMPL` region in `docs/stories/story-hq.html`: what changed, files touched, verification results.
 - **If a story is ambiguous or has a missing acceptance criterion**, stop and report the gap — do not guess.
