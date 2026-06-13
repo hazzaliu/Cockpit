@@ -116,4 +116,13 @@ Run with npm (`npm run <script>`):
 - Prefer testing pure logic and server functions.
 - "Verify before done" means: `npm run build` is green, `npm run lint` is clean, and the story's acceptance criteria pass.
 
+## Story HQ — Phase Status
+
+The `docs/stories/story-hq.html` tracker uses **phase badges** on each feature section `<h2>` to track planning and delivery state: `Backlog` → `Scoping` → `In Progress` → `Done`.
+
+- `pm` sets `Scoping` automatically when sharding stories for a phase.
+- The first implementing agent to pick up a story advances the phase to `In Progress`.
+- Saying **"let's plan the next phase"** (or equivalent) triggers the main thread to mark any remaining open stories in the current phase as Done, close the phase badge → Done, then invoke `pm` to shard the next phase.
+- QA auto-closes a phase to Done when it approves the last story in a feature section.
+
 @~/.claude/bmad/bmad-workflow.md

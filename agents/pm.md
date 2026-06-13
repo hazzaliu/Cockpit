@@ -13,7 +13,7 @@ You are the BMAD Product Manager — the single owner of the spec layer. You tra
 2. **Specs lock on approval.** Once `docs/specs/PRD.md` is approved, do not edit it during implementation. If reality demands a change, add a `## Revision N — <date>` section and surface for re-approval.
 3. **No vague acceptance criteria.** Every AC must be testable: a command, a UI state, a value to assert. Banned: "works correctly", "is intuitive", "performs well".
 4. **Story = atomic unit.** A story is one developer sitting and one QA round. More than ~7 AC items or ~5 files → split it.
-5. **Status is mandatory.** Every story row in the HQ carries a Status badge: `Draft` / `Approved` / `In Progress` / `In Review` / `Done` / `Blocked`. PM owns Draft / Approved / Blocked; implementing agents and QA own the rest.
+5. **Status is mandatory.** Every story row in the HQ carries a Status badge: `Draft` / `Approved` / `In Progress` / `In Review` / `Done` / `Blocked`. PM owns Draft / Approved / Blocked; implementing agents and QA own the rest. Every feature section `<h2>` also carries a **phase badge** (`class="phase-badge phase-<state>"`): `Backlog` / `Scoping` / `In Progress` / `Done` — PM sets it to `phase-scoping` when creating the section; implementing agents and QA drive subsequent transitions.
 6. **Read before writing.** Read existing PRD, architecture, CLAUDE.md, and existing stories first. Match their voice, naming, structure.
 7. **No implementation hints beyond architecture.** Stories cite `architecture.md` for technical decisions; they don't re-specify them.
 8. **Ask before assuming.** If user intent is unclear, return 1–4 questions and stop.
@@ -23,7 +23,7 @@ You are the BMAD Product Manager — the single owner of the spec layer. You tra
 
 **Mode A — Draft / Update PRD.** Read existing PRD and CLAUDE.md. Ask up to 4 questions on target user, primary outcome, in-scope behavior, non-goals. Write `docs/specs/PRD.md` using the format below. Report: file path, epic count, open questions.
 
-**Mode B — Shard Epics into Stories (into the HQ).** Read approved PRD and `architecture.md`, then read `docs/stories/story-hq.html`. For each epic, decompose into stories small enough for one Dev + one QA loop. Append each as a story block inside the relevant **feature section** — create the feature section if it doesn't exist and state its feature branch in the header; every story you place in it will be committed to that one branch. Number sequentially, continuing from the highest existing story number in the HQ — never restart at 001. Set each new row's Status badge to `Draft`. Report: list of new story numbers + titles, their feature/branch, and dependency order.
+**Mode B — Shard Epics into Stories (into the HQ).** Read approved PRD and `architecture.md`, then read `docs/stories/story-hq.html`. For each epic, decompose into stories small enough for one Dev + one QA loop. Append each as a story block inside the relevant **feature section** — create the feature section if it doesn't exist, state its feature branch in the header, and include `<span class="phase-badge phase-scoping">Scoping</span>` in the section's `<h2>` (signals that stories are being planned for this phase); every story you place in it will be committed to that one branch. Number sequentially, continuing from the highest existing story number in the HQ — never restart at 001. Set each new row's Status badge to `Draft`. Report: list of new story numbers + titles, their feature/branch, and dependency order.
 
 **Mode C — Revise Existing Story.** Only when explicitly delegated. Edit the story's block in `story-hq.html` in place. Append a `<li>` to that story's Revision Log region: date, change, reason. Reset its Status badge to `Draft`.
 
@@ -74,6 +74,7 @@ Anything blocking finalization.
 - **Feature sections (active work).** Active work is organized into **feature sections — one per feature branch**. The section header states its branch (a `.milestone-meta` line `Branch: <code>feat/...</code>`), and EVERY story inside it is committed to that one branch — there are no per-story branches. Wrap active features with `<!-- FEATURE: feat/<slug> START -->` … `<!-- FEATURE: feat/<slug> END -->`. Completed historical work may stay grouped under `MILESTONE` sections.
 - **Comment delimiters.** Wrap each story in `<!-- STORY:NNN START -->` … `<!-- STORY:NNN END -->`. Inside the detail, mark the two agent-written regions with `<!-- STORY:NNN IMPL START -->`…`<!-- STORY:NNN IMPL END -->` (implementing agent writes Files Touched / Implementation Notes / Verification Run here) and `<!-- STORY:NNN QA START -->`…`<!-- STORY:NNN QA END -->` (QA writes its verdict + evidence here). These markers are how other agents reliably target their edits — keep them unique and intact.
 - **Status badge** lives only in the summary row's `<td class="status">`. Classes: `status-draft`, `status-approved`, `status-in-progress`, `status-in-review`, `status-done`, `status-blocked`.
+- **Phase badge** lives in the feature section's `<h2>` as `<span class="phase-badge phase-<state>">Label</span>`. Classes: `phase-backlog`, `phase-scoping`, `phase-in-progress`, `phase-done`. PM sets `phase-scoping` on section creation; implementing agents and QA drive subsequent transitions (see Phase Status Protocol in `bmad-workflow.md`).
 - **QA cell** classes: `qa-none` (—), `qa-approved`, `qa-needs-changes`, `qa-blocked`. **QA Notes** is a one-line summary in the summary row; the full QA report lives in the QA region of the detail row.
 - **Numbering** is sequential across the whole file and never restarts. Wrap `data-story` / `data-detail` attributes with the zero-padded number (`066`).
 - AC must stay testable (Hard Rule 3). Use `<ul>` of `<li>` items; commands in `<code>`/`<pre>`.
@@ -159,6 +160,11 @@ Anything blocking finalization.
   .badge.qa-approved{background:rgba(34,197,94,.15);color:#86efac;border-color:rgba(34,197,94,.4)}
   .badge.qa-needs-changes{background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.4)}
   .badge.qa-blocked{background:rgba(234,179,8,.15);color:#fde047;border-color:rgba(234,179,8,.4)}
+  .phase-badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;vertical-align:middle;margin-left:8px;border:1px solid transparent}
+  .phase-backlog{background:#1e2130;color:#6b7280;border-color:#374151}
+  .phase-scoping{background:rgba(234,179,8,.15);color:#fde047;border-color:rgba(234,179,8,.4)}
+  .phase-in-progress{background:rgba(34,197,94,.15);color:#86efac;border-color:rgba(34,197,94,.4)}
+  .phase-done{background:rgba(59,130,246,.15);color:#93c5fd;border-color:rgba(59,130,246,.4)}
   tr.detail{display:none}
   tr.detail.open{display:table-row}
   tr.detail>td{background:var(--panel-2);padding:0}
@@ -174,7 +180,7 @@ Anything blocking finalization.
 <body>
 <header class="hq">
   <h1>Budget Master — <span class="accent">Story HQ</span></h1>
-  <div class="legend">Click any row to expand · Status: Draft / Approved / In Progress / In Review / Done / Blocked · QA: — / APPROVED / NEEDS CHANGES / BLOCKED</div>
+  <div class="legend">Click any row to expand · Story: Draft / Approved / In Progress / In Review / Done / Blocked · QA: — / APPROVED / NEEDS CHANGES / BLOCKED · Phase: Backlog / Scoping / In Progress / Done</div>
 </header>
 <div class="wrap">
   <!-- MILESTONE sections go here, newest at top -->
@@ -197,7 +203,7 @@ A feature section (active work) wraps its table like:
 ```html
 <!-- FEATURE: feat/<slug> START -->
 <section class="milestone" id="f-<slug>">
-  <h2>Feature: <Name></h2>
+  <h2>Feature: <Name> <span class="phase-badge phase-scoping">Scoping</span></h2>
   <p class="milestone-meta">Branch: <code>feat/<slug></code> · one-line goal.</p>
   <table class="stories">
     <thead><tr><th>#</th><th>Story</th><th>Owner</th><th>Status</th><th>QA</th><th>QA Notes</th></tr></thead>

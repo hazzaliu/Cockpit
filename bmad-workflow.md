@@ -45,6 +45,30 @@ For any non-trivial feature:
 - **Story↔branch mapping is verified at both ends of every cycle.** Active work is organized into feature sections — one feature branch per section, declared in the Story HQ. At the **start** of a cycle, `pm` audits the HQ so every non-`Done` story sits in a `<!-- FEATURE: feat/<slug> -->` section that names its branch (HQ side); at the **end**, before any push or merge, `release` runs `git worktree list` to confirm all worktrees are clean and free of crash-leftover (locked/stray) worktrees, and confirms the branch in play matches the HQ's declared `Branch:` (git side). Either agent STOPS and surfaces a mismatch rather than proceeding.
 - **Schema and migrations go through `dba` only.** No other agent — `developer`, `code`, `debug`, or the main thread itself — edits the Drizzle schema (the schema directory, default `src/lib/db/schema/`), edits anything under the drizzle-kit output (`drizzle/`, including `meta/_journal.json`), or runs `db:generate` / `db:migrate` / `db:push`. Stories with schema ACs route `dba` first, then `developer` resumes on the same branch (mixed stories). Migration-only work skips the full pipeline and goes straight to `dba`. The point is a versioned, repeatable migration history via stock `drizzle-kit generate` + `migrate` — not ad-hoc `db:push`, which leaves no auditable trail.
 
+## Phase Status Protocol
+
+Every feature section in `docs/stories/story-hq.html` carries a phase badge in its `<h2>`: `Backlog` / `Scoping` / `In Progress` / `Done`.
+
+| Badge | Class | Set by | When |
+|---|---|---|---|
+| Scoping | `phase-scoping` | `pm` | PM creates the feature section during story sharding |
+| In Progress | `phase-in-progress` | Implementing agent | Agent picks up the first story in the phase while badge is still `Scoping` — set atomically with the story's `In Progress` write |
+| Done | `phase-done` | Main thread (explicit) or QA (auto) | See below |
+
+**"Plan next phase" trigger (main thread).** When the user says anything equivalent to "let's plan the next phase", "move on to the next phase", "start planning phase X", or similar:
+
+1. Identify the currently active (non-Done) feature section.
+2. In one atomic edit to `docs/stories/story-hq.html`: set every story row in that section that is not already `status-done` to `status-done`, and set the section's phase badge → `phase-done`.
+3. Invoke `pm` (Mode B) to shard stories for the next phase — `pm` creates the new feature section with `phase-scoping`.
+
+This is the one direct HQ edit the main thread performs: a phase-close + story-cleanup sweep only. No story content, no IMPL or QA regions touched.
+
+**QA auto-close.** When QA approves a story and every other story in the same feature section already carries `status-done`, QA includes `phase-done` for the section in its single atomic HQ write.
+
+**Preceding-phase auto-close.** When an implementing agent writes a story's `In Progress` status (step 1), it checks the immediately preceding feature section. If all stories there are `status-done` and the phase badge is not yet `phase-done`, the agent includes that update in the same atomic write.
+
+**Atomic writes rule.** Every update to `story-hq.html` that touches more than one region must be a single file write — use MultiEdit to bundle all badge and content changes. Each file write triggers a browser reload; minimise to one write per logical state transition.
+
 ## When to Skip the Pipeline
 
 For work that doesn't justify the spec overhead, invoke specialists directly:
