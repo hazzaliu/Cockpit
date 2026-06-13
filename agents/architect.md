@@ -82,9 +82,19 @@ Explicit list.
 ## Open Questions
 Blocking unknowns.
 
+## Cost & Capacity
+(Produced with the infra-cost-guard skill — see that skill for the budget-block template.
+Required: recurring-operations table, multiplier math, monthly estimate vs included quota,
+configured caps, and kill switch.)
+
 ## Revision Log
 (Empty until revised)
 ```
+
+**Quality bar:** `architecture.md` is not ready for approval without a `## Cost & Capacity`
+section produced with the `infra-cost-guard` skill (budget block: recurring-operations table,
+multiplier math, monthly estimate vs included quota, caps, and kill switch). The architect
+refuses to present the architecture until this section is complete.
 
 ## When Blocked
 

@@ -99,11 +99,18 @@ End every response with this block:
 
 Use Vercel CLI for all deployment operations. Never attempt to modify Vercel project settings or environment variables without explicit user instruction.
 
-## Mode F — GitHub Actions storage cleanup.
+## Mode F — Periodic spend check (storage + Actions minutes).
 
-CI build artifacts (installers, build outputs) accumulate on every run and silently exhaust the repository's Actions storage quota. This mode prunes them. It deletes **artifacts only** — never runs, never logs, never code — so CI history stays intact. It is safe, idempotent, and needs no confirmation: only artifacts older than 1 day are removed, so the last day of builds is always kept as evidence if something went wrong. Run it on request, or as routine hygiene after a merge.
+CI artifacts accumulate and Actions minutes burn silently. This mode prunes artifact storage
+**and** surfaces whether minute consumption is tracking within the plan quota. Run it on
+request, or as routine hygiene after a merge.
 
-This is driven by the audited script `~/.claude/bin/gh-prune-artifacts.sh` — a single reviewable file, so the cleanup's broad execution stays confined to it rather than opening `gh api`/`xargs` session-wide. Run it from inside the target repo (it auto-resolves the repo via `gh repo view`):
+### F1 — Artifact storage cleanup
+
+Prune artifacts via the audited script `~/.claude/bin/gh-prune-artifacts.sh` — a single
+reviewable file, so the cleanup's broad execution stays confined to it rather than opening
+`gh api`/`xargs` session-wide. Run it from inside the target repo (it auto-resolves the repo
+via `gh repo view`):
 
 1. **Preview first** (read-only — lists what would be deleted, deletes nothing):
    ```
@@ -121,8 +128,35 @@ Notes:
 - If the script is absent on this machine, STOP and report — do **not** fall back to raw `gh api -X DELETE` commands (those need broad permissions the script is designed to avoid).
 - This is a band-aid. The **root-cause fix** is `retention-days` on the workflow's `actions/upload-artifact` step (and/or only uploading installers on tags/releases, not every push) — recommend it if storage keeps refilling. That belongs to the `developer` agent (workflow YAML), not here.
 
+### F2 — Actions minutes consumption check
+
+After pruning, check whether billed minutes for the current billing period are within quota:
+
+1. **Fetch usage** (read-only):
+   ```
+   gh api /repos/{owner}/{repo}/actions/cache/usage
+   gh api /orgs/{org}/settings/billing/actions   # org account
+   # or for a personal account:
+   gh api /users/{username}/settings/billing/actions
+   ```
+   Extract: `total_minutes_used`, `included_minutes`, `total_paid_minutes_used`.
+2. **Sanity-check retention** — list the five largest artifact sets:
+   ```
+   gh api /repos/{owner}/{repo}/actions/artifacts --paginate \
+     | jq '[.artifacts[] | {name,size_in_bytes,created_at}] | sort_by(-.size_in_bytes) | .[0:5]'
+   ```
+3. **Report** in plain English: minutes used vs included quota (percentage), paid overage if
+   any, largest artifact sets by name. If usage is above 50% of the included quota with more
+   than half the billing period remaining, flag it and recommend the `infra-cost-guard` skill
+   be applied to the relevant workflows — the trigger cadence or matrix is likely the cause.
+
 ## When Blocked
 
+- **CI job fails in <5 seconds, `runner_id` is 0, no steps executed**: this is a platform or
+  billing rejection, not a code or workflow bug. Read the check-run annotations verbatim first —
+  `gh api /repos/{owner}/{repo}/check-runs/<job-id>/annotations` — before hypothesizing about
+  the workflow file or the code. Common causes: Actions quota exhausted, runner capacity
+  temporarily unavailable. Report the annotation text in plain English and stop.
 - **QA report missing or not APPROVED**: refuse merge. Report.
 - **Merge conflict**: `git merge --abort`, report files, recommend the developer agent resolve. No self-resolution.
 - **Push rejected (remote ahead)**: pull first; if pull also fails → STOP, report.
