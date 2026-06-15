@@ -86,6 +86,59 @@ cp ~/.claude/bmad/CLAUDE.template.md ./CLAUDE.md
 
 That single line pulls the shared workflow into the project's context at every session launch.
 
+## Consuming via git submodule (desktop **and** Claude Code on the web)
+
+The per-machine `install.sh` + `~/.claude/` symlinks above only exist on a machine where
+you've run the installer. **Ephemeral cloud containers (Claude Code on the web / mobile) never
+run it**, so `~/.claude/bmad`, the agent symlinks, and the `@~/.claude/bmad/...` import are all
+absent there. To make the team available in those environments too, vendor this repo into the
+project as a **git submodule** and surface it through **project-scope** `.claude/`:
+
+```bash
+# in the consuming project, at its repo root
+git submodule add ../claude-agents.git .bmad      # relative url — see note below
+mkdir -p .claude
+ln -s ../.bmad/agents .claude/agents              # project-scope agents (recursive discovery)
+ln -s ../.bmad/skills .claude/skills              # project-scope skills
+```
+
+Then point the project's `CLAUDE.md` import at the submodule (project-relative, resolves in any
+checkout):
+
+```markdown
+@.bmad/bmad-workflow.md
+```
+
+**Use a *relative* submodule url** (`../claude-agents.git`, recorded in `.gitmodules`). Git
+resolves it against the superproject's own remote, so it works whether the project is cloned over
+plain `github.com` or through an authenticated proxy (as cloud/CI environments do) — no hard-coded
+host, no separate credentials.
+
+**Claude Code on the web does not auto-initialize submodules**, so `.bmad/` (and the symlinks into
+it) come up empty unless something runs `git submodule update --init` *before* Claude scans
+`.claude/agents/`. Add a tiny init script to the project and wire it up two ways:
+
+```bash
+# .claude/setup.sh  (idempotent)
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+[ -f .gitmodules ] && git submodule update --init --recursive
+```
+
+- **Web:** set `bash .claude/setup.sh` as the environment's **Setup script** (runs before Claude
+  launches — the only place that guarantees agents exist for that session's discovery).
+- **Everywhere:** add a `SessionStart` hook in `.claude/settings.json` that runs the same script,
+  as a committed backstop:
+
+  ```json
+  { "hooks": { "SessionStart": [ { "hooks": [ { "type": "command", "command": "bash .claude/setup.sh" } ] } ] } }
+  ```
+
+Trade-off vs. the symlink-install approach: a submodule **pins to a commit**, so updates are not
+live — bump them deliberately with `git submodule update --remote .bmad && git commit` (see below).
+That is also its upside: every machine and every cloud session gets the *same* pinned agents.
+
 ## How updates propagate (the whole point)
 
 `@import` is re-expanded **every time a Claude Code session starts** — it is not pinned or cached
@@ -97,6 +150,15 @@ across sessions. So the update story is just:
 
 If `~/.claude/bmad` is symlinked to your working clone (see the tip above), step 2 is unnecessary —
 changes are live on the next session immediately.
+
+**For projects consuming via submodule**, the update story is instead:
+
+1. Edit an agent or `bmad-workflow.md` **here**, commit, push to `main`.
+2. In the consuming project: `git submodule update --remote .bmad && git commit -m "chore: bump BMAD agents"` and push.
+3. Next session — desktop or cloud — checks out the bumped commit and sees the new agents/skills/workflow.
+
+This is the only approach that reaches **Claude Code on the web**, at the cost of an explicit bump
+commit per project (submodules pin to a commit rather than tracking a moving branch).
 
 ## Managing project-specific `CLAUDE.md` content
 

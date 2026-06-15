@@ -125,4 +125,19 @@ The `docs/stories/story-hq.html` tracker uses **phase badges** on each feature s
 - Saying **"let's plan the next phase"** (or equivalent) triggers the main thread to mark any remaining open stories in the current phase as Done, close the phase badge → Done, then invoke `pm` to shard the next phase.
 - QA auto-closes a phase to Done when it approves the last story in a feature section.
 
+## BMAD Workflow
+
+<!--
+  Choose how this project consumes the shared BMAD team, then keep ONE import line below:
+
+  A) Per-machine install (desktop only — install.sh symlinks into ~/.claude):
+        @~/.claude/bmad/bmad-workflow.md
+
+  B) Git submodule (works on desktop AND Claude Code on the web — recommended):
+        Add claude-agents as a submodule at .bmad with a relative url (../claude-agents.git),
+        symlink .claude/agents -> ../.bmad/agents and .claude/skills -> ../.bmad/skills,
+        add .claude/setup.sh + a SessionStart hook to init the submodule, then use:
+        @.bmad/bmad-workflow.md
+        (Full recipe: README "Consuming via git submodule".)
+-->
 @~/.claude/bmad/bmad-workflow.md
