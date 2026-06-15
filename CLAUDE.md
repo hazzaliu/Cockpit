@@ -9,8 +9,8 @@ This repo is **not a project**. It is the central, reusable source of truth for 
 - `skills/<name>/SKILL.md` — central, reusable skills symlinked into `~/.claude/skills/` (user scope = every project). A skill is wired in either by **preloading into an owning agent** via that agent's `skills:` frontmatter (e.g. `but-for-real` → `qa`, so a restricted-tools agent can use it without exposing the `Skill` tool), or by being **invoked from the main thread at a workflow gate** referenced in `bmad-workflow.md` (e.g. `reflect-and-learn` at Wrap). All skills set `disable-model-invocation: true` so they only run where deliberately wired in. Adapt skills to the BMAD flow rather than importing community skills verbatim: strip foreign vocabulary (Coordinator/SM/sprint), never let a skill override an agent's existing contract or write to the shared template, and keep them generic.
 - `bmad-workflow.md` — the generic BMAD workflow that governs the main chat thread. Downstream projects pull this in via `@~/.claude/bmad/bmad-workflow.md` in their own `CLAUDE.md`.
 - `CLAUDE.template.md` — the starter a new project copies to its root as `CLAUDE.md` and fills in.
-- `install.sh` — clones/updates this repo to `~/.claude/bmad` and (re)creates the agent **and skill** symlinks.
-- `README.md` — full setup + update instructions.
+- `install.sh` — clones/updates this repo to `~/.claude/bmad` and (re)creates the agent **and skill** symlinks. Desktop only — ephemeral cloud containers (Claude Code on the web) never run it.
+- `README.md` — full setup + update instructions, including **consuming this repo as a git submodule** (the only approach that also reaches Claude Code on the web/mobile).
 
 ## Prescriptive vs. forgiving stack
 
