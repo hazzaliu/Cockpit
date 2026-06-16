@@ -18,14 +18,15 @@ For any non-trivial feature:
 2. **Architecture**
    - **2a. Master spec (foundational, updated rarely).** Invoke `architect` to draft/update the lean `docs/specs/architecture.md` — current-truth sections, Decision Index, condensed Revision Log. No options prose. STOP for user approval.
    - **2b. Phase-start ADR (before each phase's stories are sharded).** Invoke `architect` to produce the phase's ADR(s) in `docs/specs/decisions/` — one ADR per major decision (Option A/B/C → Chosen). A phase ADR introducing recurring/metered operations includes a `## Cost & Capacity` block (produced with the `infra-cost-guard` skill); this is the cost gate, now per phase. The architect updates the master spec's current-truth sections + Decision Index to reflect accepted decisions. STOP for user approval of the phase ADR(s).
-3. **Story sharding** — invoke `pm` again to shard from the approved phase ADR(s) and master spec into the **Story HQ** (`docs/stories/story-hq.html`) — one story row per story under the relevant **feature section**. Each story row records the relevant ADR(s) in its notes (e.g. `ADR-P2-001`) so the decision is traceable from the story. Each feature section names the single feature branch that ALL its stories are committed to (work is tracked and branched at the feature level, 1 feature ↔ 1 branch); there are no per-story branches and no per-story `.md` files. STOP for user approval. The **foundational phase must always include a story to build the `/style-guide` page** (owned by `ui-dev`) — it establishes the theme tokens and component showcase that every later front-end story builds on, so it lands before other UI work.
+3. **Story sharding** — invoke `pm` again to shard from the approved phase ADR(s) and master spec into the **Story HQ** (`docs/stories/story-map.html`) — one story row per story under the relevant **feature section**. Each story row records the relevant ADR(s) in its notes (e.g. `ADR-P2-001`) so the decision is traceable from the story. Each feature section names the single feature branch that ALL its stories are committed to (work is tracked and branched at the feature level, 1 feature ↔ 1 branch); there are no per-story branches and no per-story `.md` files. STOP for user approval. The **foundational phase must always include a story to build the `/style-guide` page** (owned by `ui-dev`) — it establishes the theme tokens and component showcase that every later front-end story builds on, so it lands before other UI work.
+   - When creating a feature section, `pm` also seeds a **Manual Test Plan** section (`<section class="manual-tests">`) after the story rows, containing a draft list of **high-level, user-facing smoke steps** derived from the phase ADR / PRD — flows a human walks through to confirm the feature works end-to-end. Steps are user-facing ("open the app and do X"), not per-AC technical checks. Result state (Pass/Fail, comments) is client-side only; `pm` never authors or edits result controls.
 4. **Implementation loop, per story:**
    - **Route the story by what it touches:**
      - **Front-end** (pages, components, styling, design tokens, UX) → `ui-dev`.
      - **Back-end / logic** (server functions, data wiring, non-UI logic) → `developer`.
      - **Schema / migrations** → `dba` first, then the implementing agent resumes on the same branch.
      - A story spanning layers is handed off on the **same branch** in order (`dba` → `developer` → `ui-dev`), or split into separate stories. Only the agent that owns each layer touches it.
-   - The implementing agent works from the approved story (its row in `docs/stories/story-hq.html`) and commits locally only.
+   - The implementing agent works from the approved story (its row in `docs/stories/story-map.html`) and commits locally only.
    - `release` (Mode A) pushes the feature branch to the remote for backup. This is a backup push only — it does not deploy anything.
    - `qa` verifies against the story's acceptance criteria.
    - On QA `APPROVED` **and explicit user consent**: `release` (Mode B) merges the feature branch into main. No feature branch merges to main without the user's explicit go-ahead for that specific merge — the user is the release gate. GitHub auto-deletes the remote branch on merge — no manual deletion needed.
@@ -34,6 +35,7 @@ For any non-trivial feature:
    - On QA `BLOCKED` (spec ambiguity): STOP, surface to user. Update PRD/architecture or re-shard the story.
    - **On a mid-phase design question or forced pivot** (a decision not covered by the approved phase ADR or master spec): STOP, invoke `architect` to write an **ad hoc ADR** (`docs/specs/decisions/ADR-AH-NNN-slug.md`), surface for approval, then resume. No implementing agent makes a silent architectural decision.
 5. **Wrap** — when all stories are merged, invoke `architect` to run **phase-end reconciliation**: fill the `## Reconciliation` section of the phase ADR(s) with the design-said-vs-as-built drift table and resolutions, and edit the master spec's current-truth sections in place to reflect reality. This is what keeps `architecture.md` current without growing. Then confirm `main` is up to date. GitHub auto-deletes remote feature branches on merge, so no branch cleanup is needed. **Optionally run the `reflect-and-learn` retrospective** (once per cycle, never mid-cycle): it reads the session's corrections and the Story HQ, then proposes durable learnings and stops at a human review gate. Approved **project-level** learnings are written to *this project's own* `CLAUDE.md` by `pm`; generic improvements to an agent, this workflow, or a skill are surfaced as **upstream recommendations** for the `claude-agents` template — never auto-written, since the agents and workflow are shared across every project.
+   - `architect` also reconciles the **Manual Test Plan** steps against what actually shipped — pruning steps for cut/changed features, adding steps for emerged ones — editing only the step *descriptions* in the `manual-tests` section. This is part of the same reconciliation commit. `architect` never touches Pass/Fail or comment controls (those carry no markup state).
 
 ## Hard Rules for the Main Thread
 
@@ -50,7 +52,7 @@ For any non-trivial feature:
 
 ## Phase Status Protocol
 
-Every feature section in `docs/stories/story-hq.html` carries a phase badge in its `<h2>`: `Backlog` / `Scoping` / `In Progress` / `Done`.
+Every feature section in `docs/stories/story-map.html` carries a phase badge in its `<h2>`: `Backlog` / `Scoping` / `In Progress` / `Done`.
 
 | Badge | Class | Set by | When |
 |---|---|---|---|
@@ -61,7 +63,7 @@ Every feature section in `docs/stories/story-hq.html` carries a phase badge in i
 **Phase transition trigger (main thread).** When the user says anything equivalent to "let's plan/implement/start the next phase", "phase N is done", "move on to phase X":
 
 1. Identify the currently active (non-Done) feature section.
-2. In one atomic edit to `docs/stories/story-hq.html`: set every story row in that section that is not already `status-done` to `status-done`, and set the section's phase badge → `phase-done`.
+2. In one atomic edit to `docs/stories/story-map.html`: set every story row in that section that is not already `status-done` to `status-done`, and set the section's phase badge → `phase-done`.
 3a. **If planning** (stories don't yet exist for the next phase): invoke `pm` (Mode B) to shard stories — `pm` creates the new feature section with `phase-scoping`.
 3b. **If implementing** (stories already exist in the HQ for the next phase): proceed directly to the implementation loop — `pm` is not re-invoked.
 
@@ -71,7 +73,7 @@ This is the one direct HQ edit the main thread performs: a phase-close + story-c
 
 **Preceding-phase auto-close.** When an implementing agent writes a story's `In Progress` status (step 1), it checks the immediately preceding feature section. If all stories there are `status-done` and the phase badge is not yet `phase-done`, the agent includes that update in the same atomic write.
 
-**Atomic writes rule.** Every update to `story-hq.html` that touches more than one region must be a single file write — use MultiEdit to bundle all badge and content changes. Each file write triggers a browser reload; minimise to one write per logical state transition.
+**Atomic writes rule.** Every update to `story-map.html` that touches more than one region must be a single file write — use MultiEdit to bundle all badge and content changes. Each file write triggers a browser reload; minimise to one write per logical state transition.
 
 ## When to Skip the Pipeline
 
@@ -102,10 +104,10 @@ For work that doesn't justify the spec overhead, invoke specialists directly:
 
 ## BMAD Agent Behaviour
 
-- **Read your story's block in `docs/stories/story-hq.html`** (locate `<!-- STORY:NNN START -->`) before implementing any task. Never invent requirements.
+- **Read your story's block in `docs/stories/story-map.html`** (locate `<!-- STORY:NNN START -->`) before implementing any task. Never invent requirements.
 - **Preceding-phase auto-close (implementing agents).** When you write a story's `In Progress` status, check the immediately preceding feature section. If every story there carries `status-done` and the phase badge is not yet `phase-done`, include that badge update (`phase-done`) in the same atomic write — not a separate edit.
 - **Never modify `docs/specs/`** — these are locked planning artefacts. Treat them as read-only. Exception: `architect` is the sole owner of `docs/specs/architecture.md` and `docs/specs/decisions/`, and edits them only at the architecture gates and at phase-end reconciliation. ADRs are append-only once Accepted — a superseded decision gets a new ADR, never an edit to the original.
-- **After completing a task**, write a short completion note into your story's `IMPL` region in `docs/stories/story-hq.html`: what changed, files touched, verification results.
+- **After completing a task**, write a short completion note into your story's `IMPL` region in `docs/stories/story-map.html`: what changed, files touched, verification results.
 - **If a story is ambiguous or has a missing acceptance criterion**, stop and report the gap — do not guess.
 - **No scope creep** — implement exactly what the story specifies. Note anything extra as a follow-up.
 
