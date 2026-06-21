@@ -5,7 +5,7 @@ VS Code's [`chatLanguageModels.json`](https://code.visualstudio.com/docs) so a w
 can point VS Code's chat at Portkey-routed models without anyone hand-editing JSON or
 pasting their API key onto the screen.
 
-It ships a template with a `__PORTKEY_API_KEY__` placeholder, prompts for the key with a
+It ships a template with a `<API-KEY-PLACEHOLDER>` token, prompts for the key with a
 hidden terminal prompt, substitutes + validates, and writes the file to the right place
 for the current OS.
 
@@ -14,7 +14,7 @@ for the current OS.
 | File | Purpose |
 |------|---------|
 | `install_portkey_models.py` | The installer (Python 3.10+, stdlib only). |
-| `chatLanguageModels.template.json` | The provider template with the `__PORTKEY_API_KEY__` placeholder. Edit the non-secret fields (model ids, token limits, virtual key) to match your Portkey contract. |
+| `chatLanguageModels.template.json` | The provider template with the `<API-KEY-PLACEHOLDER>` token. Edit the non-secret fields (model ids, urls, apiType, token limits) to match your Portkey contract. |
 
 ## Usage
 
@@ -56,27 +56,25 @@ With `--product insiders`, `Code` becomes `Code - Insiders`.
 
 ## Editing the template
 
-The installer only fills the **secret** placeholder `__PORTKEY_API_KEY__`. Everything else
-is plain config you edit directly in `chatLanguageModels.template.json`:
+The installer only fills the **secret** placeholder `<API-KEY-PLACEHOLDER>` (which appears
+in every model's `requestHeaders["x-portkey-api-key"]`). Everything else is plain config you
+edit directly in `chatLanguageModels.template.json`:
 
-- `id` / `name` — the model slug Portkey routes and its VS Code display name.
-- `url` — your Portkey gateway base URL (`https://api.portkey.ai/v1` by default).
-- `apiType` — the API contract VS Code should speak (`openai` for Portkey's
-  OpenAI-compatible gateway).
+- `id` / `name` — the Portkey-routed model slug (e.g.
+  `@bedrock-usw2-nonprod/global.anthropic.claude-opus-4-8`) and its VS Code display name.
+- `url` — the Portkey endpoint for that provider's API surface, e.g.
+  `https://api.portkey.ai/v1/responses`, `/v1/messages`, or `/v1/chat/completions`.
+- `apiType` — the API contract VS Code speaks: `responses`, `messages`, or `openai`.
 - `maxInputTokens` / `maxOutputTokens`, `toolCalling`, `vision` — model capabilities.
-- `requestHeaders` — Portkey headers. `x-portkey-virtual-key` ships as
-  `REPLACE_WITH_PORTKEY_VIRTUAL_KEY`; set it (or swap in `x-portkey-config`) per your
-  Portkey routing. The installer prints a **warning** if any `REPLACE_WITH_*` marker is
-  still present, so you don't roll out a literal placeholder.
 
-Any unfilled `__UPPER_SNAKE__` placeholder other than the API key **aborts** the write.
+Any unfilled `<UPPER-CASE-PLACEHOLDER>` token other than the API key **aborts** the write.
 
 ## Validation
 
 Before writing, the installer checks that:
 
 1. The substituted text is valid JSON.
-2. No `__…__` placeholder tokens remain.
+2. No `<…>` placeholder tokens remain.
 3. The top level is an array and every provider has `name`, `vendor`, and `models`.
 
 ## Security notes

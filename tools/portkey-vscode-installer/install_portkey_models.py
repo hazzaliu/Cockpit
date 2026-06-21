@@ -2,9 +2,10 @@
 """Install a Portkey provider entry into VS Code's chatLanguageModels.json.
 
 This script ships a template (chatLanguageModels.template.json) that contains the
-``__PORTKEY_API_KEY__`` placeholder. At install time it prompts for the Portkey API
-key with a hidden terminal prompt, substitutes the placeholder, validates the result,
-and writes it to the VS Code user-profile config — auto-detecting the path per OS.
+``<API-KEY-PLACEHOLDER>`` token in every model's x-portkey-api-key header. At install
+time it prompts for the Portkey API key with a hidden terminal prompt, substitutes the
+placeholder, validates the result, and writes it to the VS Code user-profile config —
+auto-detecting the path per OS.
 
 Security posture:
   * The key is read with getpass (no terminal echo).
@@ -28,12 +29,13 @@ import sys
 from getpass import getpass
 from pathlib import Path
 
-# The only secret placeholder the script is allowed to fill in.
-API_KEY_PLACEHOLDER = "__PORTKEY_API_KEY__"
+# The only secret placeholder the script is allowed to fill in. It appears in
+# every model's requestHeaders["x-portkey-api-key"] in the template.
+API_KEY_PLACEHOLDER = "<API-KEY-PLACEHOLDER>"
 
-# Any leftover __UPPER_SNAKE__ token after substitution is treated as an
+# Any leftover <UPPER-CASE-PLACEHOLDER> token after substitution is treated as an
 # unfilled placeholder and aborts the write — we never ship a half-templated file.
-PLACEHOLDER_PATTERN = re.compile(r"__[A-Z0-9_]+__")
+PLACEHOLDER_PATTERN = re.compile(r"<[A-Z0-9][A-Z0-9_-]*>")
 
 # Default template lives next to this script.
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent / "chatLanguageModels.template.json"
@@ -276,19 +278,6 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.merge and target.exists():
             providers = merge_providers(target.read_text(encoding="utf-8"), providers)
-
-        # Non-secret editable fields use REPLACE_WITH_* markers (e.g. the Portkey
-        # virtual key). They don't block the write, but warn so a rollout doesn't
-        # ship a literal placeholder.
-        rendered = json.dumps(providers)
-        unset = sorted(set(re.findall(r"REPLACE_WITH_[A-Z0-9_]+", rendered)))
-        if unset:
-            print(
-                "warning: unset template field(s): "
-                + ", ".join(unset)
-                + " — edit the template before rollout.",
-                file=sys.stderr,
-            )
 
         print(f"Target: {target}")
 
