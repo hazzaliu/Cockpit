@@ -1,36 +1,111 @@
 [
-  {
-    "vendor": "customendpoint",
-    "name": "Portkey",
-    "models": [
-      {
-        "id": "claude-opus-4-8",
-        "name": "Claude Opus 4.8 (Portkey)",
-        "url": "https://api.portkey.ai/v1",
-        "apiType": "openai",
-        "toolCalling": true,
-        "vision": true,
-        "maxInputTokens": 200000,
-        "maxOutputTokens": 64000,
-        "requestHeaders": {
-          "x-portkey-api-key": "__PORTKEY_API_KEY__",
-          "x-portkey-virtual-key": "REPLACE_WITH_PORTKEY_VIRTUAL_KEY"
-        }
-      },
-      {
-        "id": "claude-sonnet-4-6",
-        "name": "Claude Sonnet 4.6 (Portkey)",
-        "url": "https://api.portkey.ai/v1",
-        "apiType": "openai",
-        "toolCalling": true,
-        "vision": true,
-        "maxInputTokens": 200000,
-        "maxOutputTokens": 64000,
-        "requestHeaders": {
-          "x-portkey-api-key": "__PORTKEY_API_KEY__",
-          "x-portkey-virtual-key": "REPLACE_WITH_PORTKEY_VIRTUAL_KEY"
-        }
-      }
-    ]
-  }
+	{
+		"name": "REA (Portkey, Responses API)",
+		"vendor": "customendpoint",
+		"apiKey": "N/A",
+		"apiType": "responses",
+		"models": [
+			{
+				"name": "Portkey - GPT-5.4 mini",
+				"id": "@azure-openai-useast2-nonprod/gpt-5.4-mini",
+				"url": "https://api.portkey.ai/v1/responses",
+				"toolCalling": true,
+				"vision": true,
+				"maxInputTokens": 200000,
+				"maxOutputTokens": 16000,
+				"requestHeaders": {
+					"x-portkey-api-key": "<API-KEY-REDACTED>"
+				}
+			},
+			{
+				"name": "Portkey - GPT-5.5",
+				"id": "@azure-openai-useast2-nonprod/gpt-5.5",
+				"url": "https://api.portkey.ai/v1/responses",
+				"toolCalling": true,
+				"vision": true,
+				"maxInputTokens": 200000,
+				"maxOutputTokens": 16000,
+				"requestHeaders": {
+					"x-portkey-api-key": "<API-KEY-REDACTED>"
+				}
+			},
+			{
+				"name": "Portkey - Codex 5.3",
+				"id": "@azure-openai-useast2-nonprod/gpt-5.3-codex",
+				"url": "https://api.portkey.ai/v1/responses",
+				"toolCalling": true,
+				"vision": false,
+				"maxInputTokens": 200000,
+				"maxOutputTokens": 16000,
+				"requestHeaders": {
+					"x-portkey-api-key": "<API-KEY-REDACTED>"
+				}
+			}
+		]
+	},
+	{
+		"name": "REA (Portkey, Messages API)",
+		"vendor": "customendpoint",
+		"apiKey": "N/A",
+		"apiType": "messages",
+		"models": [
+			{
+				"name": "Portkey - Sonnet 4.6",
+				"id": "@bedrock-usw2-nonprod/global.anthropic.claude-sonnet-4-6",
+				"url": "https://api.portkey.ai/v1/messages",
+				"toolCalling": true,
+				"vision": true,
+				"maxInputTokens": 200000,
+				"maxOutputTokens": 8000,
+				"requestHeaders": {
+					"x-portkey-api-key": "<API-KEY-REDACTED>"
+				}
+			},
+			{
+				"name": "Portkey - Opus 4.8",
+				"id": "@bedrock-usw2-nonprod/global.anthropic.claude-opus-4-8",
+				"url": "https://api.portkey.ai/v1/messages",
+				"toolCalling": true,
+				"vision": true,
+				"maxInputTokens": 200000,
+				"maxOutputTokens": 16000,
+				"requestHeaders": {
+					"x-portkey-api-key": "<API-KEY-REDACTED>"
+				}
+			},
+			{
+				"name": "Portkey - Haiku 4.5",
+				"id": "@bedrock-apse2-nonprod/global.anthropic.claude-haiku-4-5-20251001-v1:0",
+				"url": "https://api.portkey.ai/v1/messages",
+				"toolCalling": true,
+				"vision": true,
+				"maxInputTokens": 200000,
+				"maxOutputTokens": 8192,
+				"requestHeaders": {
+					"x-portkey-api-key": "<API-KEY-REDACTED>"
+				}
+			}
+		]
+	},
+	{
+		"name": "REA (Portkey, Chat Completions API)",
+		"vendor": "customendpoint",
+		"apiKey": "N/A",
+		"apiType": "openai",
+		"models": [
+			{
+				"name": "Portkey - Gemini 2.1 Pro Preview",
+				"id": "@vertex-ai-global-nonprod/gemini-3.1-pro-preview",
+				"url": "https://api.portkey.ai/v1/chat/completions",
+				"toolCalling": true,
+				"vision": true,
+				"maxInputTokens": 200000,
+				"maxOutputTokens": 8192,
+				"requestHeaders": {
+					"x-portkey-api-key": "<API-KEY-REDACTED>"
+				}
+			}
+			
+		]
+	}
 ]
