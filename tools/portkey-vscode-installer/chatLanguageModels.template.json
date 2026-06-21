@@ -1,0 +1,36 @@
+[
+  {
+    "vendor": "customendpoint",
+    "name": "Portkey",
+    "models": [
+      {
+        "id": "claude-opus-4-8",
+        "name": "Claude Opus 4.8 (Portkey)",
+        "url": "https://api.portkey.ai/v1",
+        "apiType": "openai",
+        "toolCalling": true,
+        "vision": true,
+        "maxInputTokens": 200000,
+        "maxOutputTokens": 64000,
+        "requestHeaders": {
+          "x-portkey-api-key": "__PORTKEY_API_KEY__",
+          "x-portkey-virtual-key": "REPLACE_WITH_PORTKEY_VIRTUAL_KEY"
+        }
+      },
+      {
+        "id": "claude-sonnet-4-6",
+        "name": "Claude Sonnet 4.6 (Portkey)",
+        "url": "https://api.portkey.ai/v1",
+        "apiType": "openai",
+        "toolCalling": true,
+        "vision": true,
+        "maxInputTokens": 200000,
+        "maxOutputTokens": 64000,
+        "requestHeaders": {
+          "x-portkey-api-key": "__PORTKEY_API_KEY__",
+          "x-portkey-virtual-key": "REPLACE_WITH_PORTKEY_VIRTUAL_KEY"
+        }
+      }
+    ]
+  }
+]
