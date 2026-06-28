@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-foundation",
   "title": "zod schemas + JSON-per-entity file loader",
   "owner": "developer",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
-  "qaNote": "—",
+  "qaNote": "\u2014",
   "adrRefs": [
     "ADR-003"
   ],

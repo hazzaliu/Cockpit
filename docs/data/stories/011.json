@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-foundation",
   "title": "projects.json registry + multi-project loader",
   "owner": "developer",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
-  "qaNote": "—",
+  "qaNote": "\u2014",
   "adrRefs": [
     "ADR-005"
   ],
@@ -13,7 +13,7 @@
   "userStory": "As the app, I want to aggregate multiple projects' data dirs from a registry and inject projectId, so entity files stay project-agnostic.",
   "acceptanceCriteria": [
     {
-      "text": "A registry maps project → data dir + metadata (or each project self-describes via project.json)."
+      "text": "A registry maps project \u2192 data dir + metadata (or each project self-describes via project.json)."
     },
     {
       "text": "Loader injects projectId from the registry/dir; entity files carry no projectId."

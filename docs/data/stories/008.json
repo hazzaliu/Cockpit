@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-foundation",
   "title": "Decouple from Lovable build glue",
   "owner": "ui-dev",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
-  "qaNote": "—",
+  "qaNote": "\u2014",
   "adrRefs": [
     "ADR-002"
   ],
@@ -22,7 +22,7 @@
       "text": "App builds + runs unchanged after decoupling."
     }
   ],
-  "technicalNotes": "Reconstruct the bundled plugin set the Lovable config provided; verify by running. Per OQ-004: deferred until necessary — the app installs and runs locally with the Lovable package today, so this is a follow-up, not a blocker.",
+  "technicalNotes": "Reconstruct the bundled plugin set the Lovable config provided; verify by running. Per OQ-004: deferred until necessary \u2014 the app installs and runs locally with the Lovable package today, so this is a follow-up, not a blocker.",
   "dependencies": [
     "007"
   ],

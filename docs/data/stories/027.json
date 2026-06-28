@@ -3,10 +3,12 @@
   "featureId": "f-cockpit-foundation",
   "title": "Cockpit writes human input to local files (trigger replaces gather paste)",
   "owner": "developer",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
-  "qaNote": "—",
-  "adrRefs": ["ADR-008"],
+  "qaNote": "\u2014",
+  "adrRefs": [
+    "ADR-008"
+  ],
   "epicSource": "ADR-008",
   "userStory": "As a coordinator, I want my answers and test results saved to local files by the app and read directly on a trigger phrase, so I no longer copy-paste blocks into chat.",
   "acceptanceCriteria": [
@@ -17,14 +19,16 @@
       "text": "Questions and Tests views persist via the server action instead of localStorage-only."
     },
     {
-      "text": "The Gather button collapses to a one-line trigger ('parse answers' / 'process test results'); the coordinator reads docs/data/local/ directly — no payload paste."
+      "text": "The Gather button collapses to a one-line trigger ('parse answers' / 'process test results'); the coordinator reads docs/data/local/ directly \u2014 no payload paste."
     },
     {
       "text": "Writing input does NOT trigger an HMR reload of the entity-file glob (human-input lives outside the globbed entity dirs)."
     }
   ],
   "technicalNotes": "TanStack Start server function + node:fs; debounced save. Raw human input is local-only/gitignored; only the coordinator's resolution/qaReport gets committed. Keep a minimal gather affordance that copies just the trigger phrase.",
-  "dependencies": ["010"],
+  "dependencies": [
+    "010"
+  ],
   "outOfScope": "Live agent integration (ADR-008 Option C, rejected). Committing raw human input.",
   "verificationPlan": [
     {
