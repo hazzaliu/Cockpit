@@ -3,44 +3,44 @@
   "featureId": "f-cockpit-bmad",
   "title": "Cutover guidance: migrate HTML-tracker projects to docs/data JSON",
   "owner": "pm",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
-  "qaNote": "—",
+  "qaNote": "\u2014",
   "adrRefs": [],
-  "epicSource": "cockpit-adoption-plan §6 (Risks & cutover); resolved by OQ-001 (hard switch, no grace period)",
+  "epicSource": "cockpit-adoption-plan \u00a76 (Risks & cutover); resolved by OQ-001 (hard switch, no grace period)",
   "userStory": "As an existing project that uses story-hq.html, open-questions.html, and docs/specs/decisions/*.md, I need step-by-step migration guidance so I can convert to docs/data JSON in a single cutover session with no dual-format grace period.",
   "acceptanceCriteria": [
     {
       "id": "AC1",
-      "text": "A migration guide exists in CLAUDE.template.md as a new section (e.g. '## Migrating from the HTML tracker') or in README.md. The guide is reachable from the template without consulting a separate document. Verify with: `grep -rn 'Migrating\\|migration\\|cutover' CLAUDE.template.md README.md` — must return at least one match naming story-hq.html or the HTML tracker."
+      "text": "A migration guide exists in CLAUDE.template.md as a new section (e.g. '## Migrating from the HTML tracker') or in README.md. The guide is reachable from the template without consulting a separate document. Verify with: `grep -rn 'Migrating\\|migration\\|cutover' CLAUDE.template.md README.md` \u2014 must return at least one match naming story-hq.html or the HTML tracker."
     },
     {
       "id": "AC2",
-      "text": "The guide covers migration of story-hq.html: pm reads each story block (<!-- STORY:NNN START --> to END), extracts the title, owner, status, AC, technical notes, dependencies, out-of-scope, verification plan, impl notes, QA report, and QA verdict, and writes each as a docs/data/stories/<id>.json file matching the story JSON schema. Verify with: `grep -n 'story-hq.html' CLAUDE.template.md` or `grep -n 'story-hq.html' README.md` — returns at least one match inside the migration section."
+      "text": "The guide covers migration of story-hq.html: pm reads each story block (<!-- STORY:NNN START --> to END), extracts the title, owner, status, AC, technical notes, dependencies, out-of-scope, verification plan, impl notes, QA report, and QA verdict, and writes each as a docs/data/stories/<id>.json file matching the story JSON schema. Verify with: `grep -n 'story-hq.html' CLAUDE.template.md` or `grep -n 'story-hq.html' README.md` \u2014 returns at least one match inside the migration section."
     },
     {
       "id": "AC3",
-      "text": "The guide covers migration of open-questions.html (or the questions tracker): pm reads each question, extracts id, title, description, status, raisedBy, relatedTo, and — if resolved — the resolution, and writes each as docs/data/questions/<id>.json. Verify with: `grep -n 'open-questions\\|questions.html' CLAUDE.template.md` or the same in README.md — returns at least one match in the migration section."
+      "text": "The guide covers migration of open-questions.html (or the questions tracker): pm reads each question, extracts id, title, description, status, raisedBy, relatedTo, and \u2014 if resolved \u2014 the resolution, and writes each as docs/data/questions/<id>.json. Verify with: `grep -n 'open-questions\\|questions.html' CLAUDE.template.md` or the same in README.md \u2014 returns at least one match in the migration section."
     },
     {
       "id": "AC4",
-      "text": "The guide covers migration of docs/specs/decisions/*.md ADRs: architect reads each .md file, maps the context/options/decision/consequences prose to the JSON fields (context, options[], chosen, decision, consequences, status), and writes docs/data/adrs/<id>.json. The original .md files are then deleted (or moved to an archive branch); deletion is flagged as a git operation for the release agent. Verify with: `grep -n 'decisions.*\\.md\\|decisions/\\*' CLAUDE.template.md` or the same in README.md — returns at least one match in the migration section."
+      "text": "The guide covers migration of docs/specs/decisions/*.md ADRs: architect reads each .md file, maps the context/options/decision/consequences prose to the JSON fields (context, options[], chosen, decision, consequences, status), and writes docs/data/adrs/<id>.json. The original .md files are then deleted (or moved to an archive branch); deletion is flagged as a git operation for the release agent. Verify with: `grep -n 'decisions.*\\.md\\|decisions/\\*' CLAUDE.template.md` or the same in README.md \u2014 returns at least one match in the migration section."
     },
     {
       "id": "AC5",
-      "text": "The guide states the hard-switch policy: no dual-format grace period (per OQ-001 resolution). Once the template is ready, each project migrates in one session; agents stop reading story-hq.html and decisions/*.md the moment migration completes. The guide must explicitly say 'no grace period' or equivalent. Verify with: `grep -in 'no grace\\|hard switch\\|no dual' CLAUDE.template.md README.md` — returns at least one match."
+      "text": "The guide states the hard-switch policy: no dual-format grace period (per OQ-001 resolution). Once the template is ready, each project migrates in one session; agents stop reading story-hq.html and decisions/*.md the moment migration completes. The guide must explicitly say 'no grace period' or equivalent. Verify with: `grep -in 'no grace\\|hard switch\\|no dual' CLAUDE.template.md README.md` \u2014 returns at least one match."
     },
     {
       "id": "AC6",
-      "text": "The guide identifies who does what: pm migrates stories and test plans, architect migrates ADRs, pm or coordinator migrates open questions. Verify with: `grep -n 'architect migrates\\|pm migrates' CLAUDE.template.md README.md` — returns at least one match."
+      "text": "The guide identifies who does what: pm migrates stories and test plans, architect migrates ADRs, pm or coordinator migrates open questions. Verify with: `grep -n 'architect migrates\\|pm migrates' CLAUDE.template.md README.md` \u2014 returns at least one match."
     }
   ],
-  "technicalNotes": "Add a '## Migrating from the HTML tracker' (or similar title) section to CLAUDE.template.md, placed after the BMAD Workflow section but before the closing import line. Alternatively it can live in README.md — choose whichever feels more natural as a reference document. The guide should be procedural (numbered steps), brief (one paragraph per legacy artefact type), and actionable (say 'invoke pm with: migrate story-hq.html to docs/data/stories/'). The release agent's role is limited to deleting the old files from git after migration (git rm docs/stories/story-hq.html, git rm docs/qa/*, git rm docs/specs/decisions/*) — note this in the guide. The guide does not need to reproduce the full JSON schemas; it should reference the docs/data/ directory structure that is already described in the File Organisation section (added in story 020).",
+  "technicalNotes": "Add a '## Migrating from the HTML tracker' (or similar title) section to CLAUDE.template.md, placed after the BMAD Workflow section but before the closing import line. Alternatively it can live in README.md \u2014 choose whichever feels more natural as a reference document. The guide should be procedural (numbered steps), brief (one paragraph per legacy artefact type), and actionable (say 'invoke pm with: migrate story-hq.html to docs/data/stories/'). The release agent's role is limited to deleting the old files from git after migration (git rm docs/stories/story-hq.html, git rm docs/qa/*, git rm docs/specs/decisions/*) \u2014 note this in the guide. The guide does not need to reproduce the full JSON schemas; it should reference the docs/data/ directory structure that is already described in the File Organisation section (added in story 020).",
   "dependencies": [
     "014",
     "015"
   ],
-  "outOfScope": "Automating the migration with a script — this is a one-time guided manual operation. Writing per-project migration reports. Defining new JSON fields not already present in the schema (schema is stable from F2/story 013 onwards).",
+  "outOfScope": "Automating the migration with a script \u2014 this is a one-time guided manual operation. Writing per-project migration reports. Defining new JSON fields not already present in the schema (schema is stable from F2/story 013 onwards).",
   "verificationPlan": [
     {
       "command": "grep -in 'migrat' /Users/janerasmus/Documents/Projects/claude-agents/CLAUDE.template.md",
@@ -62,8 +62,11 @@
   "revisionLog": [],
   "impl": {
     "branch": "main",
-    "commit": "PENDING",
-    "filesTouched": ["CLAUDE.template.md", "docs/data/stories/021.json"],
+    "commit": "ab23354",
+    "filesTouched": [
+      "CLAUDE.template.md",
+      "docs/data/stories/021.json"
+    ],
     "notes": [
       "Added '## Migrating from HTML trackers to the cockpit' section to CLAUDE.template.md between the Companion repo section and BMAD Workflow section.",
       "Covers story-hq.html, open-questions.html, and decisions/*.md migration with named pm/architect ownership.",
@@ -71,13 +74,12 @@
       "Verification step included (npm run dev + release git rm)."
     ],
     "verificationRun": [
-      "grep -n 'Migrat' CLAUDE.template.md → line 136 PASS",
-      "grep -n 'story-hq.html' CLAUDE.template.md → lines 140, 145, 146 PASS",
-      "grep -n 'open-questions' CLAUDE.template.md → lines 152, 153 PASS",
-      "grep -n 'decisions.*\\.md' CLAUDE.template.md → lines 140, 165, 166 PASS",
-      "grep -in 'no grace' CLAUDE.template.md → line 138 PASS",
-      "grep -n 'pm migrates\\|architect migrates' CLAUDE.template.md → lines 143, 163, 176 PASS"
+      "grep -n 'Migrat' CLAUDE.template.md \u2192 line 136 PASS",
+      "grep -n 'story-hq.html' CLAUDE.template.md \u2192 lines 140, 145, 146 PASS",
+      "grep -n 'open-questions' CLAUDE.template.md \u2192 lines 152, 153 PASS",
+      "grep -n 'decisions.*\\.md' CLAUDE.template.md \u2192 lines 140, 165, 166 PASS",
+      "grep -in 'no grace' CLAUDE.template.md \u2192 line 138 PASS",
+      "grep -n 'pm migrates\\|architect migrates' CLAUDE.template.md \u2192 lines 143, 163, 176 PASS"
     ]
-  },
-  "status": "In Review"
+  }
 }
