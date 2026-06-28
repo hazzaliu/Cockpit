@@ -37,5 +37,19 @@
     "017",
     "019"
   ],
-  "relatedOqIds": []
+  "relatedOqIds": [],
+  "reconciliation": {
+    "drift": [
+      {
+        "designed": "ADRs are authored as docs/data/adrs/<id>.json by the architect; the cockpit renders the full lifecycle (options A/B/C → chosen, supersede chains, reconciliation) from that data.",
+        "built": "Confirmed as-built in F2. ADRs 001-008 live as docs/data/adrs/*.json, validated by AdrSchema (options[label A/B/C], chosen, decision, consequences, costCapacity?, reconciliation.drift[], supersedes/supersededBy, relatedStoryIds/relatedOqIds) and rendered by the Decisions view. docs/specs/decisions/ no longer exists in this repo — only architecture.md and a stray open-questions template remain under docs/specs/. The JSON home is canonical and immutable-by-supersede as decided.",
+        "resolution": "No change. The app-is-canonical decision is realised; the schema carries every lifecycle field the ADR named."
+      },
+      {
+        "designed": "docs/specs/decisions/*.md is retired; the architect's authoring contract changes to JSON; CLAUDE.template.md stops pointing at decisions/ markdown.",
+        "built": "In THIS repo, decisions/*.md is already gone (retired during the F2 dogfood, story 012). But the TEMPLATE-LEVEL retirement is still pending: the architect.md agent spec still describes markdown-ADR authoring, and CLAUDE.template.md's File Organisation still references docs/specs/decisions/. Those rewrites are F3 work (story 015 = architect rewrite; story 020 = CLAUDE.template.md File Organisation).",
+        "resolution": "Open, owned by F3. The decision stands; only its propagation to the reusable template/agent contracts is outstanding. No re-decision needed — F3 stories 015 and 020 carry it. Not a blocker for F3; it IS part of F3's scope."
+      }
+    ]
+  }
 }

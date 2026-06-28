@@ -51,5 +51,29 @@
   ],
   "relatedOqIds": [
     "OQ-005"
-  ]
+  ],
+  "reconciliation": {
+    "drift": [
+      {
+        "designed": "One JSON file per entity under docs/data/{features,stories,adrs,questions,test-plans}/<id>.json, each validated by a zod schema derived from types.ts. Core decision holds.",
+        "built": "Built exactly as designed: per-entity files in those dirs, parsed through schemas.ts (zod) by a file-based loader (data/loader via import.meta.glob) that replaced seed.ts and throws with the file path on any validation failure. No write-contention dance; agents edit independent files.",
+        "resolution": "No change. The structural decision (one JSON per entity, zod-validated, reviewable diffs) is confirmed as-built."
+      },
+      {
+        "designed": "ADR-003 listed the entity dirs but said nothing about whether projectId is stored on each entity. Lovable's prototype seed stored projectId on every row.",
+        "built": "Entity files OMIT projectId on disk; the loader injects it from the project descriptor (single-project dogfood: docs/data/project.json). projectId is z.string().optional() in every entity schema for that reason. This is the §2 'loader supplies projectId' correction realised early, in F2, ahead of the cross-repo registry (ADR-005).",
+        "resolution": "No correction needed — this matches the adoption plan §2 intent and is the right shape for per-project repos. Recorded here because ADR-003's bare text did not state it. Agents writing entity files MUST NOT write projectId; it is contextual. Governed downstream by ADR-005 (registry/loader)."
+      },
+      {
+        "designed": "Implicit expectation that every region of every entity (including the story impl block) would get a typed, fully-specified zod schema.",
+        "built": "StorySchema.impl is relaxed to z.record(z.unknown()).optional() rather than a tight typed object. The impl region is implementing-agent-authored free-ish structure (branch, commit, filesTouched, notes, verificationRun); a permissive record avoids over-constraining the agents at this stage and lets the impl shape settle during F3 (stories 016).",
+        "resolution": "Accepted as-built. The validate-on-load guarantee still holds for the spec/QA/status fields that matter for the views; impl stays loosely typed deliberately. Revisit tightening impl in a later phase once the implementing-agent contract (F3 story 016) is stable — not a blocker."
+      },
+      {
+        "designed": "docs/data/ held only the five entity dirs named in the decision.",
+        "built": "A docs/data/project.json descriptor was added so a project self-describes (id/name/slug/repo/accent) and the loader can inject projectId without a hardcoded value. This is additive, not a deviation from the per-entity-file decision.",
+        "resolution": "No correction. project.json is the single-project precursor to the cross-repo projects.json registry (ADR-005); the loader interface is the stable contract the views import either way."
+      }
+    ]
+  }
 }

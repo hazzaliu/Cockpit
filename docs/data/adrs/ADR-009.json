@@ -1,0 +1,59 @@
+{
+  "id": "ADR-009",
+  "title": "F3 cutover: hard switch to docs/data JSON, no dual-format grace period",
+  "status": "Accepted",
+  "date": "2026-06-28",
+  "phase": "BMAD Integration",
+  "context": "F3 rewrites every BMAD agent contract so the cockpit data files (docs/data/*.json) become the source of truth, retiring the HTML Story HQ, open-questions HTML, and docs/specs/decisions/*.md trackers. This is the largest breaking change in the project: it changes how every project's agents read and write trackers. The adoption plan §6 flagged the open choice explicitly — support both formats during a grace period, or hard-switch — and OQ-001 raised it as a blocking decision. ADR-003 settled the data FORMAT and ADR-004 settled the ADR HOME, but neither decides the MIGRATION model for in-flight projects. A decision is needed now because the F3 agent rewrites (stories 014-020) and the cutover guidance (story 021) must be authored against one model, not hedged across two.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Hard switch: once the template is ready, convert each in-flight project to docs/data JSON in one cascade; agents only ever read/write JSON",
+      "pros": [
+        "Single code path in every agent — no dual-format branching to author, test, or maintain",
+        "No split source of truth; the cockpit is canonical from cutover day one",
+        "Cheapest to encode: agent specs describe exactly one tracker form",
+        "Matches the small, fully-controlled fleet (a handful of the author's own projects) where a coordinated cascade is feasible"
+      ],
+      "cons": [
+        "A project mid-flight at cutover takes a one-time migration step before its next BMAD cycle",
+        "No fallback if a project cannot run the cockpit (mitigated: ADR-006 local run is a low bar; migration output is plain JSON readable without the app)"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Dual-format grace period: agents read either HTML/markdown or JSON, write JSON; a compatibility shim spans both until projects migrate at their own pace",
+      "pros": [
+        "No forced migration moment; projects move when convenient"
+      ],
+      "cons": [
+        "Every agent gains read-both/write-one branching — doubles the contract surface to author and verify across pm/architect/dev/ui-dev/dba/qa/release",
+        "Two sources of truth coexist; reconciling drift between an HTML tracker and JSON is exactly the contention ADR-003 removed",
+        "Grace periods rarely end on a self-owned fleet — the shim becomes permanent debt",
+        "The cockpit cannot trust its own data while a legacy tracker may still be authoritative"
+      ]
+    },
+    {
+      "label": "C",
+      "summary": "Per-project opt-in flag: each project declares html or json; the template ships both tracker conventions indefinitely",
+      "pros": [
+        "Maximum flexibility per project"
+      ],
+      "cons": [
+        "Permanently bifurcates the template — the exact 'two homes' problem ADR-004 rejected, generalised to the whole tracker layer",
+        "Highest long-run maintenance: every workflow change must land in both conventions forever",
+        "Defeats the cockpit's premise of one canonical, structured data model"
+      ]
+    }
+  ],
+  "chosen": "A",
+  "decision": "Hard switch. Once the BMAD template (F3 agent + workflow rewrites, stories 013-020) is ready, cascade the conversion to every in-flight project: a one-time migration of story-hq.html / open-questions.html / docs/specs/decisions/*.md into docs/data/*.json (story 021), after which agents read and write JSON only. There is no dual-format grace period and no per-project format flag — the agent contracts describe exactly one tracker form. This formalises the OQ-001 resolution into an architectural record.",
+  "consequences": "The F3 agent specs (014-018) and workflow encoding (013) are authored against a single JSON tracker model with no compatibility branching — simpler to write and verify. Story 021 owns the one-time migration recipe covering all three legacy artefacts and the cascade across in-flight projects. CLAUDE.template.md (story 020) drops the HTML story tracker and docs/specs/decisions/ lines outright rather than marking them optional. A project that has not yet migrated at cutover must run the migration before its next BMAD cycle; until then its cockpit data is stale, which is acceptable given the self-owned, small fleet. This forecloses ever shipping a read-both shim; a future need to interoperate with a legacy tracker would require a new ADR superseding this one. Depends on F2 being Done (it is) since the JSON loader and schemas must exist before any project can be cut over.",
+  "costCapacity": "No new recurring or metered operation. Migration is a one-time, local, per-project step; cockpit runs locally per ADR-006.",
+  "relatedStoryIds": [
+    "021"
+  ],
+  "relatedOqIds": [
+    "OQ-001"
+  ]
+}
