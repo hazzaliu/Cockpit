@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-bmad",
   "title": "Open-questions + tests processing flow in bmad-workflow.md",
   "owner": "pm",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
@@ -57,5 +57,23 @@
       "checks": "Returns the log-don't-guess rule."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "impl": {
+    "branch": "main",
+    "commit": "PENDING",
+    "filesTouched": ["bmad-workflow.md", "docs/data/stories/019.json"],
+    "notes": [
+      "Added '## Cockpit triggers' section between BMAD Agent Behaviour and Status Reporting Cadence.",
+      "Section covers: parse-answers flow (reads docs/data/local/answers.json, writes resolution+status=resolved to question JSON), process-test-results flow (reads test-results.json, routes failures, opens OQs for ambiguous cases), and log-don't-guess rule (creates question JSON + stops, no guessing).",
+      "AC4 and AC5 were already satisfied by story 013's ownership tables — the new section reinforces with a full prose protocol.",
+      "All 5 ACs verified with grep before commit."
+    ],
+    "verificationRun": [
+      "grep -n 'parse answers' bmad-workflow.md → lines 145, 188, 190 — PASS",
+      "grep -n 'process test results' bmad-workflow.md → lines 153, 198, 200 — PASS",
+      "grep -n 'docs/data/local' bmad-workflow.md → lines 186, 192, 202 — PASS",
+      "grep -in 'log.*don.*guess' bmad-workflow.md → lines 143, 207 — PASS",
+      "grep -n 'status.*resolved' bmad-workflow.md → lines 145, 194 — PASS"
+    ]
+  }
 }

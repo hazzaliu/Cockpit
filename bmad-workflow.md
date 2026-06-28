@@ -181,6 +181,33 @@ Rule: **one source-of-truth field per relationship, owned by one agent at one st
 - **If a story is ambiguous or has a missing acceptance criterion**, stop and report the gap — do not guess.
 - **No scope creep** — implement exactly what the story specifies. Note anything extra as a follow-up.
 
+## Cockpit triggers
+
+The cockpit app (running locally via `npm run dev`) writes human input to `docs/data/local/` — a gitignored directory outside the agent-authored entity dirs. Agents read from this path; they never wait for a pasted payload.
+
+### "parse answers"
+
+When the coordinator receives the trigger phrase **"parse answers"**:
+
+1. Read `docs/data/local/answers.json` (written by the cockpit when the user exports answers).
+2. For each entry, either route the decision to the appropriate agent (e.g. hand a spec ambiguity to `architect`) or resolve it directly in the main thread.
+3. For each resolved question, write `resolution` + `"status": "resolved"` to `docs/data/questions/<id>.json`. Set `"status": "parked"` for any question the user explicitly deferred.
+
+The human does not paste the answers — the coordinator reads the file.
+
+### "process test results"
+
+When the coordinator receives the trigger phrase **"process test results"**:
+
+1. Read `docs/data/local/test-results.json` (written by the cockpit when the user exports results).
+2. For each failed or blocked step, identify the owning story via the test plan's `featureId` and the step description, then re-invoke the relevant implementing agent (`developer` / `ui-dev` / `dba`) with the failure details.
+3. If a failure is ambiguous or requires a user decision, create a new `docs/data/questions/<id>.json` with `"status": "open"` — do not guess.
+4. Re-open the story to `In Progress` in its JSON if the fix requires implementation changes.
+
+### Log, don't guess
+
+Any agent that hits a blocking unknown or a decision that belongs to the user **must** create `docs/data/questions/<id>.json` with at minimum: `id`, `title`, `description`, `"status": "open"`, `raisedBy`, and `relatedTo`. Then stop and report. Never continue with an assumption. This is the replacement for the old `[QUESTION]` HTML marker pattern — the question becomes a first-class entity the cockpit surfaces to the human.
+
 ## Status Reporting Cadence
 
 After each subagent completes, the main thread surfaces:
