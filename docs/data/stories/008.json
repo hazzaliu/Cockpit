@@ -35,7 +35,7 @@
   ],
   "impl": {
     "branch": "feat/cockpit-foundation",
-    "commit": "",
+    "commit": "fb340b683796c6f6f5f029201fc6e28bcaf1b3a8",
     "filesTouched": [
       "cockpit/vite.config.ts",
       "cockpit/src/server.ts",
