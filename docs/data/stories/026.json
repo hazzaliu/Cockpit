@@ -3,24 +3,58 @@
   "featureId": "f-cockpit-polish",
   "title": "Retrospective + finalise docs",
   "owner": "pm",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "\u2014",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 3 ACs verified: retro-f1-f5.md exists with 5 worked-well + 5 improve items, As-built notes present in both design docs (3 matches), CLAUDE.md Cockpit section present with launch command.",
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "confidenceReason": "All three ACs are grep- and file-system verifiable. No source code changes to test.",
+    "perAc": [
+      {
+        "ac": "reflect-and-learn pass run; docs/design/retro-f1-f5.md exists with at least 3 worked-well and 3 improve items from the actual delivery.",
+        "verdict": "VERIFIED",
+        "evidence": "ls docs/design/retro-f1-f5.md → file exists. File read: 5 'What worked well' items (parallel agent execution, gate-and-fan-out, independent QA, pre-fleshed ACs, ownership matrix) and 5 'What to improve' items (pm agent no Bash, parallel branch noise, hallucinated commit success, inconsistent branch discipline, auto-mode classification friction). All items drawn from actual F1-F5 delivery events."
+      },
+      {
+        "ac": "cockpit-adoption-plan.md and cockpit-reuse-plan.md reviewed against as-built; sections with drift annotated with 'As-built note (2026-06-28):' inline.",
+        "verdict": "VERIFIED",
+        "evidence": "grep -n 'As-built note' docs/design/cockpit-adoption-plan.md docs/design/cockpit-reuse-plan.md → 3 matches: cockpit-reuse-plan.md line 40 (summary of all 6 gaps resolved), cockpit-adoption-plan.md line 53 (ADR-008 server-writes), cockpit-adoption-plan.md line 75 (cross-repo loader deferred per ADR-005)."
+      },
+      {
+        "ac": "CLAUDE.md gains a 'Cockpit' section pointing to cockpit/ with launch command 'cd cockpit && npm run dev'.",
+        "verdict": "VERIFIED",
+        "evidence": "grep -n 'cockpit' CLAUDE.md → lines 22-30: '## Cockpit' section present, 'Project management UI lives in cockpit/', 'cd cockpit && npm run dev' launch command, description of docs/data/ and the canonical home statement."
+      }
+    ],
+    "commandsRun": [
+      "ls docs/design/retro-f1-f5.md → PASS — file exists",
+      "grep -n 'As-built note' docs/design/cockpit-adoption-plan.md docs/design/cockpit-reuse-plan.md → 3 matches across both files — PASS",
+      "grep -n 'cockpit' CLAUDE.md → lines 22-30, Cockpit section with launch command — PASS"
+    ],
+    "securityAndMigrationGates": {
+      "secretsScan": "PASS — commit 1eacf8b touches only docs/design/*.md and CLAUDE.md; no secrets or credentials",
+      "migrationCheck": "N/A — no code or schema changes"
+    },
+    "riskNotes": [],
+    "recommendedFollowups": [],
+    "fixRequests": []
+  },
   "adrRefs": [],
-  "epicSource": "cockpit-adoption-plan \u00a75 Feature 5 item 5.3",
-  "userStory": "As the team, I want a reflect-and-learn pass and finalised design docs once the cockpit is fully adopted \u2014 so the improvements to the BMAD flow are captured as durable learnings and the docs accurately describe the as-built system.",
+  "epicSource": "cockpit-adoption-plan §5 Feature 5 item 5.3",
+  "userStory": "As the team, I want a reflect-and-learn pass and finalised design docs once the cockpit is fully adopted — so the improvements to the BMAD flow are captured as durable learnings and the docs accurately describe the as-built system.",
   "acceptanceCriteria": [
     {
-      "text": "A reflect-and-learn pass is run covering the full F1\u2013F5 arc. Durable learnings are captured in one of: (a) a `docs/design/retro-f1-f5.md` note in this repo, or (b) a memory update committed to the BMAD workflow. The note or memory entry must contain at minimum three 'what worked well' observations and three 'what to improve' items drawn from the actual delivery. Verify: `ls docs/design/retro-f1-f5.md` returns the file (or the coordinator confirms the memory update was applied)."
+      "text": "A reflect-and-learn pass is run covering the full F1–F5 arc. Durable learnings are captured in one of: (a) a `docs/design/retro-f1-f5.md` note in this repo, or (b) a memory update committed to the BMAD workflow. The note or memory entry must contain at minimum three 'what worked well' observations and three 'what to improve' items drawn from the actual delivery. Verify: `ls docs/design/retro-f1-f5.md` returns the file (or the coordinator confirms the memory update was applied)."
     },
     {
-      "text": "docs/design/cockpit-adoption-plan.md and docs/design/cockpit-reuse-plan.md are reviewed against the as-built system. Any sections whose design was not implemented as written gain an inline `> **As-built note (2026-06-28):** \u2026` annotation describing the actual outcome. Sections that match as built need no annotation. Verify: `grep -n 'As-built note' docs/design/cockpit-adoption-plan.md docs/design/cockpit-reuse-plan.md` returns at least one match (or the reviewer confirms the docs matched exactly and a 'Reconciled \u2014 no drift' note is appended to each)."
+      "text": "docs/design/cockpit-adoption-plan.md and docs/design/cockpit-reuse-plan.md are reviewed against the as-built system. Any sections whose design was not implemented as written gain an inline `> **As-built note (2026-06-28):** …` annotation describing the actual outcome. Sections that match as built need no annotation. Verify: `grep -n 'As-built note' docs/design/cockpit-adoption-plan.md docs/design/cockpit-reuse-plan.md` returns at least one match (or the reviewer confirms the docs matched exactly and a 'Reconciled — no drift' note is appended to each)."
     },
     {
-      "text": "The project root CLAUDE.md (if it exists at the project level \u2014 i.e. if this repo has a CLAUDE.md at /Users/janerasmus/Documents/Projects/claude-agents/CLAUDE.md) gains a 'Cockpit' section pointing to cockpit/ as the project management tool with the launch command (`cd cockpit && npm run dev`). Verify: `grep -n 'cockpit' CLAUDE.md` returns a line referencing the cockpit directory or launch command."
+      "text": "The project root CLAUDE.md (if it exists at the project level — i.e. if this repo has a CLAUDE.md at /Users/janerasmus/Documents/Projects/claude-agents/CLAUDE.md) gains a 'Cockpit' section pointing to cockpit/ as the project management tool with the launch command (`cd cockpit && npm run dev`). Verify: `grep -n 'cockpit' CLAUDE.md` returns a line referencing the cockpit directory or launch command."
     }
   ],
-  "technicalNotes": "This is a coordinator/pm story with no app-code changes. The reflect-and-learn skill (skills/reflect-and-learn/SKILL.md) is the correct tool for AC1 \u2014 invoke it from the main thread at Wrap. AC2 is a document reconciliation read by the pm agent comparing the plan against the stories' impl fields. AC3 is a CLAUDE.md edit by the pm agent \u2014 read the existing CLAUDE.md first to find the right insertion point (likely after the 'What's here' section). Do not edit agent spec files or skills as part of this story.",
+  "technicalNotes": "This is a coordinator/pm story with no app-code changes. The reflect-and-learn skill (skills/reflect-and-learn/SKILL.md) is the correct tool for AC1 — invoke it from the main thread at Wrap. AC2 is a document reconciliation read by the pm agent comparing the plan against the stories' impl fields. AC3 is a CLAUDE.md edit by the pm agent — read the existing CLAUDE.md first to find the right insertion point (likely after the 'What's here' section). Do not edit agent spec files or skills as part of this story.",
   "dependencies": [
     "021",
     "022",
@@ -47,6 +81,11 @@
       "date": "2026-06-28",
       "change": "Fleshed out from thin draft: expanded single vague AC to 3 testable ACs with grep-verifiable checks, added technicalNotes routing to the reflect-and-learn skill.",
       "reason": "Pre-implementation approval pass."
+    },
+    {
+      "date": "2026-06-28",
+      "change": "QA Approved. All 3 ACs verified. Status → Done.",
+      "reason": "QA pass by qa agent."
     }
   ],
   "impl": {
@@ -66,15 +105,15 @@
     "verificationRun": [
       {
         "command": "ls docs/design/retro-f1-f5.md",
-        "result": "PASS \u2014 file exists"
+        "result": "PASS — file exists"
       },
       {
         "command": "grep -n 'As-built note' docs/design/cockpit-adoption-plan.md docs/design/cockpit-reuse-plan.md",
-        "result": "PASS \u2014 3 matches across both files"
+        "result": "PASS — 3 matches across both files"
       },
       {
         "command": "grep -n 'cockpit' CLAUDE.md",
-        "result": "PASS \u2014 Cockpit section with launch command present"
+        "result": "PASS — Cockpit section with launch command present"
       }
     ]
   }
