@@ -3,31 +3,57 @@
   "featureId": "f-cockpit-bmad",
   "title": "architect rewrite: author ADR JSON (app canonical)",
   "owner": "pm",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
     "ADR-004"
   ],
-  "epicSource": "ADR-004",
-  "userStory": "As architect, I author ADRs as docs/data/adrs JSON (options/chosen/supersede/reconciliation) and retire docs/specs/decisions/*.md.",
+  "epicSource": "cockpit-adoption-plan §3, §5 (3.3); ADR-004",
+  "userStory": "As architect, I author ADRs as docs/data/adrs/<id>.json (options/chosen/supersede/reconciliation fields) and I retire docs/specs/decisions/*.md as the canonical ADR store.",
   "acceptanceCriteria": [
     {
-      "text": "architect.md documents ADR JSON authoring + immutability (supersede, never edit Accepted)."
+      "id": "AC1",
+      "text": "agents/architect.md no longer lists `docs/specs/decisions/` as the canonical location for ADR authoring. The frontmatter description and Hard Rules must reference docs/data/adrs/<id>.json as the ADR home. Verify with: `grep -n 'docs/specs/decisions' agents/architect.md` — must return zero matches referencing it as the authoring target (legacy format references retained only as clearly-labelled examples are acceptable)."
     },
     {
-      "text": "Reconciliation drift is written at phase-end into the ADR JSON."
+      "id": "AC2",
+      "text": "agents/architect.md documents the JSON shape architect writes for an ADR: id, title, status (Proposed/Accepted/Superseded), date, phase, context, options array (label, summary, pros[], cons[]), chosen, decision, consequences, relatedStoryIds[], relatedOqIds[], reconciliation (drift array), and optionally supersedes/supersededBy. Verify with: `grep -n 'relatedStoryIds' agents/architect.md` and `grep -n 'reconciliation' agents/architect.md`"
+    },
+    {
+      "id": "AC3",
+      "text": "agents/architect.md states the immutability rule: an Accepted ADR is never edited; a change spawns a new ADR that sets its own status to Proposed and writes supersedes = <old-id> on the new record and supersededBy = <new-id> on the old record. The old ADR's body is never modified. Verify with: `grep -n 'supersedes' agents/architect.md` and `grep -n 'immut' agents/architect.md`"
+    },
+    {
+      "id": "AC4",
+      "text": "agents/architect.md documents phase-end reconciliation: architect fills the reconciliation.drift array in the phase ADR JSON with objects containing designed, built, and resolution fields. Verify with: `grep -n 'drift' agents/architect.md`"
+    },
+    {
+      "id": "AC5",
+      "text": "agents/architect.md retains the instruction to update the master spec's Decision Index, but references ADR ids from docs/data/adrs/<id>.json rather than docs/specs/decisions/*.md filenames. Verify with: `grep -n 'Decision Index' agents/architect.md`"
     }
   ],
-  "technicalNotes": "",
+  "technicalNotes": "Edit agents/architect.md. The frontmatter description references docs/specs/decisions/ — update it. The ADR Naming & Register section currently describes .md filenames (ADR-P2-001-slug.md); replace with the JSON id convention (ADR-001, ADR-002, … or ADR-P2-001 as a string id field — look at the existing docs/data/adrs/*.json files for the established convention: plain numeric strings like 'ADR-003'). The Phase-Start ADR Format and Ad Hoc ADR Format sections (currently markdown templates) should be replaced with or supplemented by a JSON template matching the fields in the existing ADR files. The register index (docs/specs/decisions/README.md) instruction should be retired; the cockpit ADR view serves as the register. The Hard Rule '1. Markdown only' must be updated to permit writing JSON to docs/data/adrs/. Retain the instruction to update architecture.md's Decision Index but change the referenced path to docs/data/adrs/<id>.",
   "dependencies": [
     "013"
   ],
-  "outOfScope": "",
+  "outOfScope": "Editing architecture.md or any existing ADR JSON files. Changing the three-options-minimum rule — that stays. Designing new ADR schema fields beyond what is present in the existing docs/data/adrs/*.json files.",
   "verificationPlan": [
     {
-      "command": "Read agents/architect.md",
-      "checks": "Describes ADR JSON + supersede, not decisions/*.md."
+      "command": "grep -n 'docs/specs/decisions' /Users/janerasmus/Documents/Projects/claude-agents/agents/architect.md",
+      "checks": "Must return zero matches referencing docs/specs/decisions as the ADR authoring target."
+    },
+    {
+      "command": "grep -n 'docs/data/adrs' /Users/janerasmus/Documents/Projects/claude-agents/agents/architect.md",
+      "checks": "Returns the ADR file path used in the authoring instruction."
+    },
+    {
+      "command": "grep -n 'supersedes' /Users/janerasmus/Documents/Projects/claude-agents/agents/architect.md",
+      "checks": "Returns the immutability / supersede-chain rule."
+    },
+    {
+      "command": "grep -n 'drift' /Users/janerasmus/Documents/Projects/claude-agents/agents/architect.md",
+      "checks": "Returns the reconciliation drift-table instruction."
     }
   ],
   "revisionLog": []

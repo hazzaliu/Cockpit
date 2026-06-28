@@ -1,34 +1,60 @@
 {
   "id": "019",
   "featureId": "f-cockpit-bmad",
-  "title": "Open-questions + tests processing flow",
+  "title": "Open-questions + tests processing flow in bmad-workflow.md",
   "owner": "pm",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
     "ADR-004",
     "ADR-008"
   ],
-  "epicSource": "cockpit-adoption-plan §2; ADR-008",
-  "userStory": "As the coordinator, on 'parse answers' I resolve questions (write resolution + status), and on 'process test results' I route fails — reading the human input the app wrote to docs/data/local/ (ADR-008) — and any agent may log an open question instead of guessing.",
+  "epicSource": "cockpit-adoption-plan §3 (Open Question and Test Plan tables); §5 (3.7); ADR-008",
+  "userStory": "As the coordinator, when the user says 'parse answers' I read docs/data/local/answers.json (app-written) and write resolution + status=resolved to each question's JSON; when the user says 'process test results' I read docs/data/local/test-results.json (app-written) and route failures to implementing agents or open new questions — with no pasted payload required.",
   "acceptanceCriteria": [
     {
-      "text": "bmad-workflow.md documents the parse-answers and process-test-results flows: the coordinator reads docs/data/local/ (app-written human input) directly, no pasted payload."
+      "id": "AC1",
+      "text": "bmad-workflow.md contains a 'parse answers' trigger section (or named sub-section within a larger Cockpit triggers section) that describes: the coordinator reads docs/data/local/answers.json, iterates over each entry, routes each decision to the appropriate agent or makes the resolution directly, and writes resolution + status='resolved' to docs/data/questions/<id>.json. The human does not paste the answers — the coordinator reads the file. Verify with: `grep -n 'parse answers' bmad-workflow.md`"
     },
     {
-      "text": "The 'log a blocking unknown, don't guess' rule points at docs/data/questions."
+      "id": "AC2",
+      "text": "bmad-workflow.md contains a 'process test results' trigger section that describes: the coordinator reads docs/data/local/test-results.json, for each failed/blocked step routes the failure to the implementing agent responsible (using the featureId on the test plan to identify the branch and stories), and — if the failure is ambiguous or requires a user decision — creates a new docs/data/questions/<id>.json rather than guessing. Verify with: `grep -n 'process test results' bmad-workflow.md`"
+    },
+    {
+      "id": "AC3",
+      "text": "bmad-workflow.md states that docs/data/local/ is the cockpit's write path for human-input payloads (per ADR-008): answers.json and test-results.json are written by the cockpit app from localStorage when the user clicks 'Export for agent'; agents read them from disk; the coordinator does not wait for a pasted payload. Verify with: `grep -n 'docs/data/local' bmad-workflow.md`"
+    },
+    {
+      "id": "AC4",
+      "text": "bmad-workflow.md documents the 'log, don't guess' rule for any agent (not only the coordinator): when an agent hits a blocking unknown or decision that belongs to the user, it creates docs/data/questions/<id>.json with fields id, title, description, status='open', raisedBy, and relatedTo — then stops and reports. The agent does not continue with an assumption. Verify with: `grep -n 'log.*don.*guess\\|log, don' bmad-workflow.md` (case-insensitive)."
+    },
+    {
+      "id": "AC5",
+      "text": "bmad-workflow.md specifies the resolution write format: when the coordinator resolves a question it sets status='resolved' and writes a resolution string to docs/data/questions/<id>.json. Verify with: `grep -n 'status.*resolved\\|resolved.*status' bmad-workflow.md`"
     }
   ],
-  "technicalNotes": "",
+  "technicalNotes": "Edit bmad-workflow.md. Add a new top-level section 'Cockpit triggers' (or 'Human-input triggers') after the Pipeline section, or fold the triggers into the Pipeline section as named steps. The section must cover all three trigger types: 'parse answers', 'process test results', and the generic 'log a blocking unknown'. Reference ADR-008 by id for the docs/data/local/ contract (the cockpit exports to this path; agents read from it). The question JSON shape is defined in the ownership matrix from story 013; just reference it here. Keep the trigger descriptions concise — they are coordination protocols, not implementation specs.",
   "dependencies": [
     "013"
   ],
-  "outOfScope": "",
+  "outOfScope": "Implementing the cockpit's export-to-file button (ui-dev / Feature 4). Designing the answers.json or test-results.json schema — that is governed by ADR-008 and the cockpit app. Changing how questions are displayed in the cockpit UI.",
   "verificationPlan": [
     {
-      "command": "grep -n 'parse answers' bmad-workflow.md",
-      "checks": "Returns the flow."
+      "command": "grep -n 'parse answers' /Users/janerasmus/Documents/Projects/claude-agents/bmad-workflow.md",
+      "checks": "Returns the trigger section heading or an in-line reference to the flow."
+    },
+    {
+      "command": "grep -n 'process test results' /Users/janerasmus/Documents/Projects/claude-agents/bmad-workflow.md",
+      "checks": "Returns the trigger section heading or in-line flow reference."
+    },
+    {
+      "command": "grep -n 'docs/data/local' /Users/janerasmus/Documents/Projects/claude-agents/bmad-workflow.md",
+      "checks": "Returns the path where the coordinator reads human input from."
+    },
+    {
+      "command": "grep -in 'log.*don.*guess\\|log, don' /Users/janerasmus/Documents/Projects/claude-agents/bmad-workflow.md",
+      "checks": "Returns the log-don't-guess rule."
     }
   ],
   "revisionLog": []

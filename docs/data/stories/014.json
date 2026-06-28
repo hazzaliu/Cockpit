@@ -3,32 +3,58 @@
   "featureId": "f-cockpit-bmad",
   "title": "pm rewrite: author story/feature/test-plan JSON",
   "owner": "pm",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
     "ADR-003",
     "ADR-004"
   ],
-  "epicSource": "ADR-003",
-  "userStory": "As pm, I author stories, features, and test plans as JSON under docs/data, not HTML, and set the story→ADR and test→feature links.",
+  "epicSource": "cockpit-adoption-plan §3, §5 (3.2); ADR-003",
+  "userStory": "As pm, I author stories, features, and test plans as JSON files under docs/data/, not HTML, and I set the story→ADR and test-plan→feature source-of-truth links.",
   "acceptanceCriteria": [
     {
-      "text": "pm.md retires the HTML Story HQ skeleton; documents the JSON entity shapes it owns."
+      "id": "AC1",
+      "text": "agents/pm.md no longer references `docs/stories/story-map.html` as the primary data store for stories. The Hard Rules section and Modes section must not instruct pm to write or maintain story-map.html as a canonical data target. Verify with: `grep -n 'story-map.html' agents/pm.md` — result must contain zero references to story-map.html as an authoring target (historical mentions inside quoted legacy format blocks, if retained, are acceptable but must be clearly labelled legacy)."
     },
     {
-      "text": "pm owns docs/data/{stories,features,test-plans} + the story.adrRefs source link."
+      "id": "AC2",
+      "text": "agents/pm.md documents that pm owns docs/data/stories/<id>.json (spec fields: title, owner, epicSource, userStory, acceptanceCriteria, technicalNotes, dependencies, outOfScope, verificationPlan, adrRefs, status Draft/Approved/Blocked, revisionLog) and docs/data/features/<id>.json (name, branch, goal, adrRefs, phase=Scoping at section creation). Verify with: `grep -n 'docs/data/stories' agents/pm.md` and `grep -n 'docs/data/features' agents/pm.md`"
+    },
+    {
+      "id": "AC3",
+      "text": "agents/pm.md documents that pm owns docs/data/test-plans/<featureId>.json and seeds it at sharding time with the same high-level smoke steps previously written into the HTML manual-tests section. Verify with: `grep -n 'docs/data/test-plans' agents/pm.md`"
+    },
+    {
+      "id": "AC4",
+      "text": "agents/pm.md names story.adrRefs as the source-of-truth cross-link from story to ADR, owned by pm at sharding; the architect may add an ADR id to this field mid-story when raising an ad-hoc ADR, but pm sets the initial refs. Verify with: `grep -n 'adrRefs' agents/pm.md`"
+    },
+    {
+      "id": "AC5",
+      "text": "agents/pm.md retains (or updates) its Mode B (Shard) workflow to describe: read the approved PRD / architecture / existing story JSON files; write each new story as docs/data/stories/<id>.json with status='Draft'; number sequentially from the highest existing id. Verify with: `grep -n 'Mode B' agents/pm.md`"
     }
   ],
-  "technicalNotes": "",
+  "technicalNotes": "Edit agents/pm.md. The agent description line in the frontmatter also references story-map.html — update it. Mode B's story-block template (currently HTML) must be replaced with the JSON shape of a story as defined in the current docs/data/stories/*.json files (id, featureId, title, owner, status, qa, qaNote, adrRefs, epicSource, userStory, acceptanceCriteria array of {id, text}, technicalNotes, dependencies, outOfScope, verificationPlan array of {command, checks}, revisionLog). Mode C (Revise) and Mode D (Migrate) should be updated to reference JSON files. The HTML Story HQ skeleton in pm.md (Full-file skeleton) can be retained as a legacy reference section clearly marked '(legacy — HTML tracker)' or removed entirely; it must not appear as the active contract. The Manual Test Plan seeding instruction (previously describing a `<section class=\"manual-tests\">` HTML block) should be replaced with a description of writing docs/data/test-plans/<featureId>.json.",
   "dependencies": [
     "013"
   ],
-  "outOfScope": "",
+  "outOfScope": "Editing any story JSON files themselves. Changes to architect.md, qa.md, or implementing agent specs — those are stories 015–017. Redesigning the JSON schema — it is already defined in the cockpit types.ts.",
   "verificationPlan": [
     {
-      "command": "Read agents/pm.md",
-      "checks": "Describes JSON authoring, not story-hq.html."
+      "command": "grep -n 'story-map.html' /Users/janerasmus/Documents/Projects/claude-agents/agents/pm.md",
+      "checks": "Must return zero lines referencing story-map.html as an authoring target (or only clearly-labelled legacy lines)."
+    },
+    {
+      "command": "grep -n 'docs/data/stories' /Users/janerasmus/Documents/Projects/claude-agents/agents/pm.md",
+      "checks": "Returns the path used in Mode B for writing new story files."
+    },
+    {
+      "command": "grep -n 'docs/data/test-plans' /Users/janerasmus/Documents/Projects/claude-agents/agents/pm.md",
+      "checks": "Returns the test-plan seeding instruction."
+    },
+    {
+      "command": "grep -n 'adrRefs' /Users/janerasmus/Documents/Projects/claude-agents/agents/pm.md",
+      "checks": "Returns the cross-link ownership rule."
     }
   ],
   "revisionLog": []

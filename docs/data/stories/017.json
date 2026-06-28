@@ -3,28 +3,58 @@
   "featureId": "f-cockpit-bmad",
   "title": "qa rewrite: write qaReport + verdict in JSON",
   "owner": "pm",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
+    "ADR-003",
     "ADR-004"
   ],
-  "epicSource": "ADR-003",
-  "userStory": "As qa, I write the qaReport, verdict, qaNote, and status into the story's JSON file.",
+  "epicSource": "cockpit-adoption-plan §3, §5 (3.5); ADR-003",
+  "userStory": "As qa, I read the approved story from docs/data/stories/<id>.json, write my qaReport + verdict + qaNote + final status into that same JSON file, and no longer touch docs/stories/story-hq.html.",
   "acceptanceCriteria": [
     {
-      "text": "qa.md updated to write qaReport/verdict/status into docs/data/stories/<id>.json."
+      "id": "AC1",
+      "text": "agents/qa.md no longer references docs/stories/story-hq.html as the story source or QA write target. The Hard Rules, Workflow, and Verification Report sections must name docs/data/stories/<id>.json instead. Verify with: `grep -n 'story-hq.html' agents/qa.md` — must return zero matches."
+    },
+    {
+      "id": "AC2",
+      "text": "agents/qa.md documents the QA write as a JSON field update: write the qaReport object, set qa to 'approved'/'needs-changes'/'blocked', set qaNote to the one-line summary, and set status to 'Done' (APPROVED), 'Draft' (NEEDS CHANGES), or 'Blocked' (BLOCKED) on the story JSON. Verify with: `grep -n 'qaReport' agents/qa.md` and `grep -n 'docs/data/stories' agents/qa.md`"
+    },
+    {
+      "id": "AC3",
+      "text": "agents/qa.md documents the JSON structure of a qaReport entry: at minimum the fields verdict, confidence, perAcEvidence (array or object), commandsRun, securityAndMigrationGates, riskNotes, recommendedFollowUps, and fixRequest. Verify with: `grep -n 'verdict' agents/qa.md` and `grep -n 'perAcEvidence\\|per.*AC' agents/qa.md`"
+    },
+    {
+      "id": "AC4",
+      "text": "agents/qa.md removes the MultiEdit / atomic-write instruction for story-hq.html and replaces it with a direct JSON write. The QA region comment-marker lookup (`<!-- STORY:NNN QA START -->`) instruction is removed. Verify with: `grep -n 'QA START' agents/qa.md` — must return zero matches."
+    },
+    {
+      "id": "AC5",
+      "text": "agents/qa.md retains the phase auto-close logic but rewritten for JSON: when verdict is APPROVED and every story in the same feature has status='Done', write phase='Done' to docs/data/features/<featureId>.json. Verify with: `grep -n 'docs/data/features' agents/qa.md`"
     }
   ],
-  "technicalNotes": "",
+  "technicalNotes": "Edit agents/qa.md. In the frontmatter description, remove the reference to story-hq.html. In Hard Rule 5, replace the MultiEdit / atomic-write / browser-reload instruction with a simple JSON write instruction. In the Workflow step 1 (Read the contract), change the HTML comment-marker lookup to a plain Read of docs/data/stories/<id>.json. In step 6 (the combined HQ write step), describe the JSON fields to update rather than the HTML regions. The qaReport JSON structure should align with what the cockpit's QA view renders — look at the existing story JSON files for the established qaReport shape if one exists, or define it from the report format section. The Verification Report Format section (currently a Markdown template inside a code block) should be kept as the human-readable format qa writes, but framed as the content that goes into the qaReport.narrative field (or equivalent structured field) rather than being written as raw HTML into an HQ region.",
   "dependencies": [
     "013"
   ],
-  "outOfScope": "",
+  "outOfScope": "Editing developer.md, ui-dev.md, or dba.md (story 016). Changing the evidence-based verification methodology or the per-AC evidence format. Adding new QA steps beyond what the current qa.md already defines.",
   "verificationPlan": [
     {
-      "command": "Read agents/qa.md",
-      "checks": "Describes JSON qaReport, not the HTML QA region."
+      "command": "grep -n 'story-hq.html' /Users/janerasmus/Documents/Projects/claude-agents/agents/qa.md",
+      "checks": "Must return zero matches."
+    },
+    {
+      "command": "grep -n 'docs/data/stories' /Users/janerasmus/Documents/Projects/claude-agents/agents/qa.md",
+      "checks": "Returns at least one line showing the JSON path in the workflow."
+    },
+    {
+      "command": "grep -n 'qaReport' /Users/janerasmus/Documents/Projects/claude-agents/agents/qa.md",
+      "checks": "Returns the qaReport field name and at least a brief description of its contents."
+    },
+    {
+      "command": "grep -n 'docs/data/features' /Users/janerasmus/Documents/Projects/claude-agents/agents/qa.md",
+      "checks": "Returns the phase auto-close JSON write instruction."
     }
   ],
   "revisionLog": []

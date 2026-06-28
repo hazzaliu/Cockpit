@@ -3,31 +3,61 @@
   "featureId": "f-cockpit-bmad",
   "title": "Implementing agents: write the story impl region in JSON",
   "owner": "pm",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
     "ADR-003"
   ],
-  "epicSource": "ADR-003",
-  "userStory": "As developer/ui-dev/dba, I write the story's impl region + status into its JSON file, per-entity (no shared-file contention).",
+  "epicSource": "cockpit-adoption-plan §3, §5 (3.4); ADR-003",
+  "userStory": "As developer/ui-dev/dba, I read my story from docs/data/stories/<id>.json, write the impl region + status updates into that same JSON file, and no longer touch docs/stories/story-hq.html.",
   "acceptanceCriteria": [
     {
-      "text": "developer.md, ui-dev.md, dba.md updated: write impl + status in docs/data/stories/<id>.json."
+      "id": "AC1",
+      "text": "agents/developer.md no longer references docs/stories/story-hq.html as the story source or impl write target. The 'No story, no code' rule, the Workflow section, and the Hard Rules must name docs/data/stories/<id>.json instead. Verify with: `grep -n 'story-hq.html' agents/developer.md` — must return zero matches."
     },
     {
-      "text": "Atomic-write guidance updated for per-entity files."
+      "id": "AC2",
+      "text": "agents/ui-dev.md no longer references docs/stories/story-hq.html as the story source or impl write target. The Hard Rules and Workflow (Mode B) sections must name docs/data/stories/<id>.json instead. Verify with: `grep -n 'story-hq.html' agents/ui-dev.md` — must return zero matches."
+    },
+    {
+      "id": "AC3",
+      "text": "agents/dba.md no longer references docs/stories/story-hq.html as the story source or impl write target. Hard Rules and Workflow sections must name docs/data/stories/<id>.json instead. Verify with: `grep -n 'story-hq.html' agents/dba.md` — must return zero matches."
+    },
+    {
+      "id": "AC4",
+      "text": "All three agent files (developer.md, ui-dev.md, dba.md) describe the impl write as a JSON field update: set status to 'In Progress' at the start of the story and 'In Review' on completion; write impl object fields (branch, commit, filesTouched, notes, verificationRun) on completion. Verify with: `grep -n 'docs/data/stories' agents/developer.md agents/ui-dev.md agents/dba.md` — must return at least one match per file."
+    },
+    {
+      "id": "AC5",
+      "text": "The MultiEdit / atomic-write guidance for story-hq.html (bundles badge + content changes into one write to avoid browser reloads) is removed or replaced. Each agent's instruction for the new flow states: write the JSON file directly (a plain Edit/Write call per field update; no atomic-write dance is needed for JSON since each file is a single entity). Verify with: `grep -n 'atomic' agents/developer.md agents/ui-dev.md agents/dba.md` — must return zero matches referencing story-hq.html in an atomic-write context."
+    },
+    {
+      "id": "AC6",
+      "text": "All three agent files update the feature-branch instruction: read the branch name from the feature JSON at docs/data/features/<featureId>.json (the branch field) rather than from an HTML HQ comment marker. Verify with: `grep -n 'docs/data/features' agents/developer.md agents/ui-dev.md agents/dba.md` — must return at least one match per file."
     }
   ],
-  "technicalNotes": "",
+  "technicalNotes": "Edit agents/developer.md, agents/ui-dev.md, and agents/dba.md. In each file: (1) update the frontmatter description to remove story-hq.html references; (2) replace every occurrence of 'story-hq.html' with the JSON path pattern; (3) in the Workflow step that reads the story, change the HTML comment-marker lookup instruction (`<!-- STORY:NNN START -->`) to a plain Read of docs/data/stories/<id>.json where <id> is zero-padded (e.g. '016'); (4) in the HQ write steps (step 1 and step 7/8 of each workflow), describe editing the JSON file's status field and impl object rather than MultiEdit calls to the HTML file; (5) update the branch-checkout step to read the branch from docs/data/features/<featureId>.json rather than from the HTML section header. The preceding-phase auto-close logic (update phase badge when the preceding section is all-done) should be rewritten as: read docs/data/features/<featureId>.json of the preceding feature, check all story statuses for that feature, and set phase='In Progress' / phase='Done' in that feature JSON. Keep the same logical behaviour, just expressed against JSON.",
   "dependencies": [
     "013"
   ],
-  "outOfScope": "",
+  "outOfScope": "Editing qa.md (story 017) or release.md (story 018). Changing how the developer implements code — only the story-tracking read/write instructions change. Updating the test runner commands or branch naming convention.",
   "verificationPlan": [
     {
-      "command": "grep -n 'docs/data/stories' agents/developer.md agents/ui-dev.md agents/dba.md",
-      "checks": "All reference the JSON file."
+      "command": "grep -rn 'story-hq.html' /Users/janerasmus/Documents/Projects/claude-agents/agents/developer.md /Users/janerasmus/Documents/Projects/claude-agents/agents/ui-dev.md /Users/janerasmus/Documents/Projects/claude-agents/agents/dba.md",
+      "checks": "Must return zero matches."
+    },
+    {
+      "command": "grep -n 'docs/data/stories' /Users/janerasmus/Documents/Projects/claude-agents/agents/developer.md",
+      "checks": "Returns at least one line showing the JSON path in the workflow."
+    },
+    {
+      "command": "grep -n 'docs/data/stories' /Users/janerasmus/Documents/Projects/claude-agents/agents/ui-dev.md",
+      "checks": "Returns at least one line showing the JSON path in the workflow."
+    },
+    {
+      "command": "grep -n 'docs/data/stories' /Users/janerasmus/Documents/Projects/claude-agents/agents/dba.md",
+      "checks": "Returns at least one line showing the JSON path in the workflow."
     }
   ],
   "revisionLog": []
