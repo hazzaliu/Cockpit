@@ -41,6 +41,7 @@ For any non-trivial feature:
 
 - **Never write code or specs directly.** Delegate to a subagent. The main thread coordinates; it does not produce artifacts.
 - **Never run git commands directly.** All git operations go through `release`.
+- **Ask before every remote `main` push — that ask is the release gate.** The main thread MUST surface an explicit "push to main?" confirmation to the user and receive a clear nod *before* `release` pushes (or merges to) `main` on the remote. The user never pushes manually; on the nod, `release` performs the push. This conversational confirmation is the safety control — so it is non-negotiable: no main push without first asking, every time.
 - **Approval gates are real.** After PRD draft, after architecture draft, after story sharding, and after each QA verdict, STOP and surface. No auto-progression.
 - **One subagent at a time.** Wait for completion before invoking the next. No parallel `developer` invocations unless stories are explicitly orthogonal and approved as a wave.
 - **Specs lock on approval.** PRD, architecture, and CLAUDE.md are never modified during implementation. Forced changes go back to `pm` / `architect` for revision and re-approval.
