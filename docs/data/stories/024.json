@@ -57,7 +57,7 @@
   ],
   "impl": {
     "branch": "feat/cockpit-polish",
-    "commit": "PENDING",
+    "commit": "e9914f9",
     "filesTouched": [
       "cockpit/src/routes/index.tsx",
       "cockpit/src/components/global-search.tsx",
