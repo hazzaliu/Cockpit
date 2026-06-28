@@ -3,19 +3,19 @@
   "featureId": "f-cockpit-bmad",
   "title": "qa rewrite: write qaReport + verdict in JSON",
   "owner": "pm",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
-  "qaNote": "—",
+  "qaNote": "\u2014",
   "adrRefs": [
     "ADR-003",
     "ADR-004"
   ],
-  "epicSource": "cockpit-adoption-plan §3, §5 (3.5); ADR-003",
+  "epicSource": "cockpit-adoption-plan \u00a73, \u00a75 (3.5); ADR-003",
   "userStory": "As qa, I read the approved story from docs/data/stories/<id>.json, write my qaReport + verdict + qaNote + final status into that same JSON file, and no longer touch docs/stories/story-hq.html.",
   "acceptanceCriteria": [
     {
       "id": "AC1",
-      "text": "agents/qa.md no longer references docs/stories/story-hq.html as the story source or QA write target. The Hard Rules, Workflow, and Verification Report sections must name docs/data/stories/<id>.json instead. Verify with: `grep -n 'story-hq.html' agents/qa.md` — must return zero matches."
+      "text": "agents/qa.md no longer references docs/stories/story-hq.html as the story source or QA write target. The Hard Rules, Workflow, and Verification Report sections must name docs/data/stories/<id>.json instead. Verify with: `grep -n 'story-hq.html' agents/qa.md` \u2014 must return zero matches."
     },
     {
       "id": "AC2",
@@ -27,14 +27,14 @@
     },
     {
       "id": "AC4",
-      "text": "agents/qa.md removes the MultiEdit / atomic-write instruction for story-hq.html and replaces it with a direct JSON write. The QA region comment-marker lookup (`<!-- STORY:NNN QA START -->`) instruction is removed. Verify with: `grep -n 'QA START' agents/qa.md` — must return zero matches."
+      "text": "agents/qa.md removes the MultiEdit / atomic-write instruction for story-hq.html and replaces it with a direct JSON write. The QA region comment-marker lookup (`<!-- STORY:NNN QA START -->`) instruction is removed. Verify with: `grep -n 'QA START' agents/qa.md` \u2014 must return zero matches."
     },
     {
       "id": "AC5",
       "text": "agents/qa.md retains the phase auto-close logic but rewritten for JSON: when verdict is APPROVED and every story in the same feature has status='Done', write phase='Done' to docs/data/features/<featureId>.json. Verify with: `grep -n 'docs/data/features' agents/qa.md`"
     }
   ],
-  "technicalNotes": "Edit agents/qa.md. In the frontmatter description, remove the reference to story-hq.html. In Hard Rule 5, replace the MultiEdit / atomic-write / browser-reload instruction with a simple JSON write instruction. In the Workflow step 1 (Read the contract), change the HTML comment-marker lookup to a plain Read of docs/data/stories/<id>.json. In step 6 (the combined HQ write step), describe the JSON fields to update rather than the HTML regions. The qaReport JSON structure should align with what the cockpit's QA view renders — look at the existing story JSON files for the established qaReport shape if one exists, or define it from the report format section. The Verification Report Format section (currently a Markdown template inside a code block) should be kept as the human-readable format qa writes, but framed as the content that goes into the qaReport.narrative field (or equivalent structured field) rather than being written as raw HTML into an HQ region.",
+  "technicalNotes": "Edit agents/qa.md. In the frontmatter description, remove the reference to story-hq.html. In Hard Rule 5, replace the MultiEdit / atomic-write / browser-reload instruction with a simple JSON write instruction. In the Workflow step 1 (Read the contract), change the HTML comment-marker lookup to a plain Read of docs/data/stories/<id>.json. In step 6 (the combined HQ write step), describe the JSON fields to update rather than the HTML regions. The qaReport JSON structure should align with what the cockpit's QA view renders \u2014 look at the existing story JSON files for the established qaReport shape if one exists, or define it from the report format section. The Verification Report Format section (currently a Markdown template inside a code block) should be kept as the human-readable format qa writes, but framed as the content that goes into the qaReport.narrative field (or equivalent structured field) rather than being written as raw HTML into an HQ region.",
   "dependencies": [
     "013"
   ],
@@ -57,5 +57,28 @@
       "checks": "Returns the phase auto-close JSON write instruction."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "impl": {
+    "branch": "main",
+    "commit": "PENDING",
+    "filesTouched": [
+      "agents/qa.md"
+    ],
+    "notes": [
+      "Frontmatter description updated to reference docs/data/stories/<id>.json.",
+      "Hard Rule 5 replaced: MultiEdit/story-hq.html atomic-write removed; now a direct JSON write to docs/data/stories/<id>.json and docs/data/features/<featureId>.json.",
+      "Workflow step 1 updated: HTML comment-marker lookup replaced with plain Read of docs/data/stories/<id>.json.",
+      "Workflow step 6 replaced: describes JSON field writes (qa, qaNote, status, qaReport) with phase auto-close to feature JSON.",
+      "Step 7 updated to match.",
+      "Verification Report Format section replaced with QA Report JSON Structure (qaReport schema: verdict, confidence, perAc, commandsRun, securityAndMigrationGates, riskNotes, recommendedFollowUps, fixRequests).",
+      "Reporting Format updated: report location now docs/data/stories/<id>.json (qaReport field) instead of story-hq.html."
+    ],
+    "verificationRun": [
+      "grep -n story-hq.html agents/qa.md \u2192 PASS (zero matches)",
+      "grep -n qaReport agents/qa.md \u2192 PASS (multiple matches including JSON schema)",
+      "grep -n docs/data/stories agents/qa.md \u2192 PASS (4+ matches)",
+      "grep -n QA START agents/qa.md \u2192 PASS (zero matches)",
+      "grep -n docs/data/features agents/qa.md \u2192 PASS (2 matches)"
+    ]
+  }
 }
