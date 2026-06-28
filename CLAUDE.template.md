@@ -45,9 +45,8 @@ following are constant across our projects:
 - `src/lib/db/` — DB client and idempotent seed (`seed.ts`).
 - `drizzle/` — drizzle-kit migration output: generated SQL + `meta/_journal.json`. **Only the `dba` agent edits this; all other agents treat it as read-only.**
 - `src/styles.css` — global styles + the Tailwind v4 `@theme` token block.
-- `docs/specs/` — locked planning artefacts (`architecture.md`, `PRD.md`, etc.). Never modify during implementation.
-- `docs/stories/` — story files. Dev implements from these. Append completion notes only.
-- `docs/qa/` — QA review reports.
+- `docs/specs/` — locked planning artefacts (`architecture.md`, `PRD.md`, etc.). Never modify during implementation. ADRs live in `docs/data/adrs/` — `docs/specs/decisions/` is retired.
+- `docs/data/` — cockpit data directory (agent-authored, validated by zod). Subdirectories: `stories/`, `features/`, `adrs/`, `questions/`, `test-plans/`, `project.json`, `git-state.json`; `local/` (gitignored — app-exported human input, never committed).
 
 ## Design System
 
@@ -118,12 +117,12 @@ Run with npm (`npm run <script>`):
 
 ## Story HQ — Phase Status
 
-The `docs/stories/story-hq.html` tracker uses **phase badges** on each feature section `<h2>` to track planning and delivery state: `Backlog` → `Scoping` → `In Progress` → `Done`.
+Phase tracking uses the `phase` field on `docs/data/features/<id>.json`. States: `Backlog` → `Scoping` → `In Progress` → `Done`. The cockpit renders this at `http://localhost:5173` (run `cd cockpit && npm run dev`).
 
-- `pm` sets `Scoping` automatically when sharding stories for a phase.
-- The first implementing agent to pick up a story advances the phase to `In Progress`.
-- Saying **"let's plan the next phase"** (or equivalent) triggers the main thread to mark any remaining open stories in the current phase as Done, close the phase badge → Done, then invoke `pm` to shard the next phase.
-- QA auto-closes a phase to Done when it approves the last story in a feature section.
+- `pm` sets `Scoping` when sharding stories for a phase (writes the feature JSON).
+- The first implementing agent to pick up a story sets `phase` to `In Progress` in the feature JSON.
+- Saying **"let's plan the next phase"** (or equivalent) triggers the main thread to mark remaining open stories Done and advance the feature phase, then invoke `pm` to shard the next phase.
+- QA sets `phase` to `Done` in the feature JSON when it approves the last story in a feature.
 
 ## Companion repo
 
