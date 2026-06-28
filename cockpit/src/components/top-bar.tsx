@@ -29,7 +29,10 @@ export function TopBar() {
   const projectFeatures = features.filter((f) => f.projectId === projectId);
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/85 px-3 backdrop-blur">
+    <header
+      className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/85 px-3 backdrop-blur"
+      style={{ "--project-accent": project?.accent ?? "#ff7a18" } as React.CSSProperties}
+    >
       <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
       <Separator orientation="vertical" className="h-6" />
 
@@ -71,7 +74,7 @@ export function TopBar() {
                     >
                       <span
                         className="inline-block size-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: p.accent ?? "#94a3b8" }}
+                        style={{ backgroundColor: p.accent ?? "var(--muted-foreground)" }}
                       />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-medium">{p.name}</div>
@@ -110,18 +113,11 @@ export function TopBar() {
       {/* Bold current-project badge (right-aligned) */}
       <div className="ml-auto flex items-center">
         <div
-          className="flex items-center gap-2 rounded-md border-2 px-3 py-1.5"
-          style={{
-            borderColor: project?.accent ?? "hsl(var(--primary))",
-            backgroundColor: "color-mix(in oklch, " + (project?.accent ?? "#7dd3fc") + " 15%, transparent)",
-          }}
+          className="flex items-center gap-2 rounded-md border-2 border-[var(--project-accent)] bg-[color-mix(in_oklch,var(--project-accent)_15%,transparent)] px-3 py-1.5"
           aria-label={`Currently viewing project ${project?.name}`}
           title={`Currently viewing project ${project?.name}`}
         >
-          <span
-            className="inline-block size-2.5 rounded-full"
-            style={{ backgroundColor: project?.accent ?? "#94a3b8" }}
-          />
+          <span className="inline-block size-2.5 rounded-full bg-[var(--project-accent)]" />
           <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
             Project
           </span>

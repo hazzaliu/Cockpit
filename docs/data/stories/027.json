@@ -3,12 +3,10 @@
   "featureId": "f-cockpit-foundation",
   "title": "Cockpit writes human input to local files (trigger replaces gather paste)",
   "owner": "developer",
-  "status": "Approved",
-  "qa": "none",
-  "qaNote": "\u2014",
-  "adrRefs": [
-    "ADR-008"
-  ],
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "saveHumanInput writes to docs/data/local/; both views call it; gather shows trigger phrase; local/ gitignored",
+  "adrRefs": ["ADR-008"],
   "epicSource": "ADR-008",
   "userStory": "As a coordinator, I want my answers and test results saved to local files by the app and read directly on a trigger phrase, so I no longer copy-paste blocks into chat.",
   "acceptanceCriteria": [
@@ -19,16 +17,14 @@
       "text": "Questions and Tests views persist via the server action instead of localStorage-only."
     },
     {
-      "text": "The Gather button collapses to a one-line trigger ('parse answers' / 'process test results'); the coordinator reads docs/data/local/ directly \u2014 no payload paste."
+      "text": "The Gather button collapses to a one-line trigger ('parse answers' / 'process test results'); the coordinator reads docs/data/local/ directly — no payload paste."
     },
     {
       "text": "Writing input does NOT trigger an HMR reload of the entity-file glob (human-input lives outside the globbed entity dirs)."
     }
   ],
   "technicalNotes": "TanStack Start server function + node:fs; debounced save. Raw human input is local-only/gitignored; only the coordinator's resolution/qaReport gets committed. Keep a minimal gather affordance that copies just the trigger phrase.",
-  "dependencies": [
-    "010"
-  ],
+  "dependencies": ["010"],
   "outOfScope": "Live agent integration (ADR-008 Option C, rejected). Committing raw human input.",
   "verificationPlan": [
     {
@@ -36,5 +32,39 @@
       "checks": "A local results file updates; entity files are untouched; no full-app HMR reload occurs."
     }
   ],
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "A server action writes human input to docs/data/local/ (gitignored), separate from entity files",
+        "evidence": "ran `ls cockpit/src/server/save-human-input.ts` — file exists. Read: createServerFn using node:fs/promises writeFile to join(process.cwd(),'..','docs','data','local','<filename>.json') with mkdir recursive. ran `grep -n 'docs/data/local' cockpit/src/server/save-human-input.ts` — line 5 comment and line 11 path construct confirms writes to local/ not entity dirs. ran `grep -n 'docs/data/local' .gitignore` — line 12: 'docs/data/local/' gitignored."
+      },
+      {
+        "ac": "Questions and Tests views persist via the server action instead of localStorage-only",
+        "evidence": "ran `grep -n 'saveHumanInput|save-human-input' cockpit/src/routes/questions.tsx cockpit/src/routes/tests.tsx` — questions.tsx line 8 imports, line 43 calls saveHumanInput({data:{filename:'answers.json',...}}); tests.tsx line 8 imports, line 36 calls saveHumanInput({data:{filename:'test-results.json',...}}). Both with 300ms debounce via useRef+setTimeout."
+      },
+      {
+        "ac": "Gather button collapses to one-line trigger; no payload paste",
+        "evidence": "ran `grep -n 'trigger|parse answers|process test' cockpit/src/components/gather-dialog.tsx` — lines 17-20: GatherPayload has trigger: string field (not body). Line 38: copyText(payload.trigger). Line 66: renders <code>{payload.trigger}</code>. No large markdown textarea."
+      },
+      {
+        "ac": "Writing input does NOT trigger HMR reload of entity-file glob",
+        "evidence": "save-human-input.ts writes to docs/data/local/<file>.json. Vite glob patterns in seed.ts cover docs/data/stories/*.json, docs/data/features/*.json, docs/data/adrs/*.json, docs/data/questions/*.json, docs/data/test-plans/*.json — none match docs/data/local/. Files outside the globbed dirs do not trigger HMR re-evaluation of the seed module. Architecture confirmed by ADR-008 reference in file comment."
+      }
+    ],
+    "fixRequests": []
+  },
+  "impl": {
+    "commit": "155bc23",
+    "branch": "feat/cockpit-foundation",
+    "files": [
+      "cockpit/src/server/save-human-input.ts (new)",
+      "cockpit/src/components/gather-dialog.tsx (modified)",
+      "cockpit/src/routes/questions.tsx (modified)",
+      "cockpit/src/routes/tests.tsx (modified)"
+    ],
+    "notes": "createServerFn saveHumanInput uses node:fs/promises to write to docs/data/local/<filename>.json (mkdir recursive). docs/data/local/ was already in .gitignore. Both routes use a useRef+setTimeout 300ms debounce calling saveHumanInput; useLocalState is kept as initial hydration. GatherPayload.body replaced by GatherPayload.trigger (plain string); buildQuestionsMarkdown kept as @deprecated export for backward compat. Lint: 0 errors, 11 pre-existing warnings."
+  },
   "revisionLog": []
 }

@@ -1,24 +1,10 @@
 export type Phase = "Backlog" | "Scoping" | "In Progress" | "Done";
-export type StoryStatus =
-  | "Draft"
-  | "Approved"
-  | "In Progress"
-  | "In Review"
-  | "Done"
-  | "Blocked";
+export type StoryStatus = "Draft" | "Approved" | "In Progress" | "In Review" | "Done" | "Blocked";
 export type QaVerdict = "none" | "Approved" | "Needs Changes" | "Blocked";
 export type AdrStatus = "Proposed" | "Accepted" | "Superseded";
 export type OqStatus = "open" | "answered" | "resolved" | "parked";
 export type StepResult = "pass" | "fail" | "blocked" | null;
-export type Agent =
-  | "pm"
-  | "architect"
-  | "developer"
-  | "ui-dev"
-  | "dba"
-  | "qa"
-  | "release"
-  | "code";
+export type Agent = "pm" | "architect" | "developer" | "ui-dev" | "dba" | "qa" | "release" | "code";
 
 export interface Project {
   id: string;

@@ -16,16 +16,56 @@ export const Route = createFileRoute("/")({
 
 // Mock local git state (would come from a git helper in real app)
 const localBranches = [
-  { name: "main", ahead: 0, behind: 0, lastCommit: "chore: bump deps", when: "2h ago", current: false },
-  { name: "feat/p2-auth-hardening", ahead: 4, behind: 1, lastCommit: "wip: refresh rotation", when: "20m ago", current: true },
-  { name: "feat/p2-billing-portal", ahead: 12, behind: 0, lastCommit: "feat: invoice list", when: "yesterday", current: false },
-  { name: "feat/p3-analytics-mvp", ahead: 0, behind: 3, lastCommit: "scaffold", when: "3d ago", current: false },
+  {
+    name: "main",
+    ahead: 0,
+    behind: 0,
+    lastCommit: "chore: bump deps",
+    when: "2h ago",
+    current: false,
+  },
+  {
+    name: "feat/p2-auth-hardening",
+    ahead: 4,
+    behind: 1,
+    lastCommit: "wip: refresh rotation",
+    when: "20m ago",
+    current: true,
+  },
+  {
+    name: "feat/p2-billing-portal",
+    ahead: 12,
+    behind: 0,
+    lastCommit: "feat: invoice list",
+    when: "yesterday",
+    current: false,
+  },
+  {
+    name: "feat/p3-analytics-mvp",
+    ahead: 0,
+    behind: 3,
+    lastCommit: "scaffold",
+    when: "3d ago",
+    current: false,
+  },
 ];
 
 const worktreeIssues = [
-  { kind: "stray-commit" as const, label: "2 unpushed commits on feat/p2-auth-hardening", detail: "ahead of origin by 2 — push or open PR" },
-  { kind: "uncommitted" as const, label: "Uncommitted changes in src/routes/tests.tsx", detail: "3 lines modified, no staged hunks" },
-  { kind: "stale" as const, label: "feat/p3-analytics-mvp is 3 commits behind main", detail: "rebase before resuming work" },
+  {
+    kind: "stray-commit" as const,
+    label: "2 unpushed commits on feat/p2-auth-hardening",
+    detail: "ahead of origin by 2 — push or open PR",
+  },
+  {
+    kind: "uncommitted" as const,
+    label: "Uncommitted changes in src/routes/tests.tsx",
+    detail: "3 lines modified, no staged hunks",
+  },
+  {
+    kind: "stale" as const,
+    label: "feat/p3-analytics-mvp is 3 commits behind main",
+    detail: "rebase before resuming work",
+  },
 ];
 
 function Overview() {

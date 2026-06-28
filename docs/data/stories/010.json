@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-foundation",
   "title": "zod schemas + JSON-per-entity file loader",
   "owner": "developer",
-  "status": "Approved",
-  "qa": "none",
-  "qaNote": "\u2014",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Re-verified after schema fix: impl relaxed to z.record; build clean (358 modules), lint 0 errors, all 3 ACs pass.",
   "adrRefs": [
     "ADR-003"
   ],
@@ -33,5 +33,51 @@
       "checks": "Builds with data sourced from docs/data."
     }
   ],
-  "revisionLog": []
+  "impl": {
+    "branch": "feat/cockpit-foundation",
+    "commit": "d9d3a75",
+    "fixCommit": "39cee2d",
+    "filesTouched": [
+      "cockpit/src/data/schemas.ts (new)",
+      "cockpit/src/data/seed.ts (modified)"
+    ],
+    "notes": [
+      "Created cockpit/src/data/schemas.ts with zod schemas for all 7 entity types (Project, Feature, Story, Adr, OpenQuestion, TestPlan, TestStep) plus supporting enum schemas (Phase, StoryStatus, QaVerdict, AdrStatus, OqStatus, StepResult, Agent), matching types.ts exactly.",
+      "Updated seed.ts to import schemas and replace the old `vals()` helper with `valsValidated()` + `parseOrThrow()`. Each entity is parsed via schema.safeParse(); on failure an error is thrown with the glob file path and zod error message: `Invalid <Entity> in <filePath>: <details>`.",
+      "Export interface is completely unchanged: projects, features, stories, adrs, openQuestions, testPlans arrays and featureById, adrById, storyById, projectById, featureIdsForProject helpers.",
+      "projectId is marked optional in entity schemas because on-disk files omit it — the loader injects it via withPid() after validation, matching the existing pattern.",
+      "zod was already in cockpit/package.json dependencies at ^3.24.2; no new dependencies added.",
+      "Fix commit 39cee2d: relaxed StorySchema.impl from strict z.object to z.record(z.unknown()).optional() — impl is developer-supplied metadata only, not a view-consumed entity field."
+    ],
+    "verificationRun": [
+      "npm run build → PASS (358 modules transformed, client + SSR builds clean)",
+      "npm run lint → PASS (0 errors; 11 warnings are all pre-existing react-refresh warnings in UI component files, none in touched files)"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "perAc": [
+      {
+        "ac": "zod schemas derived from types.ts validate every loaded entity.",
+        "evidence": "schemas.ts at cockpit/src/data/schemas.ts (commit d9d3a75, fix 39cee2d). Exports: ProjectSchema, FeatureSchema, StorySchema, AdrSchema, OpenQuestionSchema, TestStepSchema, TestPlanSchema plus 7 enum schemas. seed.ts imports all entity schemas and uses valsValidated() + parseOrThrow() for every glob. StorySchema.impl is now z.record(z.unknown()).optional() (schemas.ts line 78, confirmed via grep). Build passes with all 27 story files loaded: npm run build exited 0, 358 modules transformed."
+      },
+      {
+        "ac": "A loader reads docs/data/**.json and exposes the same arrays the views consume.",
+        "evidence": "seed.ts lines 27-32: import.meta.glob globs for project.json, features/*.json, stories/*.json, adrs/*.json, questions/*.json, test-plans/*.json. Exports projects, features, stories, adrs, openQuestions, testPlans and helpers featureById, adrById, storyById, projectById, featureIdsForProject. Build clean with all 27 story JSON files in docs/data/stories/ parsed without error."
+      },
+      {
+        "ac": "Invalid data fails loudly with the offending file + path.",
+        "evidence": "seed.ts lines 39-51: parseOrThrow throws `Invalid ${entityName} in ${filePath}: ${err.message}`. The filePath comes from Object.entries(mods) where keys are the glob paths. Mechanism is intact in fix commit 39cee2d (diff confirms only the impl subschema changed, not parseOrThrow). z.record(z.unknown()) does not affect entity-level failure detection — a story missing id/status/title will still throw."
+      }
+    ],
+    "fixRequests": []
+  },
+  "revisionLog": [
+    {
+      "date": "2026-06-28",
+      "change": "QA re-verification after fix commit 39cee2d: relaxed StorySchema.impl to z.record(z.unknown()).optional(). All ACs verified. Story approved.",
+      "reason": "Previous QA verdict NEEDS CHANGES: StorySchema.impl strict shape rejected valid stories at runtime."
+    }
+  ]
 }

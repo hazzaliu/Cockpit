@@ -3,7 +3,10 @@
  * clipboard is blocked, e.g. on file:// pages), then async clipboard API.
  * Returns true if copy succeeded.
  */
-export async function copyText(text: string, sourceEl?: HTMLTextAreaElement | null): Promise<boolean> {
+export async function copyText(
+  text: string,
+  sourceEl?: HTMLTextAreaElement | null,
+): Promise<boolean> {
   // 1. Try execCommand on the source textarea (most reliable on file://)
   if (sourceEl) {
     try {

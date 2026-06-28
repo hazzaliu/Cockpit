@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { featureById, testPlans } from "@/data/seed";
 import { useLocalState } from "@/lib/use-local-state";
 import { useFeatureFilter } from "@/components/filter-context";
 import { StatusBadge } from "@/components/status-badge";
 import { GatherDialog, useGather } from "@/components/gather-dialog";
+import { saveHumanInput } from "@/server/save-human-input";
 import { Button } from "@/components/ui/button";
 import { ClipboardCopy } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -27,12 +28,25 @@ function TestsPage() {
   const { feature, projectId } = useFeatureFilter();
   const gather = useGather();
 
+  // Debounced server-side save to docs/data/local/test-results.json (ADR-008)
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const persistResults = useCallback((data: LocalMap) => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      saveHumanInput({ data: { filename: "test-results.json", content: data } }).catch(() => {
+        /* silent — localStorage is the fallback */
+      });
+    }, 300);
+  }, []);
+
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (hash) {
       setTimeout(
         () =>
-          document.getElementById(`plan-${hash}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+          document
+            .getElementById(`plan-${hash}`)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" }),
         80,
       );
     }
@@ -53,10 +67,14 @@ function TestsPage() {
   const visible = feature === "all" ? merged : merged.filter((p) => p.featureId === feature);
 
   const setStep = (planId: string, idx: number, patch: Partial<TestStep>) =>
-    setLocal((prev) => ({
-      ...prev,
-      [planId]: { ...prev[planId], [idx]: { ...prev[planId]?.[idx], ...patch } as never },
-    }));
+    setLocal((prev) => {
+      const next = {
+        ...prev,
+        [planId]: { ...prev[planId], [idx]: { ...prev[planId]?.[idx], ...patch } as never },
+      };
+      persistResults(next);
+      return next;
+    });
 
   const marked = merged.flatMap((p) =>
     p.steps
@@ -69,8 +87,8 @@ function TestsPage() {
     gather.openWith({
       title: "Gather test results for chat",
       explainer:
-        "It's pre-selected — hit Copy and paste to the coordinator, then say \"process test results\".",
-      body: buildTestMarkdown(merged),
+        "Your results are saved to docs/data/local/. Copy this trigger and paste it in the coordinator chat.",
+      trigger: "process test results",
       meter: `${marked.length} of ${total} marked`,
     });
 
@@ -80,7 +98,7 @@ function TestsPage() {
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">Tests</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manual test plans. Mark each step and add notes; nothing leaves your browser.
+            Manual test plans. Mark each step and add notes; results are saved to local file.
           </p>
         </div>
         <Button onClick={openGather} className="gap-2">
@@ -140,12 +158,7 @@ function Plan({
 
       <ol className="divide-y divide-border">
         {plan.steps.map((s, i) => (
-          <Step
-            key={i}
-            idx={i}
-            step={s}
-            onChange={(patch) => onChange(i, patch)}
-          />
+          <Step key={i} idx={i} step={s} onChange={(patch) => onChange(i, patch)} />
         ))}
       </ol>
     </section>
@@ -219,23 +232,4 @@ function Step({
       </div>
     </li>
   );
-}
-
-function buildTestMarkdown(plans: TestPlan[]): string {
-  const lines: string[] = ["# Manual Test Results", ""];
-  for (const p of plans) {
-    const feat = featureById(p.featureId);
-    const heading = feat?.name ?? p.title;
-    const relevant = p.steps.filter((s) => s.result !== null || (s.comment && s.comment.trim()));
-    if (relevant.length === 0) continue;
-    lines.push(`## ${heading}`);
-    for (const s of relevant) {
-      const status = (s.result ?? "NOT RUN").toUpperCase();
-      const comment = s.comment?.trim() ? ` — ${s.comment.trim()}` : "";
-      lines.push(`- [ ${status} ] ${s.label}${comment}`);
-    }
-    lines.push("");
-  }
-  if (lines.length === 2) lines.push("_(no steps marked yet)_");
-  return lines.join("\n");
 }

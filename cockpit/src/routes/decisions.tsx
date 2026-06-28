@@ -8,7 +8,10 @@ export const Route = createFileRoute("/decisions")({
   head: () => ({
     meta: [
       { title: "Decisions — Cockpit" },
-      { name: "description", content: "ADR register: architecture decisions, options considered, supersede chains." },
+      {
+        name: "description",
+        content: "ADR register: architecture decisions, options considered, supersede chains.",
+      },
     ],
   }),
   component: DecisionsLayout,
@@ -51,13 +54,7 @@ function DecisionsLayout() {
   );
 }
 
-function IndexRow({
-  adr,
-  active,
-}: {
-  adr: (typeof adrs)[number];
-  active: boolean;
-}) {
+function IndexRow({ adr, active }: { adr: (typeof adrs)[number]; active: boolean }) {
   return (
     <Link
       to="/decisions/$adrId"

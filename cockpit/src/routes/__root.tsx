@@ -14,10 +14,9 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { TopBar } from "@/components/top-bar";
@@ -31,9 +30,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="font-mono text-7xl font-bold text-primary-glow">404</h1>
         <h2 className="mt-4 text-xl font-semibold">Off the route map</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          That URL isn't part of the cockpit.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">That URL isn't part of the cockpit.</p>
         <Link
           to="/"
           className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
@@ -48,9 +45,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
