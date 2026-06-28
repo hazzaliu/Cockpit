@@ -3,7 +3,7 @@
   "featureId": "f-companion-repo",
   "title": "Rewrite install.sh to a single-clone + symlink model",
   "owner": "release",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
@@ -31,5 +31,14 @@
       "checks": "Is a symlink to the canonical clone, not a directory."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/companion-repo",
+    "commit": "a85f522",
+    "filesTouched": [
+      "install.sh"
+    ],
+    "notes": "Rewrote install.sh to derive the canonical repo path from the script's own location using $(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd). Detects existing clones at ~/.claude/bmad as directories and backs them up with a timestamp suffix before replacing with a symlink. The symlink is created with ln -sfn to be idempotent. All agent/skill/bin symlinks now point into the canonical repo, making template edits instantly available everywhere.",
+    "verificationRun": "To verify, run ./install.sh on a machine with an existing ~/.claude/bmad clone: it will back it up and create the symlink. Then check ls -l ~/.claude/bmad confirms it is a symlink to this repo."
+  }
 }
