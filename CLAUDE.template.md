@@ -133,6 +133,49 @@ The shared BMAD agent team lives in the canonical companion repo at
 - **Session start:** a `SessionStart` hook runs `git -C ~/Documents/Projects/claude-agents pull --ff-only` to keep the companion repo current before any session begins.
 - **Pushing upstream changes:** if you identify improvements to agents, skills, or the workflow that should be shared across all projects, do NOT push them yourself. Route the change through the `release` agent (Mode G — Push template changes to companion repo), which commits with a conventional message and pushes to `origin main` of the companion repo. No silent or unattributed pushes.
 
+## Migrating from HTML trackers to the cockpit
+
+**Hard switch — no dual-format grace period.** When your project adopts the cockpit, convert all
+legacy trackers in a single session. Once migration is complete, the HTML/markdown files are deleted
+(via the `release` agent: `git rm`). Agents stop reading `story-hq.html` and `decisions/*.md`
+immediately after cutover. No parallel maintenance of both formats.
+
+### What pm migrates
+
+**1. story-hq.html → docs/data/stories/\<id\>.json**
+Invoke `pm`: _"migrate story-hq.html to docs/data/stories/"_. For each
+`<!-- STORY:NNN START -->` … `<!-- STORY:NNN END -->` block, extract title, owner, status,
+acceptanceCriteria, technicalNotes, dependencies, outOfScope, verificationPlan, and (if present)
+the impl block and QA report. Write each story as `docs/data/stories/<id>.json` matching the Story
+schema. Populate `featureId` from the feature the story belongs to.
+
+**2. open-questions.html → docs/data/questions/\<id\>.json**
+Invoke `pm`: _"migrate open-questions.html to docs/data/questions/"_. For each question card,
+extract id, title, description, status, raisedBy, relatedTo, and (if resolved) the resolution.
+Write each as `docs/data/questions/OQ-<NNN>.json` matching the OpenQuestion schema.
+
+**3. Feature JSON** — for each milestone/feature, create `docs/data/features/<id>.json` with name,
+branch, phase, goal, and adrRefs. pm owns this.
+
+**4. Test plans** — migrate any manual-test steps from the story tracker into
+`docs/data/test-plans/<featureId>.json`. pm owns this.
+
+### What architect migrates
+
+**docs/specs/decisions/\*.md → docs/data/adrs/\<id\>.json**
+Invoke `architect`: _"migrate docs/specs/decisions/ to docs/data/adrs/"_. For each `.md` ADR, map
+the prose sections to JSON fields: context, options (A/B/C with summary, pros, cons), chosen,
+decision, consequences, status (Proposed/Accepted/Superseded), supersedes/supersededBy if
+applicable. Write as `docs/data/adrs/<id>.json` matching the Adr schema. Once JSON is written, the
+`release` agent runs `git rm docs/specs/decisions/*` to delete the originals.
+
+### Verification
+
+After migration, run `cd cockpit && npm run dev` and confirm all stories, decisions, questions, and
+test plans appear correctly in the cockpit. Then invoke `release` to `git rm` the legacy
+HTML/markdown files and commit the cutover. pm migrates stories, features, questions, and test
+plans; architect migrates ADRs.
+
 ## BMAD Workflow
 
 <!--

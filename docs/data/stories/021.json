@@ -59,5 +59,25 @@
       "checks": "Returns the ADR migration step."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "impl": {
+    "branch": "main",
+    "commit": "PENDING",
+    "filesTouched": ["CLAUDE.template.md", "docs/data/stories/021.json"],
+    "notes": [
+      "Added '## Migrating from HTML trackers to the cockpit' section to CLAUDE.template.md between the Companion repo section and BMAD Workflow section.",
+      "Covers story-hq.html, open-questions.html, and decisions/*.md migration with named pm/architect ownership.",
+      "Hard-switch policy ('no dual-format grace period') stated explicitly per OQ-001/ADR-009.",
+      "Verification step included (npm run dev + release git rm)."
+    ],
+    "verificationRun": [
+      "grep -n 'Migrat' CLAUDE.template.md → line 136 PASS",
+      "grep -n 'story-hq.html' CLAUDE.template.md → lines 140, 145, 146 PASS",
+      "grep -n 'open-questions' CLAUDE.template.md → lines 152, 153 PASS",
+      "grep -n 'decisions.*\\.md' CLAUDE.template.md → lines 140, 165, 166 PASS",
+      "grep -in 'no grace' CLAUDE.template.md → line 138 PASS",
+      "grep -n 'pm migrates\\|architect migrates' CLAUDE.template.md → lines 143, 163, 176 PASS"
+    ]
+  },
+  "status": "In Review"
 }
