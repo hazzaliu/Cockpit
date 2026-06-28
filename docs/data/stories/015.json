@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-bmad",
   "title": "architect rewrite: author ADR JSON (app canonical)",
   "owner": "pm",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
@@ -56,5 +56,31 @@
       "checks": "Returns the reconciliation drift-table instruction."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "impl": {
+    "branch": "main",
+    "commit": "c20c924",
+    "filesTouched": ["agents/architect.md"],
+    "notes": [
+      "Frontmatter description updated: removed docs/specs/decisions/, added docs/data/adrs/<id>.json.",
+      "Hard Rule 1 updated: 'Markdown only' → 'ADR JSON + master spec markdown'; Hard Rule 8 updated: immutability rule now names supersedes/supersededBy fields explicitly.",
+      "Where your output goes: phase-start and ad hoc ADR paths updated to docs/data/adrs/<id>.json.",
+      "Phase-end reconciliation updated: reconciliation.drift array with designed/built/resolution fields.",
+      "Replaced Phase-Start ADR Format and Ad Hoc ADR Format (markdown templates) with a single 'ADR JSON Format' section containing the full JSON schema matching existing docs/data/adrs/*.json files.",
+      "Decision Index format updated: docs/specs/decisions/ → docs/data/adrs/.",
+      "ADR Naming section: removed register README.md instruction (cockpit Decisions view is the register).",
+      "AC1 (no docs/specs/decisions refs as authoring target): PASS — grep returns zero matches.",
+      "AC2 (relatedStoryIds, reconciliation in schema): PASS — both present in JSON template.",
+      "AC3 (supersedes, immutability): PASS — Hard Rule 8 + JSON schema both reference supersedes/supersededBy.",
+      "AC4 (drift table): PASS — reconciliation.drift array documented in workflow + JSON schema.",
+      "AC5 (Decision Index retained, updated path): PASS — Decision Index references docs/data/adrs/."
+    ],
+    "verificationRun": [
+      "grep -n 'docs/specs/decisions' agents/architect.md → 0 matches — PASS",
+      "grep -n 'relatedStoryIds' agents/architect.md → line 122 — PASS",
+      "grep -n 'supersedes|never edited' agents/architect.md → lines 21, 120, 127 — PASS",
+      "grep -n 'drift' agents/architect.md → lines 38, 112, 129 — PASS",
+      "grep -n 'Decision Index' agents/architect.md → lines 15, 30, 34, 56, 61, 64 — PASS"
+    ]
+  }
 }
