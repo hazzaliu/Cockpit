@@ -35,7 +35,7 @@
   "revisionLog": [],
   "impl": {
     "branch": "feat/cockpit-foundation",
-    "commit": "989a9b04e7e869c97fc5de1624605a903fd7dc89",
+    "commit": "748bb357f85098534b19e3d3b71314701e61096f",
     "filesTouched": [
       "cockpit/eslint.config.js",
       "cockpit/.prettierrc.json",
