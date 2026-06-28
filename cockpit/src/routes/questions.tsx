@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { openQuestions } from "@/data/seed";
 import { StatusBadge } from "@/components/status-badge";
 import { AgentChip } from "@/components/agent-chip";
 import { useLocalState } from "@/lib/use-local-state";
-import { buildQuestionsMarkdown, GatherDialog, useGather } from "@/components/gather-dialog";
+import { GatherDialog, useGather } from "@/components/gather-dialog";
+import { saveHumanInput } from "@/server/save-human-input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ClipboardCopy } from "lucide-react";
@@ -33,6 +34,17 @@ function QuestionsPage() {
   const [tab, setTab] = useState<OqStatus | "all">("all");
   const gather = useGather();
   const { projectId } = useFeatureFilter();
+
+  // Debounced server-side save to docs/data/local/answers.json (ADR-008)
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const persistAnswers = useCallback((data: LocalMap) => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      saveHumanInput({ data: { filename: "answers.json", content: data } }).catch(() => {
+        /* silent — localStorage is the fallback */
+      });
+    }, 300);
+  }, []);
 
   const merged: OpenQuestion[] = useMemo(
     () =>
@@ -79,23 +91,18 @@ function QuestionsPage() {
     gather.openWith({
       title: "Gather answers for chat",
       explainer:
-        'It\'s pre-selected — hit Copy and paste to the coordinator, then say "parse answers".',
-      body: buildQuestionsMarkdown(
-        answered.map((q) => ({
-          id: q.id,
-          title: q.title,
-          humanStatus: q.humanStatus ?? q.status,
-          humanAnswer: q.humanAnswer,
-        })),
-      ),
+        "Your answers are saved to docs/data/local/. Copy this trigger and paste it in the coordinator chat.",
+      trigger: "parse answers",
       meter: `${answered.length} of ${merged.length} answered`,
     });
 
-  const update = (id: string, patch: { humanAnswer?: string; humanStatus?: OqStatus }) =>
-    setLocal((prev) => ({
-      ...prev,
-      [id]: { ...prev[id], ...patch },
-    }));
+  const update = (id: string, patch: { humanAnswer?: string; humanStatus?: OqStatus }) => {
+    setLocal((prev) => {
+      const next = { ...prev, [id]: { ...prev[id], ...patch } };
+      persistAnswers(next);
+      return next;
+    });
+  };
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 lg:px-8">
@@ -103,7 +110,7 @@ function QuestionsPage() {
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">Open Questions</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Agents raise. You answer. Then copy the bundle to the coordinator chat.
+            Agents raise. You answer. Then copy the trigger to the coordinator chat.
           </p>
         </div>
         <Button onClick={openGather} className="gap-2">
@@ -231,7 +238,7 @@ function QCard({
         </div>
         <textarea
           value={q.humanAnswer ?? ""}
-          placeholder="Type your answer. Saved locally."
+          placeholder="Type your answer. Saved to local file."
           disabled={resolved}
           onChange={(e) => {
             const text = e.target.value;
