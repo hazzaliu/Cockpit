@@ -3,32 +3,60 @@
   "featureId": "f-cockpit-polish",
   "title": "Automated tests: schema validation + smoke",
   "owner": "developer",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
     "ADR-003"
   ],
-  "epicSource": "Hardening",
-  "userStory": "As a maintainer, I want tests that validate every data file against the zod schemas and smoke-test the key components.",
+  "epicSource": "cockpit-adoption-plan §5 Feature 5 item 5.2 + cockpit-adoption-plan §2 (zod validation contract)",
+  "userStory": "As a maintainer, I want a single `npm test` command that validates every docs/data JSON file against its zod schema and smoke-renders each route component — so any agent-written data error or component regression is caught before the app is opened.",
   "acceptanceCriteria": [
     {
-      "text": "A test fails if any docs/data file violates its schema."
+      "text": "Vitest is added as a dev dependency and `\"test\": \"vitest run\"` is added to the `scripts` section of cockpit/package.json. Verify: `grep -n '\"test\"' cockpit/package.json` returns the vitest run command; `grep -n '\"vitest\"' cockpit/package.json` shows it in devDependencies."
     },
     {
-      "text": "Smoke tests render each route without error."
+      "text": "A schema-validation test file exists at cockpit/src/data/seed.test.ts. It imports all six glob-loaded module maps (project, features, stories, adrs, questions, test-plans) and the matching zod schemas, then iterates every file path in each map and asserts `schema.safeParse(raw).success === true`. A failure message names the failing file path and the zod error. Verify: `ls cockpit/src/data/seed.test.ts` returns the file."
+    },
+    {
+      "text": "Running `cd cockpit && npm test` with all current docs/data/**/*.json files in place exits with code 0 and prints at least one passing test per entity type (6 describe blocks or equivalent: project, features, stories, adrs, questions, test-plans). Verify: `cd cockpit && npm test` output shows all suites passing."
+    },
+    {
+      "text": "A smoke-test file exists at cockpit/src/routes/smoke.test.tsx. It renders each of the five route components (Overview from routes/index.tsx, Stories from routes/stories.tsx, Decisions from routes/decisions.tsx, Questions from routes/questions.tsx, Tests from routes/tests.tsx) using `@testing-library/react` with a minimal mock for any router/context dependencies. Each test asserts the component renders without throwing (i.e. the rendered output contains at least one DOM node). Verify: `ls cockpit/src/routes/smoke.test.tsx` returns the file; `npm test` shows all five smoke tests passing."
+    },
+    {
+      "text": "Introducing a deliberate schema violation (e.g. temporarily changing a story's `status` field to an invalid value like `\"Wip\"`) causes `npm test` to exit non-zero and print the failing file path and field. Verify by manually testing the failure case during QA."
     }
   ],
-  "technicalNotes": "",
+  "technicalNotes": "Vitest integrates with Vite natively and requires minimal config — add a `test` block to vite.config.ts (or a vitest.config.ts) with `{ environment: 'jsdom' }` for the smoke tests and `{ globals: true }` for convenient `describe`/`it`/`expect` without imports. The schema validation tests do NOT need jsdom — they are pure Node; a `// @vitest-environment node` comment at the top of seed.test.ts overrides the default. For smoke tests, `@testing-library/react` and `@testing-library/jest-dom` are the standard companion packages. The route components depend on `useFeatureFilter` (FilterContext) and TanStack Router — wrap renders in a `<FilterProvider>` and a `<MemoryRouter>` or the TanStack Router test utility. The seed.ts glob imports (`import.meta.glob`) work in Vitest because Vitest runs through Vite. If the glob path resolution differs in the test environment, an alias override in vitest.config.ts pointing `../../../docs/data/` to the real path may be needed.",
   "dependencies": [
-    "010"
+    "010",
+    "022"
   ],
-  "outOfScope": "",
+  "outOfScope": "End-to-end / Playwright tests. Testing human-input localStorage flows. Coverage thresholds. CI pipeline integration (that is a separate story if needed).",
   "verificationPlan": [
     {
-      "command": "npm test",
-      "checks": "Schema + smoke tests pass."
+      "command": "grep -n '\"test\"' cockpit/package.json",
+      "checks": "Shows 'vitest run' script entry."
+    },
+    {
+      "command": "ls cockpit/src/data/seed.test.ts cockpit/src/routes/smoke.test.tsx",
+      "checks": "Both test files exist."
+    },
+    {
+      "command": "cd cockpit && npm test",
+      "checks": "Exits 0; all schema-validation and smoke suites pass."
+    },
+    {
+      "command": "Temporarily set a story's status to \"Wip\" in its JSON, run npm test, restore",
+      "checks": "Test exits non-zero and names the invalid file."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [
+    {
+      "date": "2026-06-28",
+      "change": "Fleshed out from thin draft: added 5 testable ACs specifying Vitest, seed.test.ts, smoke.test.tsx, exact package.json changes, and the deliberate-failure check.",
+      "reason": "Pre-implementation approval pass."
+    }
+  ]
 }

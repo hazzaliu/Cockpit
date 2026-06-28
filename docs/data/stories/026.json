@@ -3,30 +3,50 @@
   "featureId": "f-cockpit-polish",
   "title": "Retrospective + finalise docs",
   "owner": "pm",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [],
-  "epicSource": "Wrap",
-  "userStory": "As the team, I want a reflect-and-learn pass and finalised docs once the cockpit is adopted.",
+  "epicSource": "cockpit-adoption-plan §5 Feature 5 item 5.3",
+  "userStory": "As the team, I want a reflect-and-learn pass and finalised design docs once the cockpit is fully adopted — so the improvements to the BMAD flow are captured as durable learnings and the docs accurately describe the as-built system.",
   "acceptanceCriteria": [
     {
-      "text": "reflect-and-learn run; durable learnings captured; plan docs reconciled to as-built."
+      "text": "A reflect-and-learn pass is run covering the full F1–F5 arc. Durable learnings are captured in one of: (a) a `docs/design/retro-f1-f5.md` note in this repo, or (b) a memory update committed to the BMAD workflow. The note or memory entry must contain at minimum three 'what worked well' observations and three 'what to improve' items drawn from the actual delivery. Verify: `ls docs/design/retro-f1-f5.md` returns the file (or the coordinator confirms the memory update was applied)."
+    },
+    {
+      "text": "docs/design/cockpit-adoption-plan.md and docs/design/cockpit-reuse-plan.md are reviewed against the as-built system. Any sections whose design was not implemented as written gain an inline `> **As-built note (2026-06-28):** …` annotation describing the actual outcome. Sections that match as built need no annotation. Verify: `grep -n 'As-built note' docs/design/cockpit-adoption-plan.md docs/design/cockpit-reuse-plan.md` returns at least one match (or the reviewer confirms the docs matched exactly and a 'Reconciled — no drift' note is appended to each)."
+    },
+    {
+      "text": "The project root CLAUDE.md (if it exists at the project level — i.e. if this repo has a CLAUDE.md at /Users/janerasmus/Documents/Projects/claude-agents/CLAUDE.md) gains a 'Cockpit' section pointing to cockpit/ as the project management tool with the launch command (`cd cockpit && npm run dev`). Verify: `grep -n 'cockpit' CLAUDE.md` returns a line referencing the cockpit directory or launch command."
     }
   ],
-  "technicalNotes": "",
+  "technicalNotes": "This is a coordinator/pm story with no app-code changes. The reflect-and-learn skill (skills/reflect-and-learn/SKILL.md) is the correct tool for AC1 — invoke it from the main thread at Wrap. AC2 is a document reconciliation read by the pm agent comparing the plan against the stories' impl fields. AC3 is a CLAUDE.md edit by the pm agent — read the existing CLAUDE.md first to find the right insertion point (likely after the 'What's here' section). Do not edit agent spec files or skills as part of this story.",
   "dependencies": [
     "021",
     "022",
     "024",
     "025"
   ],
-  "outOfScope": "",
+  "outOfScope": "Rewriting agent specs or workflow docs as part of the retro (those are separate stories if the retro surfaces actionable changes). Automated doc generation. Archiving or deleting the design docs.",
   "verificationPlan": [
     {
-      "command": "Read the retro notes",
-      "checks": "Learnings + doc reconciliation recorded."
+      "command": "ls docs/design/retro-f1-f5.md",
+      "checks": "Retro note exists with at least 3 worked-well + 3 improve items."
+    },
+    {
+      "command": "grep -n 'As-built note' docs/design/cockpit-adoption-plan.md docs/design/cockpit-reuse-plan.md",
+      "checks": "At least one annotation present, or a 'Reconciled' note confirms no drift."
+    },
+    {
+      "command": "grep -n 'cockpit' CLAUDE.md",
+      "checks": "CLAUDE.md references cockpit/ with the dev launch command."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [
+    {
+      "date": "2026-06-28",
+      "change": "Fleshed out from thin draft: expanded single vague AC to 3 testable ACs with grep-verifiable checks, added technicalNotes routing to the reflect-and-learn skill.",
+      "reason": "Pre-implementation approval pass."
+    }
+  ]
 }

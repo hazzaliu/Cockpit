@@ -3,32 +3,59 @@
   "featureId": "f-cockpit-multiproject",
   "title": "Wire Overview git panels to git-state.json",
   "owner": "ui-dev",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
     "ADR-005"
   ],
-  "epicSource": "cockpit-adoption-plan §3 (note 1)",
-  "userStory": "As a coordinator, I want the Overview 'Local feature branches' + 'Worktree status' panels fed by real git-state.json, not mock arrays.",
+  "epicSource": "cockpit-adoption-plan §3 (note 1) + §5 Feature 4 item 4.2",
+  "userStory": "As a coordinator, I want the Overview 'Local feature branches' and 'Worktree status' panels fed by real git-state.json data written by release, so I see actual branch state instead of hardcoded mock data.",
   "acceptanceCriteria": [
     {
-      "text": "Overview reads docs/data/git-state.json for the two panels."
+      "text": "The hardcoded `localBranches` and `worktreeIssues` const arrays are removed from cockpit/src/routes/index.tsx. Verify: `grep -n \"localBranches.*=.*\\[\" cockpit/src/routes/index.tsx` returns no matches."
     },
     {
-      "text": "Empty/missing state renders a clean 'no data yet' rather than crashing."
+      "text": "A `gitState` export is added to cockpit/src/data/seed.ts that reads docs/data/git-state.json via `import.meta.glob` and parses it with a `GitStateSchema` zod schema. The schema validates the shape `{ generatedAt: string, localBranches: [{name, ahead, behind, lastCommit, when, current}], worktreeIssues: [{kind, label, detail}] }`. Verify: `grep -n \"gitState\" cockpit/src/data/seed.ts` shows the export."
+    },
+    {
+      "text": "The Overview component imports `gitState` from `@/data/seed` and uses `gitState.localBranches` and `gitState.worktreeIssues` to populate both panels. Verify: `grep -n \"gitState\" cockpit/src/routes/index.tsx` shows references to both fields."
+    },
+    {
+      "text": "When docs/data/git-state.json contains at least one branch entry, the 'Local feature branches' panel renders each branch with its name, ahead/behind counts, lastCommit, and when. The 'current' branch receives the orange 'current' chip. Verify by running `npm run dev` in cockpit/, opening the Overview in a browser, and confirming the panel shows the real branch data from git-state.json."
+    },
+    {
+      "text": "When `worktreeIssues` is an empty array (as it currently is in git-state.json), the 'Worktree status' panel renders the clean-state message ('Clean worktree — nothing needs attention.') with the green CheckCircle2 icon rather than an empty list or crash. Verify: the check is the same empty-array conditional already present; confirm it still works with the live data."
     }
   ],
-  "technicalNotes": "",
+  "technicalNotes": "docs/data/git-state.json already exists and is written by the release agent (Mode A/B/D per story 018). Its current shape is `{ generatedAt: string, localBranches: [{name, ahead, behind, lastCommit, when, current}], worktreeIssues: [{kind, label, detail}] }`. The `kind` field on worktreeIssues is a discriminant string; acceptable values are 'stray-commit' | 'uncommitted' | 'stale' — the schema should use `z.enum` for this to stay strict. Add a `GitStateSchema` to cockpit/src/data/schemas.ts alongside the existing entity schemas, then load it in seed.ts using a single `import.meta.glob` pointing at `../../../docs/data/git-state.json`. Export the parsed object as `gitState` (not an array — git-state.json is a single object, not a collection). The index.tsx replacement is a mechanical swap: delete lines ~18-69 (the two const arrays) and replace the panel JSX references to `localBranches` / `worktreeIssues` with `gitState.localBranches` / `gitState.worktreeIssues`. No other route files need changes.",
   "dependencies": [
     "011"
   ],
-  "outOfScope": "",
+  "outOfScope": "Automatic refresh of git-state.json during a live dev session (the file is a static snapshot written by release). Multi-project git state (one git-state.json per project repo is the target shape; this story wires the single in-repo file). Schema changes to git-state.json (release owns that format).",
   "verificationPlan": [
     {
-      "command": "Open Overview",
-      "checks": "Panels reflect git-state.json for the active project."
+      "command": "grep -n \"localBranches.*=.*\\[\" cockpit/src/routes/index.tsx",
+      "checks": "No output — hardcoded array is gone."
+    },
+    {
+      "command": "grep -n \"gitState\" cockpit/src/data/seed.ts",
+      "checks": "Shows GitStateSchema import and the gitState export."
+    },
+    {
+      "command": "grep -n \"gitState\" cockpit/src/routes/index.tsx",
+      "checks": "Shows gitState.localBranches and gitState.worktreeIssues usages."
+    },
+    {
+      "command": "cd cockpit && npm run build",
+      "checks": "Build succeeds with no TypeScript errors."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [
+    {
+      "date": "2026-06-28",
+      "change": "Fleshed out from thin draft: added 5 testable ACs, full technicalNotes with git-state.json shape, expanded verificationPlan.",
+      "reason": "Pre-implementation approval pass."
+    }
+  ]
 }

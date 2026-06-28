@@ -3,35 +3,63 @@
   "featureId": "f-cockpit-polish",
   "title": "Overview real counts + global search + a11y AA",
   "owner": "ui-dev",
-  "status": "Draft",
+  "status": "Approved",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
     "ADR-002"
   ],
-  "epicSource": "cockpit spec §5.1",
-  "userStory": "As a coordinator, I want the Overview counts computed from real data, a global search across entities, and an accessibility AA pass.",
+  "epicSource": "cockpit-adoption-plan §5 Feature 5 item 5.1 + lovable-spec §4 (counts strip) + lovable-spec §5.1 + lovable-spec §8 (WCAG AA)",
+  "userStory": "As a coordinator, I want the Overview counts strip to reflect real loaded data, a global search field to find any story, ADR, or open question by id or title, and the full app to meet WCAG AA keyboard and contrast requirements — so the cockpit is both accurate and fully navigable without a mouse.",
   "acceptanceCriteria": [
     {
-      "text": "Counts derive from loaded data."
+      "text": "The counts strip (stories total, stories in-review, open questions, failing test steps) is derived from the loaded `stories`, `openQuestions`, and `testPlans` arrays exported by seed.ts — no numeric literals are hardcoded in the component. Verify: `grep -rn \"[0-9]\\+ stor\\|[0-9]\\+ in.review\\|[0-9]\\+ open\\|[0-9]\\+ fail\" cockpit/src/` returns no matches with inline numbers that are not computed from data."
     },
     {
-      "text": "Global search across stories/ADRs/questions/tests by id + title."
+      "text": "A global search input is present on every page (top-bar or a dedicated search affordance). Typing 3+ characters filters across: stories (by id and title), ADRs (by id and title), and open questions (by id and title). Results are displayed as a list of matching items, each with a label showing entity type + id + title. Clicking a result navigates to the relevant route (stories → /stories, ADR → /decisions, OQ → /questions). Empty results show a 'No results for …' message. The search is client-side, operating over the arrays already in memory."
     },
     {
-      "text": "Keyboard nav + visible focus; colour never the only signal."
+      "text": "Every interactive element (sidebar links, top-bar controls, search input, story expand rows, gather-for-chat buttons) has a visible focus ring when reached via keyboard Tab navigation. Verify manually: Tab through the app with no mouse; every focused element must show a visible outline not relying on the browser default alone."
+    },
+    {
+      "text": "All status badges (story status, QA verdict, phase, ADR status, OQ status) display a text label in addition to their colour tint — colour is never the sole differentiator. Verify: `grep -rn \"class.*badge\" cockpit/src/components/status-badge.tsx` and confirm each rendered badge includes visible text content, not just a colour class."
+    },
+    {
+      "text": "Primary text (#e6e8ec on #0f1115 background) meets WCAG AA contrast (minimum 4.5:1 for normal text, 3:1 for large text). Muted text (#9aa3b2 on #171a21) is used only for supplementary labels, not for primary content text. Verify by running the WebAIM Contrast Checker against the two colour pairs and confirming both ratios pass."
+    },
+    {
+      "text": "The sidebar navigation is fully keyboard-operable: Tab reaches each sidebar link, Enter/Space activates it, and the currently active route has `aria-current=\"page\"` on its anchor. Verify: inspect the DOM with DevTools or screen reader; active link shows `aria-current=\"page\"`."
     }
   ],
-  "technicalNotes": "",
+  "technicalNotes": "The counts strip likely lives in cockpit/src/components/top-bar.tsx or cockpit/src/routes/index.tsx. It must call `.filter()` over the loaded arrays from seed.ts rather than rendering literal numbers. For global search: the top-bar already uses a Command (cmdk) component for the project switcher — the same `Command` / `CommandInput` / `CommandList` primitives from @radix-ui are available and should be reused for the global search popover or dialog (Cmd+K pattern is conventional). Wire search over the `stories`, `adrs`, and `openQuestions` exports from seed.ts; filter by `id` and `title` with a case-insensitive includes check; navigate with TanStack Router's `useNavigate` plus hash or search param. For a11y: Tailwind v4 focus-visible utilities (`focus-visible:ring-2 focus-visible:ring-[var(--project-accent)]`) should be applied to all interactive elements that are missing them. Check cockpit/src/components/ui/ shadcn primitives — they may already have focus rings; audit custom interactive elements in routes. The `aria-current` attribute goes on the sidebar `<Link>` component; TanStack Router's `<Link activeProps>` prop can inject it.",
   "dependencies": [
-    "011"
+    "011",
+    "022"
   ],
-  "outOfScope": "",
+  "outOfScope": "Full WCAG 2.1 Level AA audit (only the explicit items above). Search across test plan step text or ADR body content. Keyboard shortcuts beyond Tab navigation. Screen reader testing beyond aria-current.",
   "verificationPlan": [
     {
-      "command": "Keyboard-only walkthrough",
-      "checks": "All views reachable; counts match data."
+      "command": "grep -rn \"stories.*length\\|openQuestions.*length\\|testPlans\" cockpit/src/components/ cockpit/src/routes/index.tsx",
+      "checks": "Counts strip references .length or .filter() over loaded arrays."
+    },
+    {
+      "command": "cd cockpit && npm run build",
+      "checks": "Build completes with no TypeScript errors."
+    },
+    {
+      "command": "Open cockpit in browser, press Tab repeatedly from the address bar",
+      "checks": "Every interactive element receives a visible focus ring; no element is skipped."
+    },
+    {
+      "command": "Open cockpit, type 'cockpit' into global search",
+      "checks": "Results appear listing matching stories/ADRs/OQs; clicking one navigates correctly."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [
+    {
+      "date": "2026-06-28",
+      "change": "Fleshed out from thin draft: expanded to 6 testable ACs with grep-verifiable checks, added technicalNotes referencing existing cmdk/Command components and TanStack Router patterns.",
+      "reason": "Pre-implementation approval pass."
+    }
+  ]
 }
