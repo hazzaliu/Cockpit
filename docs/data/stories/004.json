@@ -3,9 +3,9 @@
   "featureId": "f-companion-repo",
   "title": "bmad-workflow.md: companion-repo + release-push flow",
   "owner": "pm",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "\u2014",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Both ACs verified: old upstream-recommendation language removed; preamble updated to canonical companion repo + symlink model.",
   "adrRefs": [
     "ADR-001",
     "ADR-007"
@@ -38,12 +38,28 @@
       "bmad-workflow.md"
     ],
     "notes": [
-      "Updated preamble: 'symlinked from the shared claude-agents repo' replaced with single-clone model language (~/Documents/Projects/claude-agents canonical, ~/.claude/bmad is a symlink).",
-      "Updated Wrap step: 'upstream recommendations \u2014 never auto-written' replaced with release-mediated push via Mode G, explicitly stating changes must be intentional and described before release acts."
+      "Updated preamble: 'symlinked from the shared claude-agents repo' replaced with single-clone model language.",
+      "Updated Wrap step: 'upstream recommendations - never auto-written' replaced with release-mediated push via Mode G, changes must be intentional and described before release acts."
     ],
     "verificationRun": [
-      "grep -n 'companion' bmad-workflow.md \u2014 returns both the preamble update and the Wrap step update."
+      "grep -n 'companion' bmad-workflow.md - returns preamble update (line 11) and Wrap step update (line 38).",
+      "grep 'upstream recommendation' bmad-workflow.md - returns no matches (old language removed)."
     ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "Replaces the 'upstream recommendation, never auto-write' text with the release-mediated push flow.",
+        "evidence": "grep 'upstream recommendation' bmad-workflow.md -> no matches. Wrap step (line 38) now describes Mode G push via release agent with explicit no-silent-push rule."
+      },
+      {
+        "ac": "Fixes the 'symlinked from the shared repo' preamble to the single-clone model.",
+        "evidence": "bmad-workflow.md lines 10-11: 'resolved from the canonical companion repo at ~/Documents/Projects/claude-agents via a ~/.claude/bmad symlink'. Old phrasing absent."
+      }
+    ],
+    "fixRequests": []
   },
   "revisionLog": []
 }

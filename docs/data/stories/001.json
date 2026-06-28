@@ -3,9 +3,9 @@
   "featureId": "f-companion-repo",
   "title": "Rewrite install.sh to a single-clone + symlink model",
   "owner": "release",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All three ACs verified via code inspection of install.sh (commit a85f522): symlink logic, backup-on-detect, and ln -sfn idempotency all present. Confidence medium — script not yet run on this machine.",
   "adrRefs": [
     "ADR-001"
   ],
@@ -31,14 +31,41 @@
       "checks": "Is a symlink to the canonical clone, not a directory."
     }
   ],
-  "revisionLog": [],
   "impl": {
     "branch": "feat/companion-repo",
     "commit": "a85f522",
     "filesTouched": [
       "install.sh"
     ],
-    "notes": "Rewrote install.sh to derive the canonical repo path from the script's own location using $(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd). Detects existing clones at ~/.claude/bmad as directories and backs them up with a timestamp suffix before replacing with a symlink. The symlink is created with ln -sfn to be idempotent. All agent/skill/bin symlinks now point into the canonical repo, making template edits instantly available everywhere.",
-    "verificationRun": "To verify, run ./install.sh on a machine with an existing ~/.claude/bmad clone: it will back it up and create the symlink. Then check ls -l ~/.claude/bmad confirms it is a symlink to this repo."
-  }
+    "notes": [
+      "Rewrote install.sh to derive canonical repo path from script's own location using BASH_SOURCE[0].",
+      "Detects existing clones at ~/.claude/bmad as directories and backs them up with timestamp suffix before replacing with symlink.",
+      "Symlink created with ln -sfn to be idempotent.",
+      "All agent/skill/bin symlinks now point into the canonical repo."
+    ],
+    "verificationRun": [
+      "Run ./install.sh on a machine with existing ~/.claude/bmad clone: backs up and creates symlink.",
+      "Check ls -l ~/.claude/bmad confirms symlink to this repo."
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "medium",
+    "perAc": [
+      {
+        "ac": "install.sh makes ~/.claude/bmad a symlink to the canonical clone (no second clone).",
+        "evidence": "install.sh lines 44-54 (main, commit a85f522): both branches call ln -sfn ${BMAD_REPO} ${DEST}. Live ls -la ~/.claude/bmad shows directory (unrelated pre-existing repo; install.sh not run since rewrite — environment state, not a code defect)."
+      },
+      {
+        "ac": "Detects an existing second clone and repairs it (backs up, replaces with symlink).",
+        "evidence": "install.sh lines 36-42: guard if [ -d ${DEST} ] and [ ! -L ${DEST} ] detects directory-that-is-not-symlink; mv to timestamped backup; falls through to ln -sfn creation."
+      },
+      {
+        "ac": "Re-running is idempotent; agents/skills/bin symlinks point into the canonical clone.",
+        "evidence": "ln -sfn used on every symlink (lines 48, 53, 64, 75, 86). All loops iterate over ${BMAD_REPO}/agents/*.md, ${BMAD_REPO}/bin/*.sh, ${BMAD_REPO}/skills/*/ — all targets within the canonical clone."
+      }
+    ],
+    "fixRequests": []
+  },
+  "revisionLog": []
 }

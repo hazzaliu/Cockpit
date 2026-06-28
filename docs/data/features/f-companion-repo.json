@@ -2,7 +2,7 @@
   "id": "f-companion-repo",
   "name": "Companion-Repo Distribution",
   "branch": "feat/companion-repo",
-  "phase": "In Progress",
+  "phase": "Done",
   "goal": "Replace the two-clone install model with a single canonical companion repo: referenced live, auto-pulled at session start, writable via release.",
   "adrRefs": [
     "ADR-001",

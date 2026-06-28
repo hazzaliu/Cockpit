@@ -3,9 +3,9 @@
   "featureId": "f-companion-repo",
   "title": "release agent: push-to-companion-template mode",
   "owner": "pm",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "\u2014",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Both ACs verified: Mode G present with conventional commit format, no-force-push rule, and guard against silent/undescribed pushes.",
   "adrRefs": [
     "ADR-007"
   ],
@@ -35,12 +35,29 @@
       "agents/release.md"
     ],
     "notes": [
-      "Added Mode G \u2014 Push template changes to companion repo \u2014 after Mode F, in the same format as existing modes.",
-      "Mode G describes: when to use it, a guard (change must be intentional and described \u2014 no silent pushes), numbered steps (cd to companion repo, git status, pull, stage specific files, conventional commit, push origin main), notes on targeting the right repo and downstream propagation."
+      "Added Mode G - Push template changes to companion repo - after Mode F, same format as existing modes.",
+      "Guard: change must be intentional and described - no silent pushes. Steps: cd to companion repo, git status, pull, stage specific files, conventional commit, push origin main.",
+      "Notes on targeting the right repo and downstream propagation."
     ],
     "verificationRun": [
-      "grep -n 'companion' agents/release.md \u2014 returns Mode G heading and inline references."
+      "grep -n 'companion' agents/release.md - returns Mode G heading at line 156 and inline references.",
+      "grep -n 'Mode G' agents/release.md - returns line 156."
     ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "release.md gains a mode: commit + push template changes (conventional message, no force).",
+        "evidence": "grep -n 'Mode G' agents/release.md -> line 156. Step 5 specifies conventional commit format. Step 6: 'git push origin main - No force-push, ever.'"
+      },
+      {
+        "ac": "Never pushes the template without the change being intentional + described.",
+        "evidence": "agents/release.md line 160: 'Guard: the change must be intentional and described. Never push the companion repo silently... If the coordinator cannot provide that description, STOP and ask before proceeding.'"
+      }
+    ],
+    "fixRequests": []
   },
   "revisionLog": []
 }

@@ -3,9 +3,9 @@
   "featureId": "f-companion-repo",
   "title": "SessionStart auto-pull hook",
   "owner": "release",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All three ACs verified: SessionStart hook in settings.json with git -C pull --ff-only || true; README on main documents hook and push-via-release.",
   "adrRefs": [
     "ADR-001"
   ],
@@ -35,12 +35,37 @@
   ],
   "impl": {
     "branch": "main",
-    "commitHash": "8a1a8d30ebc6f0deb08b63bffb1daea1024873ac",
+    "commit": "8a1a8d3",
     "filesTouched": [
       "~/.claude/settings.json (outside repo, not committed)"
     ],
-    "notes": "Added SessionStart hook that runs 'git -C ~/Documents/Projects/claude-agents pull --ff-only || true'. The || true makes failure non-fatal so network issues or transient merge conflicts never block session start. The hook pulls from the companion repo branch at session initialization.",
-    "verificationRun": "Manual: verify hook presence in ~/.claude/settings.json and test by starting a new session in another project."
+    "notes": [
+      "Added SessionStart hook that runs 'git -C ~/Documents/Projects/claude-agents pull --ff-only || true'.",
+      "The || true makes failure non-fatal so network issues never block session start."
+    ],
+    "verificationRun": [
+      "cat ~/.claude/settings.json — verify hook presence.",
+      "Start a session in another project to test auto-pull."
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "A SessionStart hook in settings.json runs git -C <companion> pull --ff-only.",
+        "evidence": "cat ~/.claude/settings.json -> hooks.SessionStart: [\"git -C ~/Documents/Projects/claude-agents pull --ff-only || true\"]. Exact command with canonical companion path."
+      },
+      {
+        "ac": "Failure is non-fatal (logs, never blocks the session).",
+        "evidence": "Hook command ends with '|| true' — any non-zero exit from git pull is suppressed, so network failures never block a session."
+      },
+      {
+        "ac": "README documents the hook + the push affordance.",
+        "evidence": "README.md on main (commit dcead17): 'Staying current (SessionStart hook)' section with full JSON snippet. 'Pushing template improvements' section describes Mode G via release agent."
+      }
+    ],
+    "fixRequests": []
   },
   "revisionLog": []
 }
