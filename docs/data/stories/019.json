@@ -60,7 +60,7 @@
   "revisionLog": [],
   "impl": {
     "branch": "main",
-    "commit": "PENDING",
+    "commit": "37fc9e0",
     "filesTouched": ["bmad-workflow.md", "docs/data/stories/019.json"],
     "notes": [
       "Added '## Cockpit triggers' section between BMAD Agent Behaviour and Status Reporting Cadence.",
