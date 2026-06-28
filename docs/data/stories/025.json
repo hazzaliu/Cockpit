@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-polish",
   "title": "Automated tests: schema validation + smoke",
   "owner": "developer",
-  "status": "Approved",
+  "status": "In Progress",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [

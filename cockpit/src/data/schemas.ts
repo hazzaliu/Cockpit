@@ -109,10 +109,20 @@ export const AdrSchema = z.object({
   costCapacity: z.string().optional(),
   reconciliation: z
     .object({
+      // Optional header fields present in fuller reconciliation blocks
+      date: z.string().optional(),
+      summary: z.string().optional(),
+      masterSpecEdits: z.string().optional(),
+      supersededBy: z.string().nullable().optional(),
+      refinedBy: z.array(z.string()).optional(),
       drift: z.array(
         z.object({
+          // "aspect" is optional (some drift items omit it)
+          aspect: z.string().optional(),
           designed: z.string(),
-          built: z.string(),
+          // "built" and "asBuilt" are both in use across ADR files
+          built: z.string().optional(),
+          asBuilt: z.string().optional(),
           resolution: z.string(),
         }),
       ),
