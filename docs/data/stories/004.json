@@ -3,9 +3,9 @@
   "featureId": "f-companion-repo",
   "title": "bmad-workflow.md: companion-repo + release-push flow",
   "owner": "pm",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
-  "qaNote": "—",
+  "qaNote": "\u2014",
   "adrRefs": [
     "ADR-001",
     "ADR-007"
@@ -33,18 +33,17 @@
   ],
   "impl": {
     "branch": "main",
-    "commit": "",
+    "commit": "6d572f2",
     "filesTouched": [
       "bmad-workflow.md"
     ],
     "notes": [
       "Updated preamble: 'symlinked from the shared claude-agents repo' replaced with single-clone model language (~/Documents/Projects/claude-agents canonical, ~/.claude/bmad is a symlink).",
-      "Updated Wrap step: 'upstream recommendations — never auto-written' replaced with release-mediated push via Mode G, explicitly stating changes must be intentional and described before release acts."
+      "Updated Wrap step: 'upstream recommendations \u2014 never auto-written' replaced with release-mediated push via Mode G, explicitly stating changes must be intentional and described before release acts."
     ],
     "verificationRun": [
-      "grep -n 'companion' bmad-workflow.md — returns both the preamble update and the Wrap step update."
+      "grep -n 'companion' bmad-workflow.md \u2014 returns both the preamble update and the Wrap step update."
     ]
   },
-  "status": "In Review",
   "revisionLog": []
 }

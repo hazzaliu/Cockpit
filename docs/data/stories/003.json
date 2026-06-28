@@ -3,9 +3,9 @@
   "featureId": "f-companion-repo",
   "title": "CLAUDE.template.md: add a Companion repo section",
   "owner": "pm",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
-  "qaNote": "—",
+  "qaNote": "\u2014",
   "adrRefs": [
     "ADR-001"
   ],
@@ -32,18 +32,17 @@
   ],
   "impl": {
     "branch": "main",
-    "commit": "",
+    "commit": "6d572f2",
     "filesTouched": [
       "CLAUDE.template.md"
     ],
     "notes": [
-      "Added '## Companion repo' section between '## Story HQ — Phase Status' and '## BMAD Workflow'.",
-      "Section names the canonical path (~/Documents/Projects/claude-agents), describes the SessionStart pull hook, and states that upstream pushes go via the release agent (Mode G) — never directly."
+      "Added '## Companion repo' section between '## Story HQ \u2014 Phase Status' and '## BMAD Workflow'.",
+      "Section names the canonical path (~/Documents/Projects/claude-agents), describes the SessionStart pull hook, and states that upstream pushes go via the release agent (Mode G) \u2014 never directly."
     ],
     "verificationRun": [
-      "grep -n 'Companion repo' CLAUDE.template.md — returns the new section heading."
+      "grep -n 'Companion repo' CLAUDE.template.md \u2014 returns the new section heading."
     ]
   },
-  "status": "In Review",
   "revisionLog": []
 }
