@@ -35,7 +35,7 @@
   ],
   "impl": {
     "branch": "main",
-    "commitHash": "c97c61455792e85b7930b62464892c1352f88df9",
+    "commitHash": "8a1a8d30ebc6f0deb08b63bffb1daea1024873ac",
     "filesTouched": [
       "~/.claude/settings.json (outside repo, not committed)"
     ],
