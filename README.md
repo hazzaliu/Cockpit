@@ -172,6 +172,81 @@ The shared BMAD agent team lives at ~/Documents/Projects/claude-agents.
 @~/.claude/bmad/bmad-workflow.md
 ```
 
+## Migrating an existing project to the cockpit
+
+A project that predates the cockpit tracks work in `docs/stories/story-map.html` (or
+`story-hq.html`) and authors ADRs as `docs/specs/decisions/*.md`. Migration is a **one-time hard
+switch** — per ADR-009 there is no dual-format grace period. Once migrated, the old files are
+deleted and agents author JSON under `docs/data/` from the next session on.
+
+This is the agent-executable playbook. Most of the bulk work (mapping N stories and ADRs to JSON)
+is delegated to the `pm` and `architect` agents — you review the output, not the process. Run it on
+a `chore/cockpit-migration` branch.
+
+**Phase 1 — Prerequisites.** Pull the companion repo so the migration agents have the JSON-aware
+specs (`git -C ~/Documents/Projects/claude-agents pull --ff-only`). Commit or stash any in-flight
+work — the migration must start from a clean tree. Branch: `git checkout -b chore/cockpit-migration`.
+
+**Phase 2 — Scaffold `docs/data/`.**
+
+```bash
+mkdir -p docs/data/{stories,features,adrs,questions,test-plans,local}
+echo "docs/data/local/" >> .gitignore
+# Create docs/data/project.json: { id, name, slug, repo, description, accent }
+```
+
+**Phase 3 — Migrate ADRs (delegate to `architect`).** For each `docs/specs/decisions/*.md`, the
+architect writes `docs/data/adrs/<id>.json` per the `Adr` type in
+`~/.claude/bmad/cockpit/src/data/types.ts`: `id` from the filename (`ADR-P0-001-core-spa.md` →
+`"ADR-P0-001"`), `title` from the H1, `status` `"Accepted"` unless superseded, reconstruct
+`options` A/B/C from the Options section (single option A if the original only recorded the chosen
+path), `relatedStoryIds`/`relatedOqIds` left `[]` for later backfill. Do **not** delete the `.md`
+source yet.
+
+**Phase 4 — Migrate stories + features (delegate to `pm`).**
+- Each `<!-- FEATURE: feat/slug START -->` section → `docs/data/features/<slug>.json` (`id`, `name`,
+  `branch`, `phase`, `goal: ""`, `adrRefs: []`, `order`).
+- Each `<!-- STORY:NNN START -->` block → `docs/data/stories/NNN.json` per the `Story` type. Map the
+  status/QA badge classes to the enum values (`status-done` → `"Done"`, `status-in-review` →
+  `"In Review"`, etc.); pull spec fields from the expanded detail; populate `impl`/`qaReport` only
+  where those regions have content; `revisionLog: []`, `adrRefs: []`. Work in batches of ~20,
+  committing each batch. Do **not** delete `story-map.html` yet.
+
+**Phase 5 — Update `CLAUDE.md`.** In the File Organisation section, replace the
+`docs/stories/story-map.html` and `docs/specs/decisions/` lines with the `docs/data/` tree (the
+five entity dirs + `git-state.json` + gitignored `local/`). Ensure the Companion repo section and a
+Cockpit section are present (copy from `CLAUDE.template.md`).
+
+**Phase 6 — Verify before deleting.** Run the cockpit's schema-validation suite against the new
+data, then eyeball every view:
+
+```bash
+cd ~/Documents/Projects/claude-agents/cockpit && npm test   # 0 schema errors
+npm run dev                                                 # check all 5 views render
+```
+
+Story count must match the old HTML; expand a Done story and confirm its impl + QA regions render;
+open an ADR and confirm options A/B/C show. The Overview git panels showing "no data yet" is
+expected — `release` writes `git-state.json` next session.
+
+**Phase 7 — Hard switch (only after Phase 6 passes).**
+
+```bash
+git rm docs/stories/story-map.html
+git rm -r docs/specs/decisions/
+git commit -m "chore(migration): retire HTML trackers — cockpit JSON is canonical"
+```
+
+**Phase 8 — Merge + initialise.** Merge `chore/cockpit-migration` to `main` and push. On the first
+session after migration, ask `release` to run Mode D (writes the initial `git-state.json`) and `pm`
+to backfill the blank feature `goal` fields and `adrRefs` from the PRD/ADRs.
+
+> **Multiple projects:** each is independent — run Phases 1–8 in each repo. The cockpit itself is
+> shared (one copy in the companion repo); registering a project is just adding its
+> `docs/data/project.json`. Migrate the most active project first; for completed/archived projects,
+> migration is optional (the old HTML is a sufficient frozen archive). Brand-new projects skip
+> migration entirely — they start on the JSON model from day one (see *Enabling BMAD in a project*).
+
 ## Consuming via git submodule (desktop and Claude Code on the web)
 
 The per-machine symlink setup above only exists where `install.sh` has been run. **Ephemeral cloud
