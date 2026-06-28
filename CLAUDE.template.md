@@ -125,6 +125,15 @@ The `docs/stories/story-hq.html` tracker uses **phase badges** on each feature s
 - Saying **"let's plan the next phase"** (or equivalent) triggers the main thread to mark any remaining open stories in the current phase as Done, close the phase badge → Done, then invoke `pm` to shard the next phase.
 - QA auto-closes a phase to Done when it approves the last story in a feature section.
 
+## Companion repo
+
+The shared BMAD agent team lives in the canonical companion repo at
+`~/Documents/Projects/claude-agents`. It is not a clone — it IS the authoritative source, and
+`~/.claude/bmad` is a symlink into it.
+
+- **Session start:** a `SessionStart` hook runs `git -C ~/Documents/Projects/claude-agents pull --ff-only` to keep the companion repo current before any session begins.
+- **Pushing upstream changes:** if you identify improvements to agents, skills, or the workflow that should be shared across all projects, do NOT push them yourself. Route the change through the `release` agent (Mode G — Push template changes to companion repo), which commits with a conventional message and pushes to `origin main` of the companion repo. No silent or unattributed pushes.
+
 ## BMAD Workflow
 
 <!--

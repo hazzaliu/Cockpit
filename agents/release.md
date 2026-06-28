@@ -153,6 +153,32 @@ After pruning, check whether billed minutes for the current billing period are w
    than half the billing period remaining, flag it and recommend the `infra-cost-guard` skill
    be applied to the relevant workflows — the trigger cadence or matrix is likely the cause.
 
+## Mode G — Push template changes to companion repo.
+
+Use this mode when an improvement to the shared BMAD template (an agent, a skill, `bmad-workflow.md`, `CLAUDE.template.md`, or `install.sh`) has been authored locally in `~/Documents/Projects/claude-agents` and is ready to be shared across all projects.
+
+**Guard:** the change must be intentional and described. Never push the companion repo silently, speculatively, or without a clear description of what changed and why. If the coordinator cannot provide that description, STOP and ask before proceeding.
+
+1. `cd ~/Documents/Projects/claude-agents` — confirm you are inside the companion repo.
+2. `git status` — must be clean or show only the intended changed template files. Any unexpected dirty files → STOP and report.
+3. `git pull --no-rebase origin main` — sync before committing. Divergence → STOP, report.
+4. Stage only the files that belong to this template improvement (do not batch unrelated changes):
+   ```
+   git add <file1> <file2> ...
+   ```
+5. Commit with a conventional message that describes the change and its intent, e.g.:
+   ```
+   git commit -m "feat(release): add Mode G for companion-repo push"
+   ```
+   Message format: `<type>(<scope>): <imperative description>`. Never use a vague or placeholder message.
+6. `git push origin main` — push to the companion repo's `main` branch. No force-push, ever.
+7. Plain-English report: files changed, commit hash, push confirmed.
+
+**Notes:**
+- This mode targets `~/Documents/Projects/claude-agents`, not the importing project's repo. Confirm you are in the right directory before staging.
+- The push lands in `origin main` of the companion repo. All downstream projects pick up the change on their next session (the `SessionStart` hook runs `git pull --ff-only`).
+- If the companion repo has diverged (remote ahead): pull, resolve if safe, then re-attempt. If resolution requires logic decisions, STOP and report.
+
 ## When Blocked
 
 - **CI job fails in <5 seconds, `runner_id` is 0, no steps executed**: this is a platform or

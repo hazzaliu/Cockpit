@@ -30,5 +30,20 @@
       "checks": "Returns the new section."
     }
   ],
+  "impl": {
+    "branch": "main",
+    "commit": "",
+    "filesTouched": [
+      "CLAUDE.template.md"
+    ],
+    "notes": [
+      "Added '## Companion repo' section between '## Story HQ — Phase Status' and '## BMAD Workflow'.",
+      "Section names the canonical path (~/Documents/Projects/claude-agents), describes the SessionStart pull hook, and states that upstream pushes go via the release agent (Mode G) — never directly."
+    ],
+    "verificationRun": [
+      "grep -n 'Companion repo' CLAUDE.template.md — returns the new section heading."
+    ]
+  },
+  "status": "In Review",
   "revisionLog": []
 }

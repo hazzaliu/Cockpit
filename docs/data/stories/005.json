@@ -28,5 +28,20 @@
       "checks": "Returns the new mode."
     }
   ],
+  "impl": {
+    "branch": "main",
+    "commit": "",
+    "filesTouched": [
+      "agents/release.md"
+    ],
+    "notes": [
+      "Added Mode G — Push template changes to companion repo — after Mode F, in the same format as existing modes.",
+      "Mode G describes: when to use it, a guard (change must be intentional and described — no silent pushes), numbered steps (cd to companion repo, git status, pull, stage specific files, conventional commit, push origin main), notes on targeting the right repo and downstream propagation."
+    ],
+    "verificationRun": [
+      "grep -n 'companion' agents/release.md — returns Mode G heading and inline references."
+    ]
+  },
+  "status": "In Review",
   "revisionLog": []
 }

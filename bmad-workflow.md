@@ -7,8 +7,9 @@
 
 This project uses BMAD (Breakthrough Method of Agile AI-driven Development): no code is written
 without an approved spec to implement from. The main chat thread coordinates the pipeline;
-specialist subagents (installed at user scope in `~/.claude/agents/`, symlinked from the shared
-`claude-agents` repo) do the actual work.
+specialist subagents (installed at user scope in `~/.claude/agents/`, resolved from the canonical
+companion repo at `~/Documents/Projects/claude-agents` via a `~/.claude/bmad` symlink) do the
+actual work.
 
 ## Pipeline
 
@@ -34,7 +35,7 @@ For any non-trivial feature:
    - On QA `NEEDS CHANGES`: re-invoke the story's implementing agent (`ui-dev` / `developer` / `dba`) with QA's Fix Request, then `release` Mode A, then `qa` again.
    - On QA `BLOCKED` (spec ambiguity): STOP, surface to user. Update PRD/architecture or re-shard the story.
    - **On a mid-phase design question or forced pivot** (a decision not covered by the approved phase ADR or master spec): STOP, invoke `architect` to write an **ad hoc ADR** (`docs/specs/decisions/ADR-AH-NNN-slug.md`), surface for approval, then resume. No implementing agent makes a silent architectural decision.
-5. **Wrap** — when all stories are merged, invoke `architect` to run **phase-end reconciliation**: fill the `## Reconciliation` section of the phase ADR(s) with the design-said-vs-as-built drift table and resolutions, and edit the master spec's current-truth sections in place to reflect reality. This is what keeps `architecture.md` current without growing. Then confirm `main` is up to date. GitHub auto-deletes remote feature branches on merge, so no branch cleanup is needed. **Optionally run the `reflect-and-learn` retrospective** (once per cycle, never mid-cycle): it reads the session's corrections and the Story HQ, then proposes durable learnings and stops at a human review gate. Approved **project-level** learnings are written to *this project's own* `CLAUDE.md` by `pm`; generic improvements to an agent, this workflow, or a skill are surfaced as **upstream recommendations** for the `claude-agents` template — never auto-written, since the agents and workflow are shared across every project.
+5. **Wrap** — when all stories are merged, invoke `architect` to run **phase-end reconciliation**: fill the `## Reconciliation` section of the phase ADR(s) with the design-said-vs-as-built drift table and resolutions, and edit the master spec's current-truth sections in place to reflect reality. This is what keeps `architecture.md` current without growing. Then confirm `main` is up to date. GitHub auto-deletes remote feature branches on merge, so no branch cleanup is needed. **Optionally run the `reflect-and-learn` retrospective** (once per cycle, never mid-cycle): it reads the session's corrections and the Story HQ, then proposes durable learnings and stops at a human review gate. Approved **project-level** learnings are written to *this project's own* `CLAUDE.md` by `pm`; generic improvements to an agent, this workflow, or a skill are pushed to the `claude-agents` companion repo via `release` (Mode G — Push template changes to companion repo): `release` stages the changed template files, commits with a conventional message, and pushes to `origin main` of `~/Documents/Projects/claude-agents`. No template change is ever written or pushed silently — the change must be intentional and described before `release` acts.
    - `architect` also reconciles the **Manual Test Plan** steps against what actually shipped — pruning steps for cut/changed features, adding steps for emerged ones — editing only the step *descriptions* in the `manual-tests` section. This is part of the same reconciliation commit. `architect` never touches Pass/Fail or comment controls (those carry no markup state).
 
 ## Hard Rules for the Main Thread
