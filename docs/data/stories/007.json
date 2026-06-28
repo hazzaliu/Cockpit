@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-foundation",
   "title": "Land the cockpit app + verify build/lint",
   "owner": "ui-dev",
-  "status": "Draft",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
@@ -32,5 +32,43 @@
       "checks": "All green."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-foundation",
+    "commit": "989a9b04e7e869c97fc5de1624605a903fd7dc89",
+    "filesTouched": [
+      "cockpit/eslint.config.js",
+      "cockpit/.prettierrc.json",
+      "cockpit/.gitignore",
+      "cockpit/package-lock.json",
+      "cockpit/src/components/top-bar.tsx",
+      "cockpit/src/routes/stories.tsx",
+      "cockpit/src/components/gather-dialog.tsx",
+      "cockpit/src/components/status-badge.tsx",
+      "cockpit/src/data/seed.ts",
+      "cockpit/src/data/types.ts",
+      "cockpit/src/lib/copy-to-clipboard.ts",
+      "cockpit/src/routes/__root.tsx",
+      "cockpit/src/routes/decisions.$adrId.tsx",
+      "cockpit/src/routes/decisions.tsx",
+      "cockpit/src/routes/index.tsx",
+      "cockpit/src/routes/questions.tsx",
+      "cockpit/src/routes/tests.tsx"
+    ],
+    "notes": [
+      "AC1: npm install succeeds with 0 vulnerabilities; @lovable.dev/vite-tanstack-config@^2.6.2 resolves cleanly from public npm (no auth/registry errors). Did NOT decouple it (story 008).",
+      "AC2: npm run build was already green. npm run lint failed because no eslint.config.js existed (tsconfig already referenced it; eslint 9 + typescript-eslint + react-hooks + react-refresh + prettier devDeps were installed but unconfigured). Added flat eslint.config.js wiring those plugins.",
+      "Added .prettierrc.json (printWidth 100, trailingComma all) matching the codebase's existing line width — chosen empirically to minimise reflow. Ran eslint --fix to normalise residual prettier deviations the author missed (cosmetic only, no semantic change).",
+      "Fixed one real lint error (@typescript-eslint/no-unused-expressions) in stories.tsx: side-effecting ternary -> if/else.",
+      "AC3 conventions — default exports: only non-route default export is src/server.ts, which is the framework SSR entry referenced by vite.config.ts (tanstackStart.server.entry = 'server'); route-equivalent, left intact.",
+      "AC3 conventions — token-only styling: replaced hand-rolled fallback literals in top-bar.tsx (#94a3b8, #7dd3fc, broken 'hsl(var(--primary))') with CSS custom-property token references (var(--muted-foreground), var(--primary)). Dynamic per-project p.accent values (runtime seed data) retained. Inline styles in vendored shadcn ui/ primitives (progress.tsx transform, chart.tsx item color) are dynamic runtime values inherent to those primitives — left untouched.",
+      "Added .wrangler/ and .tanstack/ to .gitignore (build artifacts that were not ignored).",
+      "11 remaining lint items are warnings only (react-refresh/only-export-components) in vendored shadcn ui/ files that co-export cva variants — eslint . exits 0."
+    ],
+    "verificationRun": [
+      { "command": "cd cockpit && npm install", "result": "PASS — added/removed packages, 0 vulnerabilities, no resolution errors" },
+      { "command": "cd cockpit && npm run build", "result": "PASS — exit 0, nitro/vite build succeeds" },
+      { "command": "cd cockpit && npm run lint", "result": "PASS — exit 0 (0 errors, 11 warnings in vendored shadcn ui/)" }
+    ]
+  }
 }

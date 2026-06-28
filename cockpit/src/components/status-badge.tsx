@@ -1,12 +1,5 @@
 import { cn } from "@/lib/utils";
-import type {
-  AdrStatus,
-  OqStatus,
-  Phase,
-  QaVerdict,
-  StepResult,
-  StoryStatus,
-} from "@/data/types";
+import type { AdrStatus, OqStatus, Phase, QaVerdict, StepResult, StoryStatus } from "@/data/types";
 import {
   CheckCircle2,
   CircleDashed,
@@ -25,13 +18,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-type Tone =
-  | "green"
-  | "red"
-  | "amber"
-  | "blue"
-  | "purple"
-  | "grey";
+type Tone = "green" | "red" | "amber" | "blue" | "purple" | "grey";
 
 const toneClass: Record<Tone, string> = {
   green: "bg-status-green text-status-green-fg",

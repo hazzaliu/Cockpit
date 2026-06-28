@@ -22,9 +22,7 @@ export const Route = createFileRoute("/decisions/$adrId")({
   },
   component: AdrDetail,
   notFoundComponent: () => (
-    <div className="panel p-8 text-center text-sm text-muted-foreground">
-      ADR not found.
-    </div>
+    <div className="panel p-8 text-center text-sm text-muted-foreground">ADR not found.</div>
   ),
 });
 
@@ -53,8 +51,7 @@ function AdrDetail() {
             className="gap-1.5"
             onClick={() =>
               toast("Accepted ADRs are immutable", {
-                description:
-                  "Open a new ADR that supersedes this one to change the decision.",
+                description: "Open a new ADR that supersedes this one to change the decision.",
                 icon: <Lock className="size-4" />,
               })
             }
@@ -68,14 +65,10 @@ function AdrDetail() {
       {(adr.supersedes || adr.supersededBy) && (
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-panel-2 p-3 text-sm">
           {adr.supersedes && (
-            <span className="text-muted-foreground">
-              Supersedes {refLink(adr.supersedes)}
-            </span>
+            <span className="text-muted-foreground">Supersedes {refLink(adr.supersedes)}</span>
           )}
           {adr.supersededBy && (
-            <span className="text-status-amber-fg">
-              Superseded by {refLink(adr.supersededBy)}
-            </span>
+            <span className="text-status-amber-fg">Superseded by {refLink(adr.supersededBy)}</span>
           )}
         </div>
       )}
@@ -93,15 +86,11 @@ function AdrDetail() {
                 key={o.label}
                 className={cn(
                   "rounded-md border bg-panel-2 p-3",
-                  chosen
-                    ? "border-primary ring-1 ring-primary/40"
-                    : "border-border",
+                  chosen ? "border-primary ring-1 ring-primary/40" : "border-border",
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    Option {o.label}
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">Option {o.label}</span>
                   {chosen && (
                     <span className="inline-flex items-center gap-1 rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary-glow">
                       <Check className="size-3" />
@@ -112,9 +101,7 @@ function AdrDetail() {
                 <div className="mt-1 text-sm font-medium">{o.summary}</div>
                 <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <div className="mb-1 uppercase tracking-wider text-status-green-fg">
-                      Pros
-                    </div>
+                    <div className="mb-1 uppercase tracking-wider text-status-green-fg">Pros</div>
                     <ul className="space-y-0.5 text-muted-foreground">
                       {o.pros.map((p, i) => (
                         <li key={i}>+ {p}</li>
@@ -122,9 +109,7 @@ function AdrDetail() {
                     </ul>
                   </div>
                   <div>
-                    <div className="mb-1 uppercase tracking-wider text-status-red-fg">
-                      Cons
-                    </div>
+                    <div className="mb-1 uppercase tracking-wider text-status-red-fg">Cons</div>
                     <ul className="space-y-0.5 text-muted-foreground">
                       {o.cons.map((p, i) => (
                         <li key={i}>− {p}</li>
@@ -143,16 +128,12 @@ function AdrDetail() {
       </Block>
 
       <Block title="Consequences">
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          {adr.consequences}
-        </p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{adr.consequences}</p>
       </Block>
 
       {adr.costCapacity && (
         <Block title="Cost & Capacity">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {adr.costCapacity}
-          </p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{adr.costCapacity}</p>
         </Block>
       )}
 

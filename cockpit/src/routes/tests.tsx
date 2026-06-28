@@ -32,7 +32,9 @@ function TestsPage() {
     if (hash) {
       setTimeout(
         () =>
-          document.getElementById(`plan-${hash}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+          document
+            .getElementById(`plan-${hash}`)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" }),
         80,
       );
     }
@@ -69,7 +71,7 @@ function TestsPage() {
     gather.openWith({
       title: "Gather test results for chat",
       explainer:
-        "It's pre-selected — hit Copy and paste to the coordinator, then say \"process test results\".",
+        'It\'s pre-selected — hit Copy and paste to the coordinator, then say "process test results".',
       body: buildTestMarkdown(merged),
       meter: `${marked.length} of ${total} marked`,
     });
@@ -140,12 +142,7 @@ function Plan({
 
       <ol className="divide-y divide-border">
         {plan.steps.map((s, i) => (
-          <Step
-            key={i}
-            idx={i}
-            step={s}
-            onChange={(patch) => onChange(i, patch)}
-          />
+          <Step key={i} idx={i} step={s} onChange={(patch) => onChange(i, patch)} />
         ))}
       </ol>
     </section>

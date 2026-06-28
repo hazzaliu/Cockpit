@@ -3,5 +3,7 @@ dist/
 .output/
 .nitro/
 .vinxi/
+.wrangler/
+.tanstack/
 *.local
 .DS_Store

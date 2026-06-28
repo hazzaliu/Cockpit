@@ -19,7 +19,10 @@ export const Route = createFileRoute("/stories")({
   head: () => ({
     meta: [
       { title: "Stories — Cockpit" },
-      { name: "description", content: "The delivery board for AI-agent stories, grouped by feature." },
+      {
+        name: "description",
+        content: "The delivery board for AI-agent stories, grouped by feature.",
+      },
     ],
   }),
   component: StoriesPage,
@@ -50,7 +53,9 @@ function StoriesPage() {
     if (hash) {
       setExpanded((p) => new Set(p).add(hash));
       setTimeout(() => {
-        document.getElementById(`story-${hash}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document
+          .getElementById(`story-${hash}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     }
   }, []);
@@ -87,7 +92,11 @@ function StoriesPage() {
   const toggle = (id: string) =>
     setExpanded((p) => {
       const n = new Set(p);
-      n.has(id) ? n.delete(id) : n.add(id);
+      if (n.has(id)) {
+        n.delete(id);
+      } else {
+        n.add(id);
+      }
       router.navigate({ to: "/stories", hash: n.has(id) ? id : undefined, replace: true });
       return n;
     });
@@ -102,9 +111,19 @@ function StoriesPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <FilterSelect label="Status" value={statusF} onChange={setStatusF} options={STATUS_OPTS} />
+          <FilterSelect
+            label="Status"
+            value={statusF}
+            onChange={setStatusF}
+            options={STATUS_OPTS}
+          />
           <FilterSelect label="QA" value={qaF} onChange={setQaF} options={QA_OPTS} />
-          <FilterSelect label="Owner" value={ownerF} onChange={setOwnerF} options={["all", ...owners]} />
+          <FilterSelect
+            label="Owner"
+            value={ownerF}
+            onChange={setOwnerF}
+            options={["all", ...owners]}
+          />
         </div>
       </header>
 
@@ -155,14 +174,7 @@ function StoriesPage() {
                 <tbody>
                   {fStories.map((s) => {
                     const open = expanded.has(s.id);
-                    return (
-                      <Row
-                        key={s.id}
-                        story={s}
-                        open={open}
-                        onToggle={() => toggle(s.id)}
-                      />
-                    );
+                    return <Row key={s.id} story={s} open={open} onToggle={() => toggle(s.id)} />;
                   })}
                 </tbody>
               </table>
@@ -410,8 +422,7 @@ function StoryDetail({ story }: { story: Story }) {
             <ul className="space-y-1.5">
               {story.revisionLog.map((r, i) => (
                 <li key={i} className="text-xs">
-                  <span className="font-mono text-muted-foreground">{r.date}</span> —{" "}
-                  {r.change}{" "}
+                  <span className="font-mono text-muted-foreground">{r.date}</span> — {r.change}{" "}
                   <span className="text-muted-foreground">({r.reason})</span>
                 </li>
               ))}

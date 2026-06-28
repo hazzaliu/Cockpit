@@ -17,7 +17,10 @@ export const Route = createFileRoute("/questions")({
   head: () => ({
     meta: [
       { title: "Open Questions — Cockpit" },
-      { name: "description", content: "Decision log where agents park blocking unknowns for the coordinator to answer." },
+      {
+        name: "description",
+        content: "Decision log where agents park blocking unknowns for the coordinator to answer.",
+      },
     ],
   }),
   component: QuestionsPage,
@@ -48,7 +51,10 @@ function QuestionsPage() {
     const hash = window.location.hash.slice(1);
     if (hash) {
       setTimeout(
-        () => document.getElementById(`q-${hash}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+        () =>
+          document
+            .getElementById(`q-${hash}`)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" }),
         80,
       );
     }
@@ -73,7 +79,7 @@ function QuestionsPage() {
     gather.openWith({
       title: "Gather answers for chat",
       explainer:
-        "It's pre-selected — hit Copy and paste to the coordinator, then say \"parse answers\".",
+        'It\'s pre-selected — hit Copy and paste to the coordinator, then say "parse answers".',
       body: buildQuestionsMarkdown(
         answered.map((q) => ({
           id: q.id,
@@ -178,11 +184,7 @@ function QCard({
           <span className="text-muted-foreground">Related:</span>
           {q.relatedTo.map((r, i) =>
             r.href ? (
-              <Link
-                key={i}
-                to={r.href}
-                className="font-mono text-primary-glow hover:underline"
-              >
+              <Link key={i} to={r.href} className="font-mono text-primary-glow hover:underline">
                 {r.label}
               </Link>
             ) : (
@@ -236,9 +238,7 @@ function QCard({
             onChange(q.id, {
               humanAnswer: text,
               humanStatus:
-                text.trim() && (q.humanStatus ?? q.status) === "open"
-                  ? "answered"
-                  : q.humanStatus,
+                text.trim() && (q.humanStatus ?? q.status) === "open" ? "answered" : q.humanStatus,
             });
           }}
           rows={3}

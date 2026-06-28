@@ -1,11 +1,4 @@
-import type {
-  Adr,
-  Feature,
-  OpenQuestion,
-  Project,
-  Story,
-  TestPlan,
-} from "./types";
+import type { Adr, Feature, OpenQuestion, Project, Story, TestPlan } from "./types";
 
 // ────────────────────────────────────────────────────────────────────────────
 // File-based data loader (replaces the former hardcoded seed).
@@ -30,9 +23,7 @@ const questionMods = import.meta.glob("../../../docs/data/questions/*.json", { e
 const testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json", { eager: true });
 
 function vals<T>(mods: Record<string, unknown>): T[] {
-  return Object.values(mods).map(
-    (m) => ((m as { default?: unknown }).default ?? m) as T,
-  );
+  return Object.values(mods).map((m) => ((m as { default?: unknown }).default ?? m) as T);
 }
 
 const project = vals<Project>(projectMods)[0];

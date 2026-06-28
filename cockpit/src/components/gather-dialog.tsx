@@ -90,8 +90,8 @@ export function GatherDialog({
 
         {showHint ? (
           <p className="rounded-md bg-status-amber px-2 py-1.5 text-xs text-status-amber-fg">
-            Auto-copy was blocked. The text is selected — press <kbd className="font-mono">⌘C</kbd> /
-            <kbd className="font-mono"> Ctrl+C</kbd> to copy.
+            Auto-copy was blocked. The text is selected — press <kbd className="font-mono">⌘C</kbd>{" "}
+            /<kbd className="font-mono"> Ctrl+C</kbd> to copy.
           </p>
         ) : null}
 
