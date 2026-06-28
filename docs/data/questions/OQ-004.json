@@ -1,0 +1,17 @@
+{
+  "id": "OQ-004",
+  "title": "Keep @lovable.dev/vite-tanstack-config, or replace with a vanilla config?",
+  "description": "The prototype's whole Vite/build config is the Lovable package. Does it resolve from public npm for us, or must we reconstruct an explicit TanStack Start config?",
+  "status": "resolved",
+  "raisedBy": "ui-dev",
+  "relatedTo": [
+    {
+      "label": "story-008",
+      "href": "/stories"
+    },
+    {
+      "label": "ADR-002"
+    }
+  ],
+  "resolution": "Discard the @lovable.dev/vite-tanstack-config package and construct a fit-for-purpose vanilla TanStack Start config when it becomes necessary. Not urgent — the app installs and runs locally as-is. Confirms story 008 as a deferred follow-up."
+}

@@ -1,0 +1,35 @@
+{
+  "id": "019",
+  "featureId": "f-cockpit-bmad",
+  "title": "Open-questions + tests processing flow",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-004",
+    "ADR-008"
+  ],
+  "epicSource": "cockpit-adoption-plan §2; ADR-008",
+  "userStory": "As the coordinator, on 'parse answers' I resolve questions (write resolution + status), and on 'process test results' I route fails — reading the human input the app wrote to docs/data/local/ (ADR-008) — and any agent may log an open question instead of guessing.",
+  "acceptanceCriteria": [
+    {
+      "text": "bmad-workflow.md documents the parse-answers and process-test-results flows: the coordinator reads docs/data/local/ (app-written human input) directly, no pasted payload."
+    },
+    {
+      "text": "The 'log a blocking unknown, don't guess' rule points at docs/data/questions."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "013"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'parse answers' bmad-workflow.md",
+      "checks": "Returns the flow."
+    }
+  ],
+  "revisionLog": []
+}

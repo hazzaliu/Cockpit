@@ -1,0 +1,12 @@
+{
+  "id": "f-companion-repo",
+  "name": "Companion-Repo Distribution",
+  "branch": "feat/companion-repo",
+  "phase": "Scoping",
+  "goal": "Replace the two-clone install model with a single canonical companion repo: referenced live, auto-pulled at session start, writable via release.",
+  "adrRefs": [
+    "ADR-001",
+    "ADR-007"
+  ],
+  "order": 1
+}

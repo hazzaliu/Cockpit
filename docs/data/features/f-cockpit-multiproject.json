@@ -1,0 +1,11 @@
+{
+  "id": "f-cockpit-multiproject",
+  "name": "Multi-Project Extension",
+  "branch": "feat/cockpit-multiproject",
+  "phase": "Scoping",
+  "goal": "One app, many projects: a projects registry, per-project data dirs across repos, and the Overview git panels fed by release-owned git-state.",
+  "adrRefs": [
+    "ADR-005"
+  ],
+  "order": 4
+}

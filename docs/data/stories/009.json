@@ -1,0 +1,34 @@
+{
+  "id": "009",
+  "featureId": "f-cockpit-foundation",
+  "title": "Per-project accent: token hardening in top-bar",
+  "owner": "ui-dev",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-002"
+  ],
+  "epicSource": "Review of the multi-project top-bar",
+  "userStory": "As a designer, I want the runtime per-project accent applied cleanly, not via scattered inline styles and an invalid hsl(var()) fallback.",
+  "acceptanceCriteria": [
+    {
+      "text": "Accent driven by a single --project-accent CSS custom property on a wrapper."
+    },
+    {
+      "text": "Remove the broken hsl(var(--primary)) fallback (our tokens are hex)."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "007"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'hsl(var' cockpit/src/components/top-bar.tsx",
+      "checks": "No matches."
+    }
+  ],
+  "revisionLog": []
+}

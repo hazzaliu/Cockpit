@@ -1,0 +1,34 @@
+{
+  "id": "018",
+  "featureId": "f-cockpit-bmad",
+  "title": "release owns git-state.json (Overview panels)",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-001"
+  ],
+  "epicSource": "cockpit-adoption-plan §3 (note 1)",
+  "userStory": "As release, I write docs/data/git-state.json (local branches + worktree status) at milestone start/end and on every push/merge, so the Overview panels stay current.",
+  "acceptanceCriteria": [
+    {
+      "text": "release.md: write git-state.json from git worktree list / branch state at cycle boundaries + push/merge."
+    },
+    {
+      "text": "No agent other than release touches git-state.json."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "013"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'git-state' agents/release.md",
+      "checks": "Returns the new responsibility."
+    }
+  ],
+  "revisionLog": []
+}

@@ -1,0 +1,54 @@
+{
+  "id": "ADR-002",
+  "title": "Tracker source of truth: client-side SPA + repo data files",
+  "status": "Accepted",
+  "date": "2026-06-28",
+  "phase": "Cockpit Foundation",
+  "context": "Three hand-authored HTML trackers + a markdown ADR folder are being unified. We need one cockpit that agents can read/write while keeping the no-backend, file-based, agent-editable spirit.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Keep self-contained static HTML, unified into one file",
+      "pros": [
+        "Continuity",
+        "Agents edit markup directly"
+      ],
+      "cons": [
+        "A 4-view cross-linked SPA in one hand-edited file is unwieldy"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Client-side SPA + repo data files (agents write data, app renders)",
+      "pros": [
+        "Rich UI",
+        "Clean data/view split",
+        "Still file-based & local"
+      ],
+      "cons": [
+        "Build step",
+        "Data layer to design"
+      ]
+    },
+    {
+      "label": "C",
+      "summary": "Hosted app with a backend DB",
+      "pros": [
+        "Live, multi-device"
+      ],
+      "cons": [
+        "Agents can't edit files; needs an API; breaks BMAD contract"
+      ]
+    }
+  ],
+  "chosen": "B",
+  "decision": "Adopt the Lovable cockpit prototype (TanStack Start + React + Tailwind v4 + shadcn) as the SPA; data lives in repo files the agents author.",
+  "consequences": "Agents write data files; the app renders them. Human input stays client-side (localStorage).",
+  "relatedStoryIds": [
+    "007",
+    "008",
+    "009",
+    "024"
+  ],
+  "relatedOqIds": []
+}

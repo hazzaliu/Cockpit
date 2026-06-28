@@ -1,0 +1,44 @@
+{
+  "id": "ADR-005",
+  "title": "Multi-project: per-project data dirs + a registry; loader injects projectId",
+  "status": "Accepted",
+  "date": "2026-06-28",
+  "phase": "Multi-Project Extension",
+  "context": "One cockpit must host multiple concurrent projects across repos. Lovable added a Project entity + projectId FK on a single mock store; our data lives per-project in each repo.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Central combined store with explicit projectId on every entity",
+      "pros": [
+        "Matches Lovable's mock directly"
+      ],
+      "cons": [
+        "Contradicts per-project-repo data",
+        "Global FK to keep in sync"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Each project self-describes (docs/data/project.json); a registry lists data dirs; the loader injects projectId from the dir",
+      "pros": [
+        "Entity files stay project-agnostic",
+        "Agents never write projectId",
+        "Per-repo data"
+      ],
+      "cons": [
+        "Loader aggregates across dirs"
+      ]
+    }
+  ],
+  "chosen": "B",
+  "decision": "A projects registry maps each project → its docs/data dir + display metadata. The loader reads each and injects projectId from the registry. Entity files carry no projectId. Active project is a client-side view preference.",
+  "consequences": "Adding a project = add its data dir + a registry entry. Cross-repo loading (siblings under the Projects parent) is the production form of the loader.",
+  "relatedStoryIds": [
+    "011",
+    "022",
+    "023"
+  ],
+  "relatedOqIds": [
+    "OQ-003"
+  ]
+}

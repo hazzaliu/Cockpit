@@ -1,0 +1,13 @@
+{
+  "id": "OQ-002",
+  "title": "Deploy the cockpit to Vercel later, or stay local-only?",
+  "description": "ADR-006 picked local run for v1. Do we want an always-on hosted instance later (build-time data reads or an API), or is local-only sufficient long-term?",
+  "status": "resolved",
+  "raisedBy": "coordinator",
+  "relatedTo": [
+    {
+      "label": "ADR-006"
+    }
+  ],
+  "resolution": "Local-only for now (per ADR-006). A Vercel deploy is desirable and under consideration, but deferred until we've run the cockpit locally for a while."
+}

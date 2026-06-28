@@ -1,0 +1,37 @@
+{
+  "id": "008",
+  "featureId": "f-cockpit-foundation",
+  "title": "Decouple from Lovable build glue",
+  "owner": "ui-dev",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-002"
+  ],
+  "epicSource": "ADR-002",
+  "userStory": "As a maintainer, I want a vanilla TanStack Start Vite config we own, with no Lovable-only dependency.",
+  "acceptanceCriteria": [
+    {
+      "text": "Replace @lovable.dev/vite-tanstack-config with an explicit vite.config (tanstackStart, viteReact, tailwindcss, tsConfigPaths, nitro)."
+    },
+    {
+      "text": "Remove lovable-error-reporting.ts, error-capture.ts, error-page.ts and their wiring in server.ts/start.ts/__root.tsx."
+    },
+    {
+      "text": "App builds + runs unchanged after decoupling."
+    }
+  ],
+  "technicalNotes": "Reconstruct the bundled plugin set the Lovable config provided; verify by running. Per OQ-004: deferred until necessary — the app installs and runs locally with the Lovable package today, so this is a follow-up, not a blocker.",
+  "dependencies": [
+    "007"
+  ],
+  "outOfScope": "Functional changes to any view.",
+  "verificationPlan": [
+    {
+      "command": "grep -rn 'lovable' cockpit/src cockpit/*.ts*",
+      "checks": "No matches after decoupling."
+    }
+  ],
+  "revisionLog": []
+}

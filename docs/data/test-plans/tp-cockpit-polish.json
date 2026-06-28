@@ -1,0 +1,31 @@
+{
+  "id": "tp-cockpit-polish",
+  "featureId": "f-cockpit-polish",
+  "title": "Manual Test Plan — Polish & Verify",
+  "steps": [
+    {
+      "label": "Counts",
+      "instruction": "Overview counts match the underlying data.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Search",
+      "instruction": "Global search finds entities by id and title across all four domains.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Keyboard",
+      "instruction": "Every view is reachable and operable by keyboard with visible focus.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Schema tests",
+      "instruction": "npm test fails if a data file violates its zod schema.",
+      "result": null,
+      "comment": ""
+    }
+  ]
+}

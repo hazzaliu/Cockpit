@@ -1,0 +1,48 @@
+{
+  "id": "ADR-007",
+  "title": "Pushing template changes upstream: release-mediated",
+  "status": "Accepted",
+  "date": "2026-06-28",
+  "phase": "Companion-Repo Distribution",
+  "context": "The old rule was 'never auto-write to the shared template; only surface a recommendation.' The user wants any assistant to be able to push improvements to the companion repo.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Any assistant pushes to main directly",
+      "pros": [
+        "Max velocity"
+      ],
+      "cons": [
+        "No gate on a repo every project depends on"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "release agent mediates the push (conventional commit, no force)",
+      "pros": [
+        "Consistent with 'all git ops via release'",
+        "Safe"
+      ],
+      "cons": [
+        "One hop through release"
+      ]
+    },
+    {
+      "label": "C",
+      "summary": "Push to a branch + human merges",
+      "pros": [
+        "Safest"
+      ],
+      "cons": [
+        "Manual merge per change"
+      ]
+    }
+  ],
+  "chosen": "B",
+  "decision": "Template changes are committed and pushed through the release agent. Replaces the reflect-and-learn 'upstream recommendation, never auto-write' path.",
+  "consequences": "release gains a mode for pushing to the companion template repo.",
+  "relatedStoryIds": [
+    "005"
+  ],
+  "relatedOqIds": []
+}

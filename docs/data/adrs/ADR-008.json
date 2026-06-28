@@ -1,0 +1,33 @@
+{
+  "id": "ADR-008",
+  "title": "Cockpit writes human input to local files; a trigger replaces copy-paste gather",
+  "status": "Accepted",
+  "date": "2026-06-28",
+  "phase": "Cockpit Foundation",
+  "context": "The gather-for-chat copy-paste bridge was designed for the original static HTML trackers: no server, often opened via file://, so the app physically could not write to disk. The cockpit now runs on a TanStack Start Node server with filesystem access (local run, ADR-006), so it can persist human input directly. This revisits the 'human input stays client-side' consequence of ADR-002 (which stays immutable; this ADR refines it).",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Status quo: human input in localStorage; gather → copy → paste carries the payload to chat",
+      "pros": ["Zero-server, works from file://", "Fully decoupled from the agents"],
+      "cons": ["Copy-paste friction", "Input not durable or shareable", "Split source of truth (localStorage vs files)"]
+    },
+    {
+      "label": "B",
+      "summary": "App server-writes human input to local-only files; a one-line trigger tells the coordinator, which reads the files directly",
+      "pros": ["No paste step", "Durable across reloads", "Preserves the human-as-gate cadence", "Keeps the authorship boundary (separate files)"],
+      "cons": ["Requires the local server running", "Loses file:// portability"]
+    },
+    {
+      "label": "C",
+      "summary": "Live agent integration — the app notifies/invokes agents directly",
+      "pros": ["Full automation"],
+      "cons": ["Removes the human-as-gate cadence", "Most complex", "Over-engineered for the workflow"]
+    }
+  ],
+  "chosen": "B",
+  "decision": "The cockpit's server writes human input (question answers, test pass/fail/comments) to local-only files under docs/data/local/ (gitignored), kept SEPARATE from the agent-authored entity files — this preserves the authorship boundary and avoids an HMR feedback loop on the globbed entity files. The 'Gather for chat' button collapses to a one-line trigger ('parse answers' / 'process test results'); the coordinator reads docs/data/local/ directly. Raw human input is NOT committed — only the coordinator's formalised outcome (resolution / qaReport) is.",
+  "consequences": "Questions/Tests views persist via a server action instead of localStorage; the gather button is simplified to copy just the trigger phrase; docs/data/local/ is gitignored; zero-server / file:// portability is given up (acceptable per ADR-006 local run). ADR-002 stays immutable — this ADR refines its client-side-input consequence.",
+  "relatedStoryIds": ["027", "019"],
+  "relatedOqIds": []
+}

@@ -1,0 +1,12 @@
+{
+  "id": "f-cockpit-bmad",
+  "name": "BMAD Integration",
+  "branch": "feat/cockpit-bmad",
+  "phase": "Backlog",
+  "goal": "Rewrite the agent contracts and workflow so the cockpit data files become the source of truth — the ownership matrix and cross-link rules, encoded.",
+  "adrRefs": [
+    "ADR-003",
+    "ADR-004"
+  ],
+  "order": 3
+}

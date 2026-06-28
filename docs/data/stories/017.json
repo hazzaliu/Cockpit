@@ -1,0 +1,31 @@
+{
+  "id": "017",
+  "featureId": "f-cockpit-bmad",
+  "title": "qa rewrite: write qaReport + verdict in JSON",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-004"
+  ],
+  "epicSource": "ADR-003",
+  "userStory": "As qa, I write the qaReport, verdict, qaNote, and status into the story's JSON file.",
+  "acceptanceCriteria": [
+    {
+      "text": "qa.md updated to write qaReport/verdict/status into docs/data/stories/<id>.json."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "013"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Read agents/qa.md",
+      "checks": "Describes JSON qaReport, not the HTML QA region."
+    }
+  ],
+  "revisionLog": []
+}

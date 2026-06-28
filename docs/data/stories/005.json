@@ -1,0 +1,32 @@
+{
+  "id": "005",
+  "featureId": "f-companion-repo",
+  "title": "release agent: push-to-companion-template mode",
+  "owner": "pm",
+  "status": "Approved",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-007"
+  ],
+  "epicSource": "ADR-007",
+  "userStory": "As release, I want a defined mode for committing + pushing improvements to the companion template repo, so upstream changes are safe and consistent.",
+  "acceptanceCriteria": [
+    {
+      "text": "release.md gains a mode: commit + push template changes (conventional message, no force)."
+    },
+    {
+      "text": "Never pushes the template without the change being intentional + described."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'companion' agents/release.md",
+      "checks": "Returns the new mode."
+    }
+  ],
+  "revisionLog": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "007",
+  "featureId": "f-cockpit-foundation",
+  "title": "Land the cockpit app + verify build/lint",
+  "owner": "ui-dev",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-002",
+    "ADR-006"
+  ],
+  "epicSource": "ADR-002",
+  "userStory": "As a maintainer, I want the embedded cockpit to install, build, and lint cleanly on our stack.",
+  "acceptanceCriteria": [
+    {
+      "text": "npm install succeeds (confirm @lovable.dev/vite-tanstack-config resolves from public npm — see story 008/OQ-004)."
+    },
+    {
+      "text": "npm run build and npm run lint are green."
+    },
+    {
+      "text": "Conventions: named exports, token-only styling."
+    }
+  ],
+  "technicalNotes": "App embedded at cockpit/. TanStack Start + React 19 + Tailwind v4 + shadcn.",
+  "dependencies": [],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "cd cockpit && npm i && npm run build && npm run lint",
+      "checks": "All green."
+    }
+  ],
+  "revisionLog": []
+}

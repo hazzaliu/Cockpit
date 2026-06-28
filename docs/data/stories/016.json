@@ -1,0 +1,34 @@
+{
+  "id": "016",
+  "featureId": "f-cockpit-bmad",
+  "title": "Implementing agents: write the story impl region in JSON",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-003"
+  ],
+  "epicSource": "ADR-003",
+  "userStory": "As developer/ui-dev/dba, I write the story's impl region + status into its JSON file, per-entity (no shared-file contention).",
+  "acceptanceCriteria": [
+    {
+      "text": "developer.md, ui-dev.md, dba.md updated: write impl + status in docs/data/stories/<id>.json."
+    },
+    {
+      "text": "Atomic-write guidance updated for per-entity files."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "013"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'docs/data/stories' agents/developer.md agents/ui-dev.md agents/dba.md",
+      "checks": "All reference the JSON file."
+    }
+  ],
+  "revisionLog": []
+}

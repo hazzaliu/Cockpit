@@ -1,0 +1,11 @@
+{
+  "id": "f-cockpit-polish",
+  "name": "Polish & Verify",
+  "branch": "feat/cockpit-polish",
+  "phase": "Backlog",
+  "goal": "Real Overview counts, global search, accessibility AA, and an automated test suite (schema validation + smoke).",
+  "adrRefs": [
+    "ADR-002"
+  ],
+  "order": 5
+}

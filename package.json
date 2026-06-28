@@ -1,0 +1,11 @@
+{
+  "name": "claude-agents-companion",
+  "private": true,
+  "description": "Companion repo launcher — the cockpit app lives in ./cockpit. These scripts delegate to it so you can run from the repo root.",
+  "scripts": {
+    "setup": "npm --prefix cockpit install",
+    "dev": "npm --prefix cockpit run dev",
+    "build": "npm --prefix cockpit run build",
+    "lint": "npm --prefix cockpit run lint"
+  }
+}
