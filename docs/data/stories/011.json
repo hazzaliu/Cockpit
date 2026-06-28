@@ -38,6 +38,7 @@
     "ac1": "SATISFIED — docs/data/project.json is the self-describing registry entry. seed.ts loads it via import.meta.glob('../../../docs/data/project.json') and exports a `projects` array.",
     "ac2": "SATISFIED — withPid() in seed.ts injects projectId post-load for all entity arrays (features, stories, adrs, openQuestions, testPlans). Confirmed entity files on disk carry no projectId field (checked 001.json).",
     "ac3": "SATISFIED — filter-context.tsx imports `projects` from seed.ts and initialises projectId from projects[0].id (with localStorage persistence). top-bar.tsx iterates `projects` for the project switcher UI. app-sidebar.tsx reads projectId from filter-context. No hardcoded project references found.",
+    "commit": "23bd46a",
     "noCodeChanges": true,
     "buildResult": "PASS — npm run build (vite client + ssr, 350 + 138 modules, no errors)",
     "lintResult": "PASS — 0 errors, 11 pre-existing fast-refresh warnings (unrelated to this story)",
