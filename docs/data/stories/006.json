@@ -5,7 +5,7 @@
   "owner": "pm",
   "status": "In Review",
   "qa": "none",
-  "qaNote": "—",
+  "qaNote": "\u2014",
   "adrRefs": [
     "ADR-001"
   ],
@@ -30,13 +30,13 @@
   ],
   "impl": {
     "branch": "main",
-    "commit": "PENDING",
+    "commit": "dcead17",
     "filesTouched": [
       "README.md",
       "docs/data/stories/006.json"
     ],
     "notes": "Rewrote README to document the single-clone companion-repo model: canonical clone at ~/Documents/Projects/claude-agents, install.sh creates ~/.claude/bmad as a symlink (not a second clone), SessionStart hook auto-pulls on every session, and release Mode G for pushing template improvements. Removed the old two-clone model documentation including the tip about symlinking as an optional step and the 'How updates propagate' section that described running install.sh as the update mechanism. Kept the git submodule section for Claude Code on the web use-case.",
-    "verificationRun": "Read README.md — no reference to cloning into ~/.claude/bmad or running install.sh to update. Single-clone model, SessionStart hook, and push-via-release are all described."
+    "verificationRun": "Read README.md \u2014 no reference to cloning into ~/.claude/bmad or running install.sh to update. Single-clone model, SessionStart hook, and push-via-release are all described."
   },
   "revisionLog": []
 }
