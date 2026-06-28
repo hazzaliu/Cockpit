@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-foundation",
   "title": "Dogfood: author claude-agents' state as docs/data JSON",
   "owner": "pm",
-  "status": "In Progress",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Dogfood dataset authored and serving the cockpit \u2014 verified across all F2-F5 sessions.",
   "adrRefs": [
     "ADR-003"
   ],
@@ -22,7 +22,7 @@
       "text": "Content reflects the companion-repo + cockpit-adoption plan."
     }
   ],
-  "technicalNotes": "This very story — the dataset you're reading. Authored ahead of implementation.",
+  "technicalNotes": "This very story \u2014 the dataset you're reading. Authored ahead of implementation.",
   "dependencies": [],
   "outOfScope": "",
   "verificationPlan": [
