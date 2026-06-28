@@ -12,7 +12,8 @@ Edit once; every project picks up the change on the next session.
 | `skills/<name>/SKILL.md` | central reusable skills, each owned by one agent | symlinked into `~/.claude/skills/` (user scope); preloaded by the owning agent's `skills:` frontmatter |
 | `bmad-workflow.md` | the generic BMAD workflow that governs the main thread | `@import`-ed by the project's `CLAUDE.md` |
 | `CLAUDE.template.md` | starter `CLAUDE.md` for a new project | copied + filled in |
-| `install.sh` | one-time setup: creates the `~/.claude/bmad` symlink and all dependent symlinks | run once per machine |
+| `cockpit/` | the shared project management SPA (TanStack Start + React + Tailwind v4 + shadcn) | run once with `npm run dev` from inside this repo; each project points its `docs/data/` at it |
+| `install.sh` | removed — setup is a one-time manual symlink step (see below) | — |
 
 ### The agents
 
@@ -48,47 +49,45 @@ and **forgiving** about parts that vary:
 
 ## Setup (initial, desktop)
 
-Clone the repo to its canonical location and run the installer:
+Clone the repo to its canonical location, then wire the three symlinks manually:
 
 ```bash
+# 1. Clone once — this is the canonical location
 git clone https://github.com/YarnMeister/claude-agents.git ~/Documents/Projects/claude-agents
-~/Documents/Projects/claude-agents/install.sh
+
+# 2. Point ~/.claude/bmad at the clone (not a second copy)
+ln -sfn ~/Documents/Projects/claude-agents ~/.claude/bmad
+
+# 3. Wire agents and skills into user scope
+mkdir -p ~/.claude/agents ~/.claude/skills
+for f in ~/Documents/Projects/claude-agents/agents/*.md; do
+  ln -sfn "$f" ~/.claude/agents/"$(basename "$f")"
+done
+for d in ~/Documents/Projects/claude-agents/skills/*/; do
+  ln -sfn "$d" ~/.claude/skills/"$(basename "$d")"
+done
+
+# 4. Install cockpit dependencies (one-time)
+cd ~/Documents/Projects/claude-agents/cockpit && npm install
 ```
 
-`install.sh` does three things:
-
-1. Creates `~/.claude/bmad` as a **symlink** to `~/Documents/Projects/claude-agents` (not a second
-   clone). If an old clone already exists at that path it is backed up automatically.
-2. Symlinks every `agents/*.md` into `~/.claude/agents/` (user scope — available in every project).
-3. Symlinks every `skills/*/` directory into `~/.claude/skills/`.
-
-Re-running `install.sh` is idempotent — it is safe to run again at any time, but you should not
-need to after the initial setup.
+That's it — `~/.claude/bmad` is a symlink into the live clone, so every `git pull` immediately propagates to every project with no re-install.
 
 ## Staying current (SessionStart hook)
 
-After setup, add a `SessionStart` hook to `~/.claude/settings.json` so the companion repo
-auto-pulls before every Claude Code session:
+Add a `SessionStart` hook to `~/.claude/settings.json` so the companion repo auto-pulls before every Claude Code session:
 
 ```json
 {
   "hooks": {
     "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "git -C ~/Documents/Projects/claude-agents pull --ff-only || true"
-          }
-        ]
-      }
+      { "type": "command", "command": "git -C ~/Documents/Projects/claude-agents pull --ff-only || true" }
     ]
   }
 }
 ```
 
-This is the only update mechanism needed. You do **not** need to re-run `install.sh` to pick up
-new agents or skills — the symlinks already point into the canonical repo, so a pull is enough.
+Because the symlinks point directly into the live clone, a pull instantly propagates new agents, skills, and workflow changes to every project — no reinstall, no restart.
 
 ## Pushing template improvements
 
@@ -104,17 +103,63 @@ Mode G stages your changes in `~/Documents/Projects/claude-agents`, commits with
 message, and pushes to `origin main`. No force-push, ever. Changes are available to all projects
 on their next `SessionStart` pull.
 
-## Enabling BMAD in a project
+## Project management cockpit
 
-**New project:** copy the template and fill it in.
+Every project that runs on BMAD gets a **live SPA** that replaces the old hand-authored HTML trackers. It lives here in `cockpit/` and is shared across all projects — you only maintain one copy.
+
+The cockpit renders five views from JSON data files the agents write:
+
+| View | What it shows |
+|------|---------------|
+| **Overview** | Feature phases, local branch state, worktree issues (from `git-state.json`) |
+| **Stories** | Delivery board grouped by feature; expandable rows with spec + impl + QA report |
+| **Decisions** | Full ADR register — options A/B/C, chosen, supersede chains, reconciliation |
+| **Open Questions** | Blocking unknowns agents park; human answers trigger "parse answers" flow |
+| **Tests** | Manual test plans; Pass/Fail/Blocked per step triggers "process test results" flow |
+
+**Data lives per-project** under `docs/data/` in each project repo. Agents write JSON there; the cockpit reads it. Human input (question answers, test results) goes to `docs/data/local/` (gitignored — never committed).
+
+### Starting the cockpit for a project
 
 ```bash
-cp ~/.claude/bmad/CLAUDE.template.md ./CLAUDE.md
-# edit the <...> placeholders and the "project specific, varies" lines
+cd ~/Documents/Projects/claude-agents/cockpit
+npm run dev
+# → opens on http://localhost:3000
+# → reads your project's docs/data/ automatically
 ```
 
-The template already contains the Companion repo section and the `@import` line. The key thing to
-fill in is the project-specific stack and domain content above the import.
+The cockpit is hardwired to read `../docs/data/` relative to its own location — i.e. this repo's `docs/data/`. For other projects you will point it at their data directory (multi-project support is built in; see `docs/data/project.json`).
+
+## Enabling BMAD in a project
+
+**New project:** copy the template, fill it in, and create the data scaffold.
+
+```bash
+# 1. Copy the template
+cp ~/.claude/bmad/CLAUDE.template.md ./CLAUDE.md
+# edit the <...> placeholders and the "project specific, varies" lines
+
+# 2. Scaffold the cockpit data directory
+mkdir -p docs/data/{stories,features,adrs,questions,test-plans,local}
+
+# 3. Create docs/data/project.json (the cockpit's project descriptor)
+cat > docs/data/project.json << 'EOF'
+{
+  "id": "my-project",
+  "name": "My Project",
+  "slug": "my-project",
+  "repo": "owner/my-project",
+  "description": "One-line description",
+  "accent": "#ff7a18"
+}
+EOF
+
+# 4. Add docs/data/local/ to .gitignore (human input — never committed)
+echo "docs/data/local/" >> .gitignore
+
+# 5. Start the cockpit
+cd ~/Documents/Projects/claude-agents/cockpit && npm run dev
+```
 
 **Existing project** that already has a `CLAUDE.md`: add a Companion repo section and the import
 line at the end:
