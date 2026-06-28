@@ -1,0 +1,36 @@
+{
+  "id": "027",
+  "featureId": "f-cockpit-foundation",
+  "title": "Cockpit writes human input to local files (trigger replaces gather paste)",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-008"],
+  "epicSource": "ADR-008",
+  "userStory": "As a coordinator, I want my answers and test results saved to local files by the app and read directly on a trigger phrase, so I no longer copy-paste blocks into chat.",
+  "acceptanceCriteria": [
+    {
+      "text": "A server action writes human input (question answers, test results) to docs/data/local/ (gitignored), separate from the agent-authored entity files."
+    },
+    {
+      "text": "Questions and Tests views persist via the server action instead of localStorage-only."
+    },
+    {
+      "text": "The Gather button collapses to a one-line trigger ('parse answers' / 'process test results'); the coordinator reads docs/data/local/ directly — no payload paste."
+    },
+    {
+      "text": "Writing input does NOT trigger an HMR reload of the entity-file glob (human-input lives outside the globbed entity dirs)."
+    }
+  ],
+  "technicalNotes": "TanStack Start server function + node:fs; debounced save. Raw human input is local-only/gitignored; only the coordinator's resolution/qaReport gets committed. Keep a minimal gather affordance that copies just the trigger phrase.",
+  "dependencies": ["010"],
+  "outOfScope": "Live agent integration (ADR-008 Option C, rejected). Committing raw human input.",
+  "verificationPlan": [
+    {
+      "command": "Mark a test step Fail in the app, then inspect docs/data/local/",
+      "checks": "A local results file updates; entity files are untouched; no full-app HMR reload occurs."
+    }
+  ],
+  "revisionLog": []
+}
