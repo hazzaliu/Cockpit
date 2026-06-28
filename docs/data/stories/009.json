@@ -32,7 +32,7 @@
   ],
   "revisionLog": [],
   "impl": {
-    "commit": "PENDING",
+    "commit": "f3e7a7d",
     "branch": "feat/cockpit-foundation",
     "filesTouched": [
       "cockpit/src/components/top-bar.tsx",
