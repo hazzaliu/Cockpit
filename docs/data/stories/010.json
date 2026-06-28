@@ -1,0 +1,37 @@
+{
+  "id": "010",
+  "featureId": "f-cockpit-foundation",
+  "title": "zod schemas + JSON-per-entity file loader",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-003"
+  ],
+  "epicSource": "ADR-003",
+  "userStory": "As the app, I want to load and validate entities from docs/data JSON instead of a hardcoded seed module.",
+  "acceptanceCriteria": [
+    {
+      "text": "zod schemas derived from types.ts validate every loaded entity."
+    },
+    {
+      "text": "A loader reads docs/data/**.json and exposes the same arrays the views consume."
+    },
+    {
+      "text": "Invalid data fails loudly with the offending file + path."
+    }
+  ],
+  "technicalNotes": "Replace seed.ts internals; preserve export names (projects, features, stories, adrs, openQuestions, testPlans + helpers).",
+  "dependencies": [
+    "007"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "npm run build",
+      "checks": "Builds with data sourced from docs/data."
+    }
+  ],
+  "revisionLog": []
+}

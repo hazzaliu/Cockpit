@@ -1,0 +1,17 @@
+{
+  "id": "OQ-001",
+  "title": "Cutover for existing HTML-tracker projects: hard switch or grace period?",
+  "description": "F3 changes how every project's agents read/write trackers. Do we hard-switch each project to docs/data JSON, or support both the HTML/markdown trackers and JSON during a grace period?",
+  "status": "resolved",
+  "raisedBy": "coordinator",
+  "relatedTo": [
+    {
+      "label": "ADR-003"
+    },
+    {
+      "label": "story-021",
+      "href": "/stories"
+    }
+  ],
+  "resolution": "Hard switch. Once the BMAD template is ready, cascade to all in-flight projects and convert each to the new template — no dual-format grace period. Drives story 021."
+}

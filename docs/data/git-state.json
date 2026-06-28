@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-06-28",
+  "localBranches": [
+    {
+      "name": "main",
+      "ahead": 0,
+      "behind": 0,
+      "lastCommit": "feat(bmad): broaden phase transition trigger + agent auto-close",
+      "when": "today",
+      "current": true
+    }
+  ],
+  "worktreeIssues": [
+    {
+      "kind": "uncommitted",
+      "label": "Untracked: cockpit/ app + docs/data/ dataset",
+      "detail": "New dogfood embedding — commit on a feature branch via release."
+    }
+  ]
+}

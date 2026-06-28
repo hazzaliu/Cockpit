@@ -1,0 +1,35 @@
+{
+  "id": "014",
+  "featureId": "f-cockpit-bmad",
+  "title": "pm rewrite: author story/feature/test-plan JSON",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-003",
+    "ADR-004"
+  ],
+  "epicSource": "ADR-003",
+  "userStory": "As pm, I author stories, features, and test plans as JSON under docs/data, not HTML, and set the story→ADR and test→feature links.",
+  "acceptanceCriteria": [
+    {
+      "text": "pm.md retires the HTML Story HQ skeleton; documents the JSON entity shapes it owns."
+    },
+    {
+      "text": "pm owns docs/data/{stories,features,test-plans} + the story.adrRefs source link."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "013"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Read agents/pm.md",
+      "checks": "Describes JSON authoring, not story-hq.html."
+    }
+  ],
+  "revisionLog": []
+}

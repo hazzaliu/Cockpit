@@ -1,0 +1,55 @@
+{
+  "id": "ADR-003",
+  "title": "Data format: one JSON file per entity",
+  "status": "Accepted",
+  "date": "2026-06-28",
+  "phase": "Cockpit Foundation",
+  "context": "The cockpit's data must be agent-authored, diff-reviewable, and validate cleanly. Options range from prose-friendly to machine-friendly.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "One JSON file per entity, zod-validated",
+      "pros": [
+        "Clean to load & validate",
+        "Per-entity files = no write contention",
+        "Reviewable diffs"
+      ],
+      "cons": [
+        "Prose lives in JSON strings"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Markdown + frontmatter",
+      "pros": [
+        "Nice prose diffs"
+      ],
+      "cons": [
+        "Structured arrays (options, per-AC) awkward; needs parsing"
+      ]
+    },
+    {
+      "label": "C",
+      "summary": "One aggregate JSON per type",
+      "pros": [
+        "Fewer files"
+      ],
+      "cons": [
+        "Re-introduces write contention between agents"
+      ]
+    }
+  ],
+  "chosen": "A",
+  "decision": "docs/data/{features,stories,adrs,questions,test-plans}/<id>.json, validated by zod schemas derived from types.ts.",
+  "consequences": "Parallel agents editing different entities never collide. The HTML atomic-write / comment-marker conventions are retired.",
+  "relatedStoryIds": [
+    "010",
+    "012",
+    "014",
+    "016",
+    "020"
+  ],
+  "relatedOqIds": [
+    "OQ-005"
+  ]
+}

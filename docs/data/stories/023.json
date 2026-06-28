@@ -1,0 +1,35 @@
+{
+  "id": "023",
+  "featureId": "f-cockpit-multiproject",
+  "title": "Multi-project UI (switcher, badge, scoping)",
+  "owner": "ui-dev",
+  "status": "Done",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-005"
+  ],
+  "epicSource": "ADR-005 — delivered by the Lovable redesign",
+  "userStory": "As a coordinator, I want to host multiple concurrent projects in one app with a switcher, an active-project badge, and per-project scoping.",
+  "acceptanceCriteria": [
+    {
+      "text": "Searchable project switcher; active project persisted client-side."
+    },
+    {
+      "text": "Active-project badge always visible; every view scoped to the active project."
+    },
+    {
+      "text": "projectId FK threaded through all entity types."
+    }
+  ],
+  "technicalNotes": "Delivered by Lovable; remaining wiring to the real registry is story 011.",
+  "dependencies": [],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Open the app",
+      "checks": "Switcher + badge present; views scope to the active project."
+    }
+  ],
+  "revisionLog": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "006",
+  "featureId": "f-companion-repo",
+  "title": "README rewrite for the companion-repo model",
+  "owner": "pm",
+  "status": "Approved",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-001"
+  ],
+  "epicSource": "ADR-001",
+  "userStory": "As a new machine/user, I want setup docs that describe the single-clone companion model and the hook.",
+  "acceptanceCriteria": [
+    {
+      "text": "README describes single canonical clone, symlinks, SessionStart hook, and push-via-release."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "001",
+    "002"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Read README.md",
+      "checks": "No reference to a second ~/.claude/bmad clone as a source of truth."
+    }
+  ],
+  "revisionLog": []
+}

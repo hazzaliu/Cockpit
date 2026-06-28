@@ -1,0 +1,35 @@
+{
+  "id": "004",
+  "featureId": "f-companion-repo",
+  "title": "bmad-workflow.md: companion-repo + release-push flow",
+  "owner": "pm",
+  "status": "Approved",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-001",
+    "ADR-007"
+  ],
+  "epicSource": "ADR-001, ADR-007",
+  "userStory": "As the workflow doc, I should describe the single-clone model and the release-mediated upstream push, not the old two-clone/recommendation model.",
+  "acceptanceCriteria": [
+    {
+      "text": "Replaces the 'upstream recommendation, never auto-write' text with the release-mediated push flow."
+    },
+    {
+      "text": "Fixes the 'symlinked from the shared repo' preamble to the single-clone model."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "001"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'companion' bmad-workflow.md",
+      "checks": "Returns the new model description."
+    }
+  ],
+  "revisionLog": []
+}

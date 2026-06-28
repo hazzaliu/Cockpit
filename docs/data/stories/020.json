@@ -1,0 +1,31 @@
+{
+  "id": "020",
+  "featureId": "f-cockpit-bmad",
+  "title": "CLAUDE.template.md File Organisation: docs/data",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-003"
+  ],
+  "epicSource": "ADR-003, ADR-004",
+  "userStory": "As the project template, my File Organisation should list docs/data and retire docs/stories/*.html and docs/specs/decisions.",
+  "acceptanceCriteria": [
+    {
+      "text": "File Organisation adds docs/data/ (cockpit data) and removes the HTML story tracker + decisions/ markdown lines."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "013"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'docs/data' CLAUDE.template.md",
+      "checks": "Returns the new entry."
+    }
+  ],
+  "revisionLog": []
+}

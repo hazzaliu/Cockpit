@@ -1,0 +1,8 @@
+{
+  "id": "claude-agents",
+  "name": "Claude Agents — BMAD Template",
+  "slug": "claude-agents",
+  "repo": "YarnMeister/claude-agents",
+  "description": "The central, reusable companion repo: the shared BMAD agent team, the workflow, and the cockpit app. Project #1 in the cockpit — dogfooding itself.",
+  "accent": "#ff7a18"
+}

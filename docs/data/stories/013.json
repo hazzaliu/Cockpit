@@ -1,0 +1,32 @@
+{
+  "id": "013",
+  "featureId": "f-cockpit-bmad",
+  "title": "Encode the ownership matrix + cross-link rules into bmad-workflow.md",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-004"
+  ],
+  "epicSource": "cockpit-adoption-plan §3, §4",
+  "userStory": "As the workflow doc, I want a 'Cockpit data model & ownership' section so every field/region has one owning agent and one step.",
+  "acceptanceCriteria": [
+    {
+      "text": "Per-entity ownership table (who writes what, when)."
+    },
+    {
+      "text": "Cross-link rule: one source-of-truth field per relationship; app derives the inverse."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'ownership' bmad-workflow.md",
+      "checks": "Returns the new section."
+    }
+  ],
+  "revisionLog": []
+}

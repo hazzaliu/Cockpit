@@ -1,0 +1,75 @@
+import type {
+  Adr,
+  Feature,
+  OpenQuestion,
+  Project,
+  Story,
+  TestPlan,
+} from "./types";
+
+// ────────────────────────────────────────────────────────────────────────────
+// File-based data loader (replaces the former hardcoded seed).
+//
+// The cockpit reads its data from the repo's `docs/data/` tree, NOT from this
+// module. Each project self-describes via `docs/data/project.json`; entity files
+// (features/stories/adrs/questions/test-plans) live in sibling dirs and OMIT
+// `projectId` — the loader injects it from the project descriptor. This is the
+// dogfood form (a single in-repo project: claude-agents).
+//
+// Multi-project across repos (story 011, ADR-005) swaps these in-repo globs for a
+// registry-driven fs loader that aggregates each project's `docs/data/` dir and
+// injects `projectId` per dir — behind this exact same export interface, so no
+// view changes. The export names here are the stable contract every route imports.
+// ────────────────────────────────────────────────────────────────────────────
+
+const projectMods = import.meta.glob("../../../docs/data/project.json", { eager: true });
+const featureMods = import.meta.glob("../../../docs/data/features/*.json", { eager: true });
+const storyMods = import.meta.glob("../../../docs/data/stories/*.json", { eager: true });
+const adrMods = import.meta.glob("../../../docs/data/adrs/*.json", { eager: true });
+const questionMods = import.meta.glob("../../../docs/data/questions/*.json", { eager: true });
+const testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json", { eager: true });
+
+function vals<T>(mods: Record<string, unknown>): T[] {
+  return Object.values(mods).map(
+    (m) => ((m as { default?: unknown }).default ?? m) as T,
+  );
+}
+
+const project = vals<Project>(projectMods)[0];
+const PID = project?.id ?? "unknown";
+
+// Inject projectId (entity files are project-agnostic on disk).
+function withPid<T>(rows: T[]): (T & { projectId: string })[] {
+  return rows.map((r) => ({ projectId: PID, ...(r as object) }) as T & { projectId: string });
+}
+
+const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
+
+export const projects: Project[] = project ? [project] : [];
+
+export const features: Feature[] = withPid(vals<Feature>(featureMods)).sort(
+  (a, b) => (a.order ?? 999) - (b.order ?? 999) || byId(a, b),
+);
+export const stories: Story[] = withPid(vals<Story>(storyMods)).sort(byId);
+export const adrs: Adr[] = withPid(vals<Adr>(adrMods)).sort(byId);
+export const openQuestions: OpenQuestion[] = withPid(vals<OpenQuestion>(questionMods)).sort(byId);
+export const testPlans: TestPlan[] = withPid(vals<TestPlan>(testPlanMods));
+
+// ────────────────────────────────────────────────────────────────────────────
+// Helpers (unchanged interface)
+// ────────────────────────────────────────────────────────────────────────────
+export function featureById(id: string) {
+  return features.find((f) => f.id === id);
+}
+export function adrById(id: string) {
+  return adrs.find((a) => a.id === id);
+}
+export function storyById(id: string) {
+  return stories.find((s) => s.id === id);
+}
+export function projectById(id: string) {
+  return projects.find((p) => p.id === id);
+}
+export function featureIdsForProject(projectId: string): Set<string> {
+  return new Set(features.filter((f) => f.projectId === projectId).map((f) => f.id));
+}

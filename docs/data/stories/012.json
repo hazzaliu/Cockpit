@@ -1,0 +1,35 @@
+{
+  "id": "012",
+  "featureId": "f-cockpit-foundation",
+  "title": "Dogfood: author claude-agents' state as docs/data JSON",
+  "owner": "pm",
+  "status": "In Progress",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-003"
+  ],
+  "epicSource": "ADR-003, ADR-005",
+  "userStory": "As project #1, I want claude-agents' own features, stories, decisions, questions, and tests represented as cockpit data, ahead of implementation.",
+  "acceptanceCriteria": [
+    {
+      "text": "docs/data holds project.json + features + stories + adrs + questions + test-plans + git-state.json."
+    },
+    {
+      "text": "Entity files omit projectId (injected by the loader)."
+    },
+    {
+      "text": "Content reflects the companion-repo + cockpit-adoption plan."
+    }
+  ],
+  "technicalNotes": "This very story — the dataset you're reading. Authored ahead of implementation.",
+  "dependencies": [],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "ls docs/data",
+      "checks": "project.json + the five entity dirs + git-state.json exist."
+    }
+  ],
+  "revisionLog": []
+}

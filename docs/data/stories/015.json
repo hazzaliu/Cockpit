@@ -1,0 +1,34 @@
+{
+  "id": "015",
+  "featureId": "f-cockpit-bmad",
+  "title": "architect rewrite: author ADR JSON (app canonical)",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-004"
+  ],
+  "epicSource": "ADR-004",
+  "userStory": "As architect, I author ADRs as docs/data/adrs JSON (options/chosen/supersede/reconciliation) and retire docs/specs/decisions/*.md.",
+  "acceptanceCriteria": [
+    {
+      "text": "architect.md documents ADR JSON authoring + immutability (supersede, never edit Accepted)."
+    },
+    {
+      "text": "Reconciliation drift is written at phase-end into the ADR JSON."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "013"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Read agents/architect.md",
+      "checks": "Describes ADR JSON + supersede, not decisions/*.md."
+    }
+  ],
+  "revisionLog": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "003",
+  "featureId": "f-companion-repo",
+  "title": "CLAUDE.template.md: add a Companion repo section",
+  "owner": "pm",
+  "status": "Approved",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-001"
+  ],
+  "epicSource": "ADR-001",
+  "userStory": "As an AI assistant in any project, I want CLAUDE.md to tell me the companion repo exists, where it is, and that I may push to it.",
+  "acceptanceCriteria": [
+    {
+      "text": "A 'Companion repo' section names the canonical path."
+    },
+    {
+      "text": "States: pull at session start (hook), and the release-mediated push affordance."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "001"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'Companion repo' CLAUDE.template.md",
+      "checks": "Returns the new section."
+    }
+  ],
+  "revisionLog": []
+}

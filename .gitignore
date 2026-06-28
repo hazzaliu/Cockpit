@@ -1,0 +1,15 @@
+# Local BMAD working artefacts — per-consuming-project, generated locally; keep untracked.
+# (PRDs, architecture specs, sharded story HTML, design notes.)
+docs/*
+
+# EXCEPTION: docs/data/ is the cockpit's dogfood dataset — claude-agents is project #1
+# in the cockpit, so its data IS tracked, first-class content of this companion repo.
+!docs/data/
+
+# Node / build output (the embedded cockpit app)
+node_modules/
+dist/
+.output/
+.nitro/
+.vinxi/
+.DS_Store

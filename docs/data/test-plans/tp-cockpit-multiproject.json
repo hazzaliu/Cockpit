@@ -1,0 +1,31 @@
+{
+  "id": "tp-cockpit-multiproject",
+  "featureId": "f-cockpit-multiproject",
+  "title": "Manual Test Plan — Multi-Project Extension",
+  "steps": [
+    {
+      "label": "Register 2nd project",
+      "instruction": "Add a second project to the registry pointing at its docs/data → it appears in the switcher.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Isolation",
+      "instruction": "Switching projects scopes every view (stories, ADRs, questions, tests) to that project only.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Accent",
+      "instruction": "Each project's accent applies via --project-accent with no inline-style leakage.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Git panels",
+      "instruction": "Overview 'Local feature branches' + 'Worktree status' reflect the active project's git-state.json.",
+      "result": null,
+      "comment": ""
+    }
+  ]
+}

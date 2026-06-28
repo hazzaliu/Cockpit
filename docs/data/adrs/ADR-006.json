@@ -1,0 +1,40 @@
+{
+  "id": "ADR-006",
+  "title": "Cockpit runtime: local run for v1",
+  "status": "Accepted",
+  "date": "2026-06-28",
+  "phase": "Cockpit Foundation",
+  "context": "The cockpit could be run locally per project or deployed. We want the lowest-friction first cut.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Local run (npm run dev reads the repo's data files)",
+      "pros": [
+        "No hosting",
+        "Mirrors today's 'open the file' flow"
+      ],
+      "cons": [
+        "Needs a dev server running"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Deploy to Vercel per project",
+      "pros": [
+        "Always-on URL"
+      ],
+      "cons": [
+        "Build-time data reads or an API; deferred complexity"
+      ]
+    }
+  ],
+  "chosen": "A",
+  "decision": "Run locally via npm run dev; defer any deploy. Reading repo data files is a dev-time/server loader concern.",
+  "consequences": "A one-command launcher is desirable. Deploy is a later, optional story.",
+  "relatedStoryIds": [
+    "007"
+  ],
+  "relatedOqIds": [
+    "OQ-002"
+  ]
+}

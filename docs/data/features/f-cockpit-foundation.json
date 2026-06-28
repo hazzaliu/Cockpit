@@ -1,0 +1,13 @@
+{
+  "id": "f-cockpit-foundation",
+  "name": "Cockpit Foundation",
+  "branch": "feat/cockpit-foundation",
+  "phase": "In Progress",
+  "goal": "Embed the cockpit app as a first-class citizen, decouple from Lovable build glue, and wire a file-based data layer reading docs/data JSON.",
+  "adrRefs": [
+    "ADR-002",
+    "ADR-003",
+    "ADR-006"
+  ],
+  "order": 2
+}

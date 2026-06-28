@@ -1,0 +1,41 @@
+{
+  "id": "ADR-004",
+  "title": "ADR register: the cockpit app is canonical",
+  "status": "Accepted",
+  "date": "2026-06-28",
+  "phase": "BMAD Integration",
+  "context": "ADRs are markdown in docs/specs/decisions today. With a rich Decisions view in the cockpit, do they stay markdown or move into the app's data?",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Markdown stays canonical; app renders it",
+      "pros": [
+        "Least disruption to architect"
+      ],
+      "cons": [
+        "Two homes; parsing prose into the structured view"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "App data is canonical; retire decisions/*.md",
+      "pros": [
+        "One home",
+        "Structured options/supersede/reconciliation"
+      ],
+      "cons": [
+        "Rewrites how architect authors ADRs"
+      ]
+    }
+  ],
+  "chosen": "B",
+  "decision": "ADRs are authored as docs/data/adrs/<id>.json by the architect; docs/specs/decisions/*.md is retired. Accepted ADRs are immutable — a change spawns a new ADR that supersedes the old.",
+  "consequences": "architect's contract changes; the cockpit shows the full ADR lifecycle (options A/B/C → chosen, supersede chains, reconciliation).",
+  "relatedStoryIds": [
+    "013",
+    "015",
+    "017",
+    "019"
+  ],
+  "relatedOqIds": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "011",
+  "featureId": "f-cockpit-foundation",
+  "title": "projects.json registry + multi-project loader",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-005"
+  ],
+  "epicSource": "ADR-005",
+  "userStory": "As the app, I want to aggregate multiple projects' data dirs from a registry and inject projectId, so entity files stay project-agnostic.",
+  "acceptanceCriteria": [
+    {
+      "text": "A registry maps project → data dir + metadata (or each project self-describes via project.json)."
+    },
+    {
+      "text": "Loader injects projectId from the registry/dir; entity files carry no projectId."
+    },
+    {
+      "text": "Switcher + active-project context read from the registry."
+    }
+  ],
+  "technicalNotes": "Production form reads sibling repos under the Projects parent; dogfood reads this repo's docs/data.",
+  "dependencies": [
+    "010"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Add a 2nd project to the registry",
+      "checks": "Switcher shows both; each view isolates to the active project."
+    }
+  ],
+  "revisionLog": []
+}

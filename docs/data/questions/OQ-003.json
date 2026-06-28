@@ -1,0 +1,16 @@
+{
+  "id": "OQ-003",
+  "title": "How are sibling-repo data dirs resolved across machines?",
+  "description": "The multi-project loader needs each project's docs/data path. With repos as Projects siblings, resolve relative to the Projects parent, with an env override.",
+  "status": "resolved",
+  "raisedBy": "architect",
+  "relatedTo": [
+    {
+      "label": "ADR-005"
+    },
+    {
+      "label": "ADR-001"
+    }
+  ],
+  "resolution": "Resolved: resolve each project's data dir relative to the Projects parent (the directory containing the companion repo), with COCKPIT_PROJECTS_ROOT as an override. Encoded in ADR-005."
+}

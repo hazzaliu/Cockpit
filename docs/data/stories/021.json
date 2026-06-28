@@ -1,0 +1,33 @@
+{
+  "id": "021",
+  "featureId": "f-cockpit-bmad",
+  "title": "Cutover guidance for existing HTML-tracker projects",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [],
+  "epicSource": "Risk: F3 is a breaking change (resolved by OQ-001)",
+  "userStory": "As an existing project on the HTML trackers, I need a one-time migration path to docs/data JSON.",
+  "acceptanceCriteria": [
+    {
+      "text": "A documented migration: story-hq.html / open-questions.html / decisions/*.md → docs/data JSON."
+    },
+    {
+      "text": "Hard switch per OQ-001: no dual-format grace period. Once the template is ready, cascade the conversion to every in-flight project."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "014",
+    "015"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Read the migration doc",
+      "checks": "Steps cover all three legacy artefacts."
+    }
+  ],
+  "revisionLog": []
+}

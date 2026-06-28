@@ -1,0 +1,32 @@
+{
+  "id": "026",
+  "featureId": "f-cockpit-polish",
+  "title": "Retrospective + finalise docs",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [],
+  "epicSource": "Wrap",
+  "userStory": "As the team, I want a reflect-and-learn pass and finalised docs once the cockpit is adopted.",
+  "acceptanceCriteria": [
+    {
+      "text": "reflect-and-learn run; durable learnings captured; plan docs reconciled to as-built."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "021",
+    "022",
+    "024",
+    "025"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Read the retro notes",
+      "checks": "Learnings + doc reconciliation recorded."
+    }
+  ],
+  "revisionLog": []
+}

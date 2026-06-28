@@ -1,0 +1,35 @@
+{
+  "id": "001",
+  "featureId": "f-companion-repo",
+  "title": "Rewrite install.sh to a single-clone + symlink model",
+  "owner": "release",
+  "status": "Approved",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-001"
+  ],
+  "epicSource": "ADR-001",
+  "userStory": "As a developer across many projects, I want one canonical companion clone so template edits are instantly live, with no second clone to drift.",
+  "acceptanceCriteria": [
+    {
+      "text": "install.sh makes ~/.claude/bmad a symlink to the canonical clone (no second clone)."
+    },
+    {
+      "text": "Detects an existing second clone and repairs it (backs up, replaces with symlink)."
+    },
+    {
+      "text": "Re-running is idempotent; agents/skills/bin symlinks point into the canonical clone."
+    }
+  ],
+  "technicalNotes": "Detect ~/.claude/bmad as dir-vs-symlink; resolve canonical path; ln -sfn.",
+  "dependencies": [],
+  "outOfScope": "The SessionStart hook (story 002).",
+  "verificationPlan": [
+    {
+      "command": "ls -l ~/.claude/bmad",
+      "checks": "Is a symlink to the canonical clone, not a directory."
+    }
+  ],
+  "revisionLog": []
+}

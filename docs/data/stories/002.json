@@ -1,0 +1,37 @@
+{
+  "id": "002",
+  "featureId": "f-companion-repo",
+  "title": "SessionStart auto-pull hook",
+  "owner": "release",
+  "status": "Approved",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-001"
+  ],
+  "epicSource": "ADR-001",
+  "userStory": "As a coordinator, I want the companion repo pulled at session start so the latest agents/workflow/app are always present.",
+  "acceptanceCriteria": [
+    {
+      "text": "A SessionStart hook in settings.json runs git -C <companion> pull --ff-only."
+    },
+    {
+      "text": "Failure is non-fatal (logs, never blocks the session)."
+    },
+    {
+      "text": "README documents the hook + the push affordance."
+    }
+  ],
+  "technicalNotes": "Use the update-config skill to add the hook to settings.json.",
+  "dependencies": [
+    "001"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Start a session in any project",
+      "checks": "Companion repo shows the latest commit without manual pull."
+    }
+  ],
+  "revisionLog": []
+}

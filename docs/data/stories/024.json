@@ -1,0 +1,37 @@
+{
+  "id": "024",
+  "featureId": "f-cockpit-polish",
+  "title": "Overview real counts + global search + a11y AA",
+  "owner": "ui-dev",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-002"
+  ],
+  "epicSource": "cockpit spec §5.1",
+  "userStory": "As a coordinator, I want the Overview counts computed from real data, a global search across entities, and an accessibility AA pass.",
+  "acceptanceCriteria": [
+    {
+      "text": "Counts derive from loaded data."
+    },
+    {
+      "text": "Global search across stories/ADRs/questions/tests by id + title."
+    },
+    {
+      "text": "Keyboard nav + visible focus; colour never the only signal."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "011"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Keyboard-only walkthrough",
+      "checks": "All views reachable; counts match data."
+    }
+  ],
+  "revisionLog": []
+}

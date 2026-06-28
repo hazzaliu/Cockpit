@@ -1,0 +1,34 @@
+{
+  "id": "025",
+  "featureId": "f-cockpit-polish",
+  "title": "Automated tests: schema validation + smoke",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-003"
+  ],
+  "epicSource": "Hardening",
+  "userStory": "As a maintainer, I want tests that validate every data file against the zod schemas and smoke-test the key components.",
+  "acceptanceCriteria": [
+    {
+      "text": "A test fails if any docs/data file violates its schema."
+    },
+    {
+      "text": "Smoke tests render each route without error."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "010"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "npm test",
+      "checks": "Schema + smoke tests pass."
+    }
+  ],
+  "revisionLog": []
+}

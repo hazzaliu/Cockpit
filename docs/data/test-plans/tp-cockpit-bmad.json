@@ -1,0 +1,37 @@
+{
+  "id": "tp-cockpit-bmad",
+  "featureId": "f-cockpit-bmad",
+  "title": "Manual Test Plan — BMAD Integration",
+  "steps": [
+    {
+      "label": "pm authors JSON",
+      "instruction": "pm shards a story → a new docs/data/stories/<id>.json appears (no HTML).",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "architect authors ADR",
+      "instruction": "architect records a decision → a docs/data/adrs/<id>.json with options/chosen/supersede.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "qa writes report",
+      "instruction": "qa verifies a story → qaReport + verdict land in the story JSON.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Ownership respected",
+      "instruction": "No agent writes a field outside its ownership-matrix assignment.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "git-state panel",
+      "instruction": "release refreshes git-state.json at a milestone boundary → Overview panels update.",
+      "result": null,
+      "comment": ""
+    }
+  ]
+}

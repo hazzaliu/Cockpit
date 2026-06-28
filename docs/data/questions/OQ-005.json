@@ -1,0 +1,13 @@
+{
+  "id": "OQ-005",
+  "title": "Per-entity files vs an aggregate file — contention vs file count?",
+  "description": "One JSON per entity avoids write contention between parallel agents but creates many files. Aggregate-per-type is fewer files but reintroduces contention.",
+  "status": "resolved",
+  "raisedBy": "architect",
+  "relatedTo": [
+    {
+      "label": "ADR-003"
+    }
+  ],
+  "resolution": "Resolved: one JSON file per entity (ADR-003 Option A). Parallel agents editing different entities never collide; file count is acceptable."
+}

@@ -1,0 +1,34 @@
+{
+  "id": "022",
+  "featureId": "f-cockpit-multiproject",
+  "title": "Wire Overview git panels to git-state.json",
+  "owner": "ui-dev",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": [
+    "ADR-005"
+  ],
+  "epicSource": "cockpit-adoption-plan §3 (note 1)",
+  "userStory": "As a coordinator, I want the Overview 'Local feature branches' + 'Worktree status' panels fed by real git-state.json, not mock arrays.",
+  "acceptanceCriteria": [
+    {
+      "text": "Overview reads docs/data/git-state.json for the two panels."
+    },
+    {
+      "text": "Empty/missing state renders a clean 'no data yet' rather than crashing."
+    }
+  ],
+  "technicalNotes": "",
+  "dependencies": [
+    "011"
+  ],
+  "outOfScope": "",
+  "verificationPlan": [
+    {
+      "command": "Open Overview",
+      "checks": "Panels reflect git-state.json for the active project."
+    }
+  ],
+  "revisionLog": []
+}

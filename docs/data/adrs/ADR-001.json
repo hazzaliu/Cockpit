@@ -1,0 +1,59 @@
+{
+  "id": "ADR-001",
+  "title": "BMAD template distribution: companion repo, not a second clone",
+  "status": "Accepted",
+  "date": "2026-06-28",
+  "phase": "Companion-Repo Distribution",
+  "context": "install.sh clones a SECOND copy to ~/.claude/bmad and symlinks agents/skills/bin from it. Projects consume that second clone, so edits in the working clone never reach projects until commit → push → re-run install. The two drift silently; nothing knows about the cockpit app or lets an assistant push changes back.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Keep the two-clone install, improve docs",
+      "pros": [
+        "No code change"
+      ],
+      "cons": [
+        "Root cause (drift) remains",
+        "Manual re-install to update"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Single canonical clone; ~/.claude/bmad + agent symlinks point INTO it; SessionStart hook auto-pulls; release-mediated push",
+      "pros": [
+        "Edits instantly live everywhere",
+        "No drift",
+        "App + agents from one source"
+      ],
+      "cons": [
+        "Relies on a stable clone path",
+        "Needs a hook"
+      ]
+    },
+    {
+      "label": "C",
+      "summary": "Publish as an installable package",
+      "pros": [
+        "Versioned releases"
+      ],
+      "cons": [
+        "Heavy",
+        "Slow iteration",
+        "Overkill for a personal template"
+      ]
+    }
+  ],
+  "chosen": "B",
+  "decision": "One canonical clone at ~/Documents/Projects/claude-agents (a Projects sibling). ~/.claude/bmad becomes a symlink into it; agents/skills/bin symlink into it. A SessionStart hook runs git pull --ff-only. Pushing upstream is first-class and release-mediated.",
+  "consequences": "Editing the template is immediately live in every project. The double-clone is eliminated. install.sh must detect and repair an existing double-clone.",
+  "relatedStoryIds": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "006"
+  ],
+  "relatedOqIds": [
+    "OQ-003"
+  ]
+}

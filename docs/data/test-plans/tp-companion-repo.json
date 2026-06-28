@@ -1,0 +1,37 @@
+{
+  "id": "tp-companion-repo",
+  "featureId": "f-companion-repo",
+  "title": "Manual Test Plan — Companion-Repo Distribution",
+  "steps": [
+    {
+      "label": "Single clone",
+      "instruction": "Run install.sh on a clean machine → ~/.claude/bmad is a symlink to the canonical clone, not a second directory.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Live edits",
+      "instruction": "Edit an agent in the canonical clone → the change is active in a project's next session with no re-install.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Auto-pull",
+      "instruction": "Start a session → the SessionStart hook pulls the companion repo to the latest commit.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Repair",
+      "instruction": "With a pre-existing second clone present, install.sh detects and repairs it to a symlink.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Push via release",
+      "instruction": "Make a template change → release commits + pushes it upstream with a conventional message.",
+      "result": null,
+      "comment": ""
+    }
+  ]
+}

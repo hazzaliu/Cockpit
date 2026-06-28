@@ -1,0 +1,37 @@
+{
+  "id": "tp-cockpit-foundation",
+  "featureId": "f-cockpit-foundation",
+  "title": "Manual Test Plan — Cockpit Foundation",
+  "steps": [
+    {
+      "label": "Install + build",
+      "instruction": "cd cockpit && npm install && npm run build → both succeed (note any @lovable.dev/* resolution issue).",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Dev server",
+      "instruction": "npm run dev serves the app locally without errors.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Project present",
+      "instruction": "claude-agents appears as the active project with its orange accent.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "Data from files",
+      "instruction": "Stories/ADRs/Questions/Tests render from docs/data JSON, not a hardcoded seed.",
+      "result": null,
+      "comment": ""
+    },
+    {
+      "label": "No projectId in files",
+      "instruction": "Entity JSON files contain no projectId; the loader injects it from project.json.",
+      "result": null,
+      "comment": ""
+    }
+  ]
+}
