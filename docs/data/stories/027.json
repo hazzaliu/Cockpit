@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-foundation",
   "title": "Cockpit writes human input to local files (trigger replaces gather paste)",
   "owner": "developer",
-  "status": "Draft",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-008"],
@@ -32,5 +32,16 @@
       "checks": "A local results file updates; entity files are untouched; no full-app HMR reload occurs."
     }
   ],
+  "impl": {
+    "commit": "155bc23",
+    "branch": "feat/cockpit-foundation",
+    "files": [
+      "cockpit/src/server/save-human-input.ts (new)",
+      "cockpit/src/components/gather-dialog.tsx (modified)",
+      "cockpit/src/routes/questions.tsx (modified)",
+      "cockpit/src/routes/tests.tsx (modified)"
+    ],
+    "notes": "createServerFn saveHumanInput uses node:fs/promises to write to docs/data/local/<filename>.json (mkdir recursive). docs/data/local/ was already in .gitignore. Both routes use a useRef+setTimeout 300ms debounce calling saveHumanInput; useLocalState is kept as initial hydration. GatherPayload.body replaced by GatherPayload.trigger (plain string); buildQuestionsMarkdown kept as @deprecated export for backward compat. Lint: 0 errors, 11 pre-existing warnings."
+  },
   "revisionLog": []
 }
