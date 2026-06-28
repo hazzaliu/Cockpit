@@ -34,10 +34,22 @@ is wired into the flow one of two ways:
 Both kinds set `disable-model-invocation: true`, so a skill only runs where it's deliberately wired
 in — never auto-firing in an unrelated context.
 
-| Skill | Owner | What it adds |
-|-------|-------|--------------|
+| Skill | Owner(s) | What it adds |
+|-------|----------|--------------|
 | `but-for-real` | `qa` | An adversarial five-lens pass that deepens QA's risk-based checks; findings fold into the existing QA report and verdict. |
 | `reflect-and-learn` | main thread (Wrap step) | A once-per-cycle, human-gated retrospective. Reads the session's corrections + the Story HQ, proposes durable learnings, and (on approval) has `pm` write project-level ones into the project's `CLAUDE.md`. Generic improvements are surfaced as upstream recommendations — it never edits the shared template. |
+| `cockpit-stories` | `pm`, `developer`, `ui-dev`, `dba`, `qa` | Authoring reference for `docs/data/stories/<id>.json`. Each agent writes only its region (pm → spec; implementing agents → impl + status; qa → qaReport + verdict). Exact shape + worked example + validate step. |
+| `cockpit-decisions` | `architect` | Authoring reference for `docs/data/adrs/<id>.json` — field shape, the immutability rule (Accepted ADRs are superseded, never edited), and the supersede/cross-link convention. |
+| `cockpit-test-plans` | `pm` | Authoring reference for `docs/data/test-plans/<featureId>.json` — step shape and the agent-vs-human boundary (pm writes step text; result/comment are human-only). |
+| `cockpit-questions` | `pm`, `architect`, `qa` (+ main thread) | Authoring reference for `docs/data/questions/<id>.json` — the "log, don't guess" rule, field shape, and the agent-vs-human boundary (agents write the question + resolution; the answer is human-only). |
+| `cockpit-features` | `pm`, `qa` | Authoring reference for `docs/data/features/<id>.json` — field shape, the 1-feature-1-branch rule, and the phase-transition ownership. |
+| `cockpit-git-state` | `release` | Authoring reference for `docs/data/git-state.json` — the exact shape that feeds the Overview panels, written only by release at cycle boundaries (Hard Rule 11c). |
+
+The six `cockpit-*` skills are **preloaded reference** (the cockpit JSON schemas are the real
+contract — they live in `cockpit/src/data/schemas.ts` and are enforced by zod + the cockpit test
+suite; the skills carry the writing procedure, the region ownership, and a worked example, and
+never restate the schema so they can't drift from it). They exist for one reason: keep agent-written
+JSON consistent with the schema, since hand-written JSON drifts.
 
 ### Fixed stack vs. per-project stack
 
