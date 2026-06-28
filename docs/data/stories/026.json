@@ -3,9 +3,43 @@
   "featureId": "f-cockpit-polish",
   "title": "Retrospective + finalise docs",
   "owner": "pm",
-  "status": "Approved",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 3 ACs verified: retro-f1-f5.md exists with 5 worked-well + 5 improve items, As-built notes present in both design docs (3 matches), CLAUDE.md Cockpit section present with launch command.",
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "confidenceReason": "All three ACs are grep- and file-system verifiable. No source code changes to test.",
+    "perAc": [
+      {
+        "ac": "reflect-and-learn pass run; docs/design/retro-f1-f5.md exists with at least 3 worked-well and 3 improve items from the actual delivery.",
+        "verdict": "VERIFIED",
+        "evidence": "ls docs/design/retro-f1-f5.md → file exists. File read: 5 'What worked well' items (parallel agent execution, gate-and-fan-out, independent QA, pre-fleshed ACs, ownership matrix) and 5 'What to improve' items (pm agent no Bash, parallel branch noise, hallucinated commit success, inconsistent branch discipline, auto-mode classification friction). All items drawn from actual F1-F5 delivery events."
+      },
+      {
+        "ac": "cockpit-adoption-plan.md and cockpit-reuse-plan.md reviewed against as-built; sections with drift annotated with 'As-built note (2026-06-28):' inline.",
+        "verdict": "VERIFIED",
+        "evidence": "grep -n 'As-built note' docs/design/cockpit-adoption-plan.md docs/design/cockpit-reuse-plan.md → 3 matches: cockpit-reuse-plan.md line 40 (summary of all 6 gaps resolved), cockpit-adoption-plan.md line 53 (ADR-008 server-writes), cockpit-adoption-plan.md line 75 (cross-repo loader deferred per ADR-005)."
+      },
+      {
+        "ac": "CLAUDE.md gains a 'Cockpit' section pointing to cockpit/ with launch command 'cd cockpit && npm run dev'.",
+        "verdict": "VERIFIED",
+        "evidence": "grep -n 'cockpit' CLAUDE.md → lines 22-30: '## Cockpit' section present, 'Project management UI lives in cockpit/', 'cd cockpit && npm run dev' launch command, description of docs/data/ and the canonical home statement."
+      }
+    ],
+    "commandsRun": [
+      "ls docs/design/retro-f1-f5.md → PASS — file exists",
+      "grep -n 'As-built note' docs/design/cockpit-adoption-plan.md docs/design/cockpit-reuse-plan.md → 3 matches across both files — PASS",
+      "grep -n 'cockpit' CLAUDE.md → lines 22-30, Cockpit section with launch command — PASS"
+    ],
+    "securityAndMigrationGates": {
+      "secretsScan": "PASS — commit 1eacf8b touches only docs/design/*.md and CLAUDE.md; no secrets or credentials",
+      "migrationCheck": "N/A — no code or schema changes"
+    },
+    "riskNotes": [],
+    "recommendedFollowups": [],
+    "fixRequests": []
+  },
   "adrRefs": [],
   "epicSource": "cockpit-adoption-plan §5 Feature 5 item 5.3",
   "userStory": "As the team, I want a reflect-and-learn pass and finalised design docs once the cockpit is fully adopted — so the improvements to the BMAD flow are captured as durable learnings and the docs accurately describe the as-built system.",
@@ -47,6 +81,40 @@
       "date": "2026-06-28",
       "change": "Fleshed out from thin draft: expanded single vague AC to 3 testable ACs with grep-verifiable checks, added technicalNotes routing to the reflect-and-learn skill.",
       "reason": "Pre-implementation approval pass."
+    },
+    {
+      "date": "2026-06-28",
+      "change": "QA Approved. All 3 ACs verified. Status → Done.",
+      "reason": "QA pass by qa agent."
     }
-  ]
+  ],
+  "impl": {
+    "branch": "main",
+    "commit": "1eacf8b",
+    "filesTouched": [
+      "docs/design/retro-f1-f5.md",
+      "docs/design/cockpit-adoption-plan.md",
+      "docs/design/cockpit-reuse-plan.md",
+      "CLAUDE.md"
+    ],
+    "notes": [
+      "AC1: docs/design/retro-f1-f5.md created with 5 worked-well + 5 improve items + key decisions + surprises + durable learnings drawn from the actual F1-F5 delivery.",
+      "AC2: cockpit-adoption-plan.md annotated with 2 As-built notes (ADR-008 server-writes, cross-repo loader deferred). cockpit-reuse-plan.md annotated with a summary As-built note covering all 6 gaps.",
+      "AC3: CLAUDE.md Cockpit section added before Editing rules with launch command and docs/data description."
+    ],
+    "verificationRun": [
+      {
+        "command": "ls docs/design/retro-f1-f5.md",
+        "result": "PASS — file exists"
+      },
+      {
+        "command": "grep -n 'As-built note' docs/design/cockpit-adoption-plan.md docs/design/cockpit-reuse-plan.md",
+        "result": "PASS — 3 matches across both files"
+      },
+      {
+        "command": "grep -n 'cockpit' CLAUDE.md",
+        "result": "PASS — Cockpit section with launch command present"
+      }
+    ]
+  }
 }

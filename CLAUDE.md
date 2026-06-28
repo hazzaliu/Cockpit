@@ -19,6 +19,16 @@ These agents assume a **fixed** core stack — **Vercel** (deploy), **Neon Postg
 shadcn**. The **frontend framework and backend server vary per project** and are described in each
 project's own `CLAUDE.md`, not here.
 
+## Cockpit
+
+Project management UI lives in `cockpit/`. Start it with:
+
+```
+cd cockpit && npm run dev
+```
+
+Data files are in `docs/data/`. The cockpit reads JSON from there; agents write JSON there. Human input goes to `docs/data/local/` (gitignored). The cockpit is the canonical home for stories, ADRs, open questions, test plans, and git state — do not write to the old HTML trackers.
+
 ## Editing rules
 
 - Keep `agents/*.md`, `skills/*/SKILL.md`, and `bmad-workflow.md` **generic**. No project names, domain models, routes, or one-off facts — those live downstream. A change here propagates to every project on its next session.

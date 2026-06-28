@@ -82,7 +82,11 @@ export function AppSidebar() {
                 return (
                   <SidebarMenuItem key={item.url}>
                     <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
-                      <Link to={item.url} className="flex items-center gap-2">
+                      <Link
+                        to={item.url}
+                        aria-current={active ? "page" : undefined}
+                        className="flex items-center gap-2"
+                      >
                         <item.icon className="size-4" />
                         <span className="flex-1 truncate">{item.title}</span>
                         {item.count ? (

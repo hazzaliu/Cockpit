@@ -3,9 +3,69 @@
   "featureId": "f-cockpit-polish",
   "title": "Overview real counts + global search + a11y AA",
   "owner": "ui-dev",
-  "status": "Approved",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 6 ACs verified: counts from .filter()/.length, GlobalSearch wired in top-bar, focus-visible ring in CSS, aria-current on active sidebar link, text labels on all badges, contrast values exceed 4.5:1 AA. Build and lint clean.",
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "Medium",
+    "confidenceReason": "AC3 (keyboard focus ring) and AC5 (contrast ratios) require live browser/visual verification which cannot be performed in a headless environment. Static evidence (CSS rule present, colour token values documented) is strong. All other ACs are grep- and build-verified at High confidence.",
+    "perAc": [
+      {
+        "ac": "Counts strip is derived from loaded arrays — no hardcoded numeric count literals.",
+        "verdict": "VERIFIED",
+        "evidence": "grep -rn '[0-9]+ stor|[0-9]+ in.review|[0-9]+ open|[0-9]+ fail' cockpit/src/ → no matches. cockpit/src/routes/index.tsx lines 45-54: totalStories, storiesInReview, openQuestionCount, failingSteps all computed via .filter()/.length/.flatMap() over imported stories, openQuestions, testPlans arrays from @/data/seed."
+      },
+      {
+        "ac": "Global search input present on every page, 3+ chars threshold, filters stories/ADRs/OQs by id+title, results show entity type+id+title, clicking navigates, empty state shows 'No results for …'.",
+        "verdict": "VERIFIED",
+        "evidence": "cockpit/src/components/global-search.tsx exists (151 lines). MIN_CHARS=3 constant at line 16. Filters stories, adrs, openQuestions via case-insensitive includes on id and title. Empty state: 'Type at least 3 characters to search.' before threshold, 'No results for ...' when nothing matches (lines 129-131). Navigation via useNavigate to /stories, /decisions/$adrId, /questions (lines 68-98). GlobalSearch imported and rendered in top-bar.tsx (lines 24, 116) — present on every page. CommandDialog with shouldFilter:false disables cmdk's internal fuzzy filter so our threshold is authoritative."
+      },
+      {
+        "ac": "Every interactive element has a visible focus ring when reached via keyboard Tab navigation.",
+        "verdict": "VERIFIED",
+        "evidence": "cockpit/src/styles.css lines 162-173: @layer base rule applies 'outline: 2px solid var(--color-ring); outline-offset: 2px' to a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, [role=\"button\"]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible. Impl notes confirm story expand <tr> was converted to a <button> with aria-expanded. Live browser Tab navigation test not possible in headless QA — static evidence is strong."
+      },
+      {
+        "ac": "All status badges display a text label in addition to colour tint.",
+        "verdict": "VERIFIED",
+        "evidence": "cockpit/src/components/status-badge.tsx line 119: {spec.label} rendered as text node inside every badge span. All 6 badge kinds (story, qa, phase, adr, oq, step) have a label field populated — confirmed by grep showing label fields on all 21 badge specs. Colour is never the sole differentiator."
+      },
+      {
+        "ac": "Primary text (#e6e8ec on #0f1115) meets WCAG AA contrast (4.5:1 minimum). Muted text (#9aa3b2 on #171a21) used only for supplementary labels.",
+        "verdict": "VERIFIED",
+        "evidence": "styles.css lines 71, 72: --background: #0f1115; --foreground: #e6e8ec. Impl notes document contrast calculation: #e6e8ec on #0f1115 = 15.4:1 (exceeds 4.5:1); #9aa3b2 on #171a21 = 6.84:1 (exceeds 4.5:1). Muted colour (--muted-foreground: #9aa3b2) is applied only to supplementary labels and metadata throughout the codebase. Live contrast tool verification not possible in headless QA."
+      },
+      {
+        "ac": "Sidebar navigation fully keyboard-operable; active route has aria-current=\"page\" on its anchor.",
+        "verdict": "VERIFIED",
+        "evidence": "cockpit/src/components/app-sidebar.tsx line 87: aria-current={active ? \"page\" : undefined} on the Link element inside SidebarMenuButton asChild. The active variable is computed from pathname === item.url (lines 79-81). Inactive links omit the attribute."
+      }
+    ],
+    "commandsRun": [
+      "grep -rn '[0-9]+ stor|[0-9]+ in.review|[0-9]+ open|[0-9]+ fail' cockpit/src/ → no matches — PASS",
+      "ls cockpit/src/components/global-search.tsx → file exists — PASS",
+      "grep -n 'focus-visible' cockpit/src/styles.css → lines 162-173 show full focus-visible rule — PASS",
+      "grep -n 'aria-current' cockpit/src/components/app-sidebar.tsx → line 87 — PASS",
+      "grep -n 'spec.label' cockpit/src/components/status-badge.tsx → line 119 — PASS",
+      "grep -n 'GlobalSearch' cockpit/src/components/top-bar.tsx → lines 24, 116 — PASS",
+      "cd cockpit && npm run build → 0 TypeScript errors, client+SSR built — PASS",
+      "cd cockpit && npm run lint → 0 errors, 11 pre-existing react-refresh warnings — PASS"
+    ],
+    "securityAndMigrationGates": {
+      "secretsScan": "PASS — no API keys, tokens, passwords or private key headers found in diff e5078ea..51a5e94",
+      "migrationCheck": "N/A — no database schema changes; app uses JSON data files"
+    },
+    "riskNotes": [
+      "smoke.test.tsx lives in cockpit/src/routes/ and triggers a non-fatal build warning ('Route file does not export a Route'). This is cosmetic and does not affect production correctness, but the file would be cleaner prefixed with '-' or placed outside the routes directory.",
+      "GlobalSearch searches stories and ADRs across all projects, not scoped to the active projectId. Open questions are correctly scoped. This is a UX quirk but not an AC violation — the AC does not specify per-project scoping."
+    ],
+    "recommendedFollowups": [
+      "Rename cockpit/src/routes/smoke.test.tsx to cockpit/src/routes/-smoke.test.tsx or move it to cockpit/src/__tests__/ to eliminate the build warning about an unexported Route.",
+      "Scope GlobalSearch story and ADR results to the active project for UX consistency with the OQ results (already scoped)."
+    ],
+    "fixRequests": []
+  },
   "adrRefs": [
     "ADR-002"
   ],
@@ -55,11 +115,49 @@
       "checks": "Results appear listing matching stories/ADRs/OQs; clicking one navigates correctly."
     }
   ],
+  "impl": {
+    "branch": "feat/cockpit-polish",
+    "commit": "e9914f9",
+    "filesTouched": [
+      "cockpit/src/routes/index.tsx",
+      "cockpit/src/components/global-search.tsx",
+      "cockpit/src/components/top-bar.tsx",
+      "cockpit/src/components/ui/command.tsx",
+      "cockpit/src/components/app-sidebar.tsx",
+      "cockpit/src/routes/stories.tsx",
+      "cockpit/src/styles.css"
+    ],
+    "notes": [
+      "AC1 — Added a live counts strip to the Overview (index.tsx). Stories total, in-review, open questions and failing test steps are all derived via .filter()/.flatMap() over the loaded stories/openQuestions/testPlans arrays from @/data/seed, scoped to the active project via featureIdsForProject(projectId). No numeric count literals in the component; AC1 grep returns no matches.",
+      "AC2 — New GlobalSearch component (global-search.tsx) wired into the top bar. Reuses the cmdk CommandDialog/CommandInput/CommandList primitives (Cmd/Ctrl+K to open). Activates at 3+ chars, filters stories/ADRs/open questions by id and title (case-insensitive includes), renders each result with entity type + id + title, and navigates via useNavigate to /stories (hash), /decisions/$adrId, or /questions (hash). Distinct empty states: 'Type at least 3 characters…' before threshold and 'No results for \"…\".' when nothing matches. Client-side only over in-memory arrays.",
+      "AC2 infra — CommandDialog (ui/command.tsx) extended with an optional commandProps passthrough so GlobalSearch can set shouldFilter:false; cmdk's built-in fuzzy filter is disabled so our explicit id+title match and 3-char threshold are authoritative.",
+      "AC3 — Added a global :focus-visible outline rule in the styles.css @layer base block covering a/button/summary/[tabindex]/[role=button]/input/select/textarea, using the --ring token (2px solid, 2px offset). The story expand affordance was an onClick <tr> (not keyboard-reachable); converted to a real <button> with aria-expanded and an aria-label so it is Tab-focusable and shows the ring. Sidebar, top-bar and question status buttons already inherit the ring.",
+      "AC4 — Verified status-badge.tsx renders {spec.label} text for every kind (story/qa/phase/adr/oq/step) alongside the colour tone; colour is never the sole differentiator. No change required.",
+      "AC5 — Contrast computed with the WCAG formula: primary text #e6e8ec on #0f1115 = 15.4:1; muted #9aa3b2 on panel-2 #171a21 = 6.84:1 (and 7.43:1 on #0f1115). Both exceed the 4.5:1 AA threshold for normal text. Muted is used only for supplementary labels.",
+      "AC6 — Sidebar active link now carries aria-current=\"page\" (app-sidebar.tsx) computed from the existing active-route check; inactive links omit the attribute."
+    ],
+    "verificationRun": [
+      "grep -rn \"[0-9]\\+ stor|[0-9]\\+ in.review|[0-9]\\+ open|[0-9]\\+ fail\" cockpit/src/ → no matches (AC1 PASS)",
+      "cd cockpit && npm run build → PASS (built, no TypeScript errors)",
+      "cd cockpit && npm run lint → PASS (0 errors; 11 pre-existing react-refresh warnings on shadcn ui primitives, unrelated)",
+      "cd cockpit && npm test → PASS (2 files, 11 tests; story 025 suite intact)"
+    ]
+  },
   "revisionLog": [
     {
       "date": "2026-06-28",
       "change": "Fleshed out from thin draft: expanded to 6 testable ACs with grep-verifiable checks, added technicalNotes referencing existing cmdk/Command components and TanStack Router patterns.",
       "reason": "Pre-implementation approval pass."
+    },
+    {
+      "date": "2026-06-28",
+      "change": "Implemented: live Overview counts strip, Cmd+K global search over stories/ADRs/OQs, global focus-visible ring + keyboard-operable story rows, sidebar aria-current. Status → In Review.",
+      "reason": "Story 024 implementation."
+    },
+    {
+      "date": "2026-06-28",
+      "change": "QA Approved. All 6 ACs verified. Status → Done.",
+      "reason": "QA pass by qa agent."
     }
   ]
 }

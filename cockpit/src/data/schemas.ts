@@ -109,10 +109,20 @@ export const AdrSchema = z.object({
   costCapacity: z.string().optional(),
   reconciliation: z
     .object({
+      // Optional header fields present in fuller reconciliation blocks
+      date: z.string().optional(),
+      summary: z.string().optional(),
+      masterSpecEdits: z.string().optional(),
+      supersededBy: z.string().nullable().optional(),
+      refinedBy: z.array(z.string()).optional(),
       drift: z.array(
         z.object({
+          // "aspect" is optional (some drift items omit it)
+          aspect: z.string().optional(),
           designed: z.string(),
-          built: z.string(),
+          // "built" and "asBuilt" are both in use across ADR files
+          built: z.string().optional(),
+          asBuilt: z.string().optional(),
           resolution: z.string(),
         }),
       ),
@@ -151,3 +161,31 @@ export const TestPlanSchema = z.object({
   title: z.string(),
   steps: z.array(TestStepSchema),
 });
+
+// ────────────────────────────────────────────────────────────────────────────
+// Git state — a single object snapshot written by the release agent into
+// docs/data/git-state.json (not a collection like the entity files above).
+// ────────────────────────────────────────────────────────────────────────────
+
+export const GitStateSchema = z.object({
+  generatedAt: z.string(),
+  localBranches: z.array(
+    z.object({
+      name: z.string(),
+      ahead: z.number(),
+      behind: z.number(),
+      lastCommit: z.string(),
+      when: z.string(),
+      current: z.boolean().optional(),
+    }),
+  ),
+  worktreeIssues: z.array(
+    z.object({
+      kind: z.enum(["stray-commit", "uncommitted", "stale"]),
+      label: z.string(),
+      detail: z.string(),
+    }),
+  ),
+});
+
+export type GitState = z.infer<typeof GitStateSchema>;
