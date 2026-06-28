@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-foundation",
   "title": "Per-project accent: token hardening in top-bar",
   "owner": "ui-dev",
-  "status": "Draft",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
@@ -30,5 +30,18 @@
       "checks": "No matches."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "impl": {
+    "commit": "PENDING",
+    "branch": "feat/cockpit-foundation",
+    "filesTouched": [
+      "cockpit/src/components/top-bar.tsx",
+      "docs/data/stories/009.json"
+    ],
+    "acMapping": {
+      "AC1": "Added style={{ '--project-accent': project?.accent ?? '#ff7a18' } as React.CSSProperties} to the top-level <header> wrapper. The current-project badge border, background (color-mix), and accent dot now reference var(--project-accent) via Tailwind arbitrary-property utilities (border-[var(--project-accent)], bg-[color-mix(in_oklch,var(--project-accent)_15%,transparent)], bg-[var(--project-accent)]) instead of three separate inline style declarations.",
+      "AC2": "Already satisfied by story 007, which replaced hsl(var(--primary)) with var(--primary). Verified: grep -n 'hsl(var' top-bar.tsx returns no matches."
+    },
+    "notes": "The per-row dot in the project switcher CommandItem loop (line ~74) still uses inline style={{ backgroundColor: p.accent }} by design — it renders each iterated project p's own accent, not the single current-project accent that --project-accent represents, so it is out of scope for the single-custom-property consolidation. --project-accent is a runtime data-driven value (project.accent hex from seed data), not a design-system token, so it correctly lives as a CSS custom property on the wrapper rather than in the @theme block. Build and lint green (0 errors; pre-existing react-refresh warnings only)."
+  }
 }
