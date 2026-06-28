@@ -3,18 +3,18 @@
   "featureId": "f-cockpit-bmad",
   "title": "release owns git-state.json (Overview panels)",
   "owner": "pm",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
-  "qaNote": "—",
+  "qaNote": "\u2014",
   "adrRefs": [
     "ADR-001"
   ],
-  "epicSource": "cockpit-adoption-plan §3 (git-state table); §5 (3.6)",
+  "epicSource": "cockpit-adoption-plan \u00a73 (git-state table); \u00a75 (3.6)",
   "userStory": "As release, I write docs/data/git-state.json from `git worktree list` and branch state at milestone start/end and on every push/merge, so the cockpit's Overview 'Local feature branches' and 'Worktree status' panels are always current.",
   "acceptanceCriteria": [
     {
       "id": "AC1",
-      "text": "agents/release.md documents that release writes docs/data/git-state.json at the following trigger points: (a) Mode A first step (cycle-boundary check), (b) Mode B first step (cycle-boundary check), (c) Mode D (status report). The file path docs/data/git-state.json must appear by name in each relevant mode. Verify with: `grep -n 'git-state.json' agents/release.md` — must return at least three matches, one per trigger mode."
+      "text": "agents/release.md documents that release writes docs/data/git-state.json at the following trigger points: (a) Mode A first step (cycle-boundary check), (b) Mode B first step (cycle-boundary check), (c) Mode D (status report). The file path docs/data/git-state.json must appear by name in each relevant mode. Verify with: `grep -n 'git-state.json' agents/release.md` \u2014 must return at least three matches, one per trigger mode."
     },
     {
       "id": "AC2",
@@ -22,22 +22,22 @@
     },
     {
       "id": "AC3",
-      "text": "agents/release.md includes a prohibition: no agent other than release may write or overwrite docs/data/git-state.json. The restriction must be stated explicitly. Verify with: `grep -n 'git-state' agents/release.md | grep -i 'only\\|no other\\|exclusive'` — returns at least one match expressing exclusivity."
+      "text": "agents/release.md includes a prohibition: no agent other than release may write or overwrite docs/data/git-state.json. The restriction must be stated explicitly. Verify with: `grep -n 'git-state' agents/release.md | grep -i 'only\\|no other\\|exclusive'` \u2014 returns at least one match expressing exclusivity."
     },
     {
       "id": "AC4",
-      "text": "agents/release.md updates the Hard Rule 11 (cycle-boundary check) to include writing git-state.json as part of the check steps, so worktree and branch data is always fresh before a push or merge. Verify with: `grep -n 'Hard Rule 11' agents/release.md` — the surrounding lines (±5) must reference git-state.json."
+      "text": "agents/release.md updates the Hard Rule 11 (cycle-boundary check) to include writing git-state.json as part of the check steps, so worktree and branch data is always fresh before a push or merge. Verify with: `grep -n 'Hard Rule 11' agents/release.md` \u2014 the surrounding lines (\u00b15) must reference git-state.json."
     },
     {
       "id": "AC5",
-      "text": "agents/release.md still references docs/stories/story-hq.html for the pipeline-merge QA-badge check (Hard Rule 1, Mode B step 1) — this check does NOT move to JSON in this story; it is out of scope until story-map.html is retired in a later story. Verify with: `grep -n 'story-hq.html' agents/release.md` — must still return at least one match for the QA-badge verification step."
+      "text": "agents/release.md still references docs/stories/story-hq.html for the pipeline-merge QA-badge check (Hard Rule 1, Mode B step 1) \u2014 this check does NOT move to JSON in this story; it is out of scope until story-map.html is retired in a later story. Verify with: `grep -n 'story-hq.html' agents/release.md` \u2014 must still return at least one match for the QA-badge verification step."
     }
   ],
-  "technicalNotes": "Edit agents/release.md. Add a new sub-section 'Writing git-state.json' (or fold it into the cycle-boundary check description in Hard Rule 11) that specifies: run `git worktree list --porcelain`, run `git branch -vv`, parse the output, and write docs/data/git-state.json with the localBranches and worktreeIssues arrays. The write happens after the read/check — write even if everything is clean (so the Overview shows current state, not stale state). The trigger points are: start of Mode A (before the push), start of Mode B (before the merge), and Mode D (status report, always). Note: story-map.html QA-badge checking in Mode B (pipeline merge guard) is intentionally NOT replaced in this story — that change requires a separate cutover story; leave the existing HTML check intact for now.",
+  "technicalNotes": "Edit agents/release.md. Add a new sub-section 'Writing git-state.json' (or fold it into the cycle-boundary check description in Hard Rule 11) that specifies: run `git worktree list --porcelain`, run `git branch -vv`, parse the output, and write docs/data/git-state.json with the localBranches and worktreeIssues arrays. The write happens after the read/check \u2014 write even if everything is clean (so the Overview shows current state, not stale state). The trigger points are: start of Mode A (before the push), start of Mode B (before the merge), and Mode D (status report, always). Note: story-map.html QA-badge checking in Mode B (pipeline merge guard) is intentionally NOT replaced in this story \u2014 that change requires a separate cutover story; leave the existing HTML check intact for now.",
   "dependencies": [
     "013"
   ],
-  "outOfScope": "Wiring the Overview panels in the cockpit UI to read git-state.json — that is a ui-dev story in Feature 4 (F4). Changing the worktree check logic itself — only the output destination changes (from a status report string to also writing the JSON). Retiring the story-map.html QA-badge check in Mode B.",
+  "outOfScope": "Wiring the Overview panels in the cockpit UI to read git-state.json \u2014 that is a ui-dev story in Feature 4 (F4). Changing the worktree check logic itself \u2014 only the output destination changes (from a status report string to also writing the JSON). Retiring the story-map.html QA-badge check in Mode B.",
   "verificationPlan": [
     {
       "command": "grep -n 'git-state.json' /Users/janerasmus/Documents/Projects/claude-agents/agents/release.md",
@@ -53,8 +53,29 @@
     },
     {
       "command": "grep -n 'story-hq.html' /Users/janerasmus/Documents/Projects/claude-agents/agents/release.md",
-      "checks": "Must still return at least one match — the QA-badge check in Mode B is retained."
+      "checks": "Must still return at least one match \u2014 the QA-badge check in Mode B is retained."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "impl": {
+    "branch": "main",
+    "commit": "3324b88",
+    "filesTouched": [
+      "agents/release.md"
+    ],
+    "notes": [
+      "Hard Rule 11 updated: added part c \u2014 write git-state.json after worktree/branch checks pass, defines schema, states exclusivity (only release writes this file).",
+      "Mode A step 2a: on check pass, write git-state.json (Hard Rule 11c) and commit before push.",
+      "Mode B step 2a: same \u2014 write git-state.json and commit before merge.",
+      "Mode D: new step 5a \u2014 refresh git-state.json from current branch/worktree state and commit.",
+      "story-hq.html QA-badge check in Mode B (Hard Rule 1, step 1) intentionally retained \u2014 out of scope for story 018."
+    ],
+    "verificationRun": [
+      "grep -n git-state.json agents/release.md \u2192 5 matches (HR11, HR11c, Mode A 2a, Mode B 2a, Mode D 5a) \u2014 PASS",
+      "grep -n localBranches agents/release.md \u2192 2 matches (schema in HR11c, Mode D 5a) \u2014 PASS",
+      "grep -n worktreeIssues agents/release.md \u2192 2 matches \u2014 PASS",
+      "grep -n git-state agents/release.md | grep -i only \u2192 1 match (exclusivity in HR11c) \u2014 PASS",
+      "grep -n story-hq.html agents/release.md \u2192 4 matches (retained) \u2014 PASS"
+    ]
+  }
 }
