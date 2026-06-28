@@ -104,12 +104,80 @@ For work that doesn't justify the spec overhead, invoke specialists directly:
 - `debug` — systematic bug diagnosis: reproduce → hypothesize → confirm → fix.
 - `review` — advisory code review. High-confidence issues only. Never edits.
 
+## Cockpit data model & ownership
+
+The cockpit app reads from `docs/data/` — structured JSON files that agents author. Every field/region of every entity has exactly one owning agent and one workflow step where it is written. Human-input fields are owned by the human (via the browser) and never by agents.
+
+### Story (`docs/data/stories/<id>.json`)
+
+| Region / field | Owner | When |
+|---|---|---|
+| Spec fields: title, owner, epicSource, userStory, acceptanceCriteria, technicalNotes, dependencies, outOfScope, verificationPlan, `adrRefs` | `pm` | Sharding (Mode B) / revision (Mode C) |
+| `status` Draft / Approved / Blocked | `pm` | Sharding & approval |
+| `status` In Progress / In Review | implementing agent (`developer` / `ui-dev` / `dba`) | Start / completion |
+| `impl` (branch, commit, filesTouched, notes, verificationRun) | implementing agent | On completion |
+| `qaReport` + `qa` verdict + `qaNote` + `status` Done/Draft/Blocked | `qa` | Verification |
+| `revisionLog` | `pm` | On revision |
+
+### Feature (`docs/data/features/<id>.json`)
+
+| Field | Owner | When |
+|---|---|---|
+| name, branch, goal, `adrRefs`, `phase`=Scoping | `pm` | Section creation at sharding |
+| `phase` In Progress | implementing agent | First story picked up |
+| `phase` Done | main thread (explicit) or `qa` (auto on last story) | Phase transition |
+
+### ADR (`docs/data/adrs/<id>.json`) — app is canonical
+
+| Field | Owner | When |
+|---|---|---|
+| All authoring fields (context, options A/B/C, chosen, decision, consequences, costCapacity) | `architect` | Phase-start ADR / ad-hoc ADR |
+| `status` Proposed → Accepted | `architect` | At approval gate |
+| `status` Superseded + `supersededBy` / new ADR `supersedes` | `architect` | When a new ADR replaces it (append-only; never edit an Accepted ADR's body) |
+| `reconciliation` drift table | `architect` | Phase-end reconciliation |
+
+### Open Question (`docs/data/questions/<id>.json`)
+
+| Field | Owner | When |
+|---|---|---|
+| Create: id, title, description, `status`=open, `raisedBy`, `relatedTo` | **any agent or main thread** | Whenever a blocking unknown is the user's to make — the "log, don't guess" rule: create the question file and stop rather than inventing an answer |
+| `humanAnswer`, `humanStatus` | **human (browser)** | In the cockpit — never an agent |
+| `resolution` + `status`=resolved | main thread (coordinator) | On "parse answers", after routing each decision |
+
+### Test plan (`docs/data/test-plans/<featureId>.json`)
+
+| Field | Owner | When |
+|---|---|---|
+| Steps: label + instruction | `pm` | Sharding (one plan per feature) |
+| `result`, `comment` per step | **human (browser)** | In the cockpit — never an agent |
+| Processing fails/blocked | main thread | On "process test results" — route to implementing agent / log OQ / re-open story |
+
+### Git state (`docs/data/git-state.json`) — feeds the Overview panels
+
+| Field | Owner | When |
+|---|---|---|
+| `localBranches` (name, ahead/behind, lastCommit, current) + `worktreeIssues` (stray/uncommitted/stale) | **`release`** | At milestone start and end, and on every push/merge (Mode A/B) and cycle-boundary check (Hard Rule 11) |
+
+No agent other than `release` writes `docs/data/git-state.json`.
+
+### Cross-link formalisation
+
+Rule: **one source-of-truth field per relationship, owned by one agent at one step; the app derives the inverse.** No double-maintenance.
+
+| Link | Source field (owner / step) | Inverse (derived by app) |
+|---|---|---|
+| Story → ADR | `story.adrRefs` — `pm` at sharding; `architect` adds the id when an ad-hoc ADR is raised mid-story | `adr.relatedStoryIds` |
+| Open Question → spec/ADR/story | `question.relatedTo` — the agent that raises the OQ | — |
+| OQ resolved-by ADR | `adr.relatedOqIds` — `architect`/coordinator when an ADR resolves the OQ | (or derive from `question.relatedTo`) |
+| ADR supersede chain | `adr.supersedes` + `supersededBy` — `architect` writes both ends deliberately | — |
+| Test plan → feature | `testPlan.featureId` — `pm` at sharding | failures route to stories by coordinator |
+
 ## BMAD Agent Behaviour
 
-- **Read your story's block in `docs/stories/story-map.html`** (locate `<!-- STORY:NNN START -->`) before implementing any task. Never invent requirements.
+- **Read your story from `docs/data/stories/<id>.json`** before implementing any task. Never invent requirements.
 - **Preceding-phase auto-close (implementing agents).** When you write a story's `In Progress` status, check the immediately preceding feature section. If every story there carries `status-done` and the phase badge is not yet `phase-done`, include that badge update (`phase-done`) in the same atomic write — not a separate edit.
 - **Never modify `docs/specs/`** — these are locked planning artefacts. Treat them as read-only. Exception: `architect` is the sole owner of `docs/specs/architecture.md` and `docs/specs/decisions/`, and edits them only at the architecture gates and at phase-end reconciliation. ADRs are append-only once Accepted — a superseded decision gets a new ADR, never an edit to the original.
-- **After completing a task**, write a short completion note into your story's `IMPL` region in `docs/stories/story-map.html`: what changed, files touched, verification results.
+- **After completing a task**, write your completion note into the `impl` field of your story's `docs/data/stories/<id>.json`: what changed, files touched, verification results.
 - **If a story is ambiguous or has a missing acceptance criterion**, stop and report the gap — do not guess.
 - **No scope creep** — implement exactly what the story specifies. Note anything extra as a follow-up.
 
