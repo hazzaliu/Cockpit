@@ -33,6 +33,44 @@
   "chosen": "B",
   "decision": "A projects registry maps each project → its docs/data dir + display metadata. The loader reads each and injects projectId from the registry. Entity files carry no projectId. Active project is a client-side view preference.",
   "consequences": "Adding a project = add its data dir + a registry entry. Cross-repo loading (siblings under the Projects parent) is the production form of the loader.",
+  "reconciliation": {
+    "date": "2026-06-28",
+    "summary": "Decision B is confirmed as-built for the dogfood (single in-repo project) form; cross-repo aggregation is deferred, not abandoned. The seam holds: the loader's export contract is multi-project-shaped even though only one project is wired in.",
+    "drift": [
+      {
+        "aspect": "Self-describing registry",
+        "designed": "Each project self-describes via docs/data/project.json; a registry lists data dirs.",
+        "asBuilt": "Built (story 011, in F2). cockpit/src/data/seed.ts globs docs/data/project.json as the single registry entry; ProjectSchema validated. The 'registry' is currently a one-entry array derived from that single descriptor.",
+        "resolution": "As-designed for the dogfood form."
+      },
+      {
+        "aspect": "projectId injection",
+        "designed": "Loader injects projectId from the dir; entity files carry no projectId.",
+        "asBuilt": "Built (story 011). seed.ts withPid() injects projectId post-load from the project descriptor id; entity JSON on disk carries no projectId (QA-verified against stories/001.json).",
+        "resolution": "As-designed."
+      },
+      {
+        "aspect": "Client-side active-project view preference",
+        "designed": "Active project is a client-side view preference.",
+        "asBuilt": "Built (story 023 UI). cockpit/src/components/filter-context.tsx holds projectId in React state, persists to localStorage under 'cockpit:projectId', resets the feature filter on project change. Switcher + badge delivered.",
+        "resolution": "As-designed."
+      },
+      {
+        "aspect": "Cross-repo aggregation (the production form)",
+        "designed": "Cross-repo loading of siblings under the Projects parent is the production form of the loader.",
+        "asBuilt": "DEFERRED, not built. Vite's import.meta.glob is build-time only and scoped to this repo's docs/data; it cannot scan sibling repos at runtime. Story 011's impl note flagged this explicitly as out of scope. The loader's export interface is the stable contract, so swapping in a runtime fs/registry loader later needs no view changes.",
+        "resolution": "Deferred to a future phase. The seam is preserved — entities carry no projectId on disk, so a future cross-repo loader is a drop-in behind the same exports. No new ADR needed unless the production loader chooses a transport (fs walk vs explicit registry file vs server endpoint) that introduces a real trade-off; that would be a phase-start ADR when cross-repo work is scheduled."
+      },
+      {
+        "aspect": "Story 022 — Overview git panels",
+        "designed": "Overview panels fed per-project from real git-state.json.",
+        "asBuilt": "PENDING. cockpit/src/routes/index.tsx still uses hardcoded mock arrays (localBranches at ~line 18, worktreeIssues at ~line 53); docs/data/git-state.json exists and is the intended source. Story 022 wires the panels to it.",
+        "resolution": "Open story in F4. Straightforward data-flow wiring of an already-decided source; no architectural choice outstanding."
+      }
+    ],
+    "masterSpecEdits": "No master-spec file in this template repo; the ADR set is the architecture record. ADR-005 consequences remain accurate — the as-built note above records that the cross-repo half is deferred.",
+    "supersededBy": null
+  },
   "relatedStoryIds": [
     "011",
     "022",

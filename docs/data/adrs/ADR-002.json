@@ -44,11 +44,39 @@
   "chosen": "B",
   "decision": "Adopt the Lovable cockpit prototype (TanStack Start + React + Tailwind v4 + shadcn) as the SPA; data lives in repo files the agents author.",
   "consequences": "Agents write data files; the app renders them. Human input stays client-side (localStorage).",
+  "reconciliation": {
+    "date": "2026-06-28",
+    "summary": "Decision B (client-side SPA + repo data files) is confirmed as-built. F2 (Cockpit Foundation) is fully built on the Lovable TanStack Start + React + Tailwind v4 + shadcn prototype, rendering agent-authored docs/data/*.json. One consequence — 'human input stays client-side (localStorage)' — was deliberately refined by ADR-008, not violated.",
+    "drift": [
+      {
+        "aspect": "SPA + repo data files",
+        "designed": "Client-side SPA renders repo data files the agents author.",
+        "asBuilt": "Confirmed. cockpit/ is a TanStack Start + React 19 + Tailwind v4 + shadcn app; cockpit/src/data/seed.ts loads docs/data/*.json via import.meta.glob and validates each file against zod schemas (ADR-003). Clean data/view split holds.",
+        "resolution": "As-designed."
+      },
+      {
+        "aspect": "Human input stays client-side (localStorage)",
+        "designed": "Consequence stated: human input stays client-side (localStorage); gather-for-chat copy-paste carries it to the coordinator.",
+        "asBuilt": "Refined by ADR-008 (story 027). Because the cockpit now runs on a local TanStack Start Node server with filesystem access (ADR-006), the app server-writes human input (question answers, test pass/fail/comments) to gitignored local-only files under docs/data/local/, kept separate from agent-authored entity files. The gather button collapses to a one-line trigger; the coordinator reads docs/data/local/ directly.",
+        "resolution": "SUPERSEDED-CONSEQUENCE, not a design violation. ADR-002's core decision (SPA + repo data files) stands; only its client-side-input consequence was revisited. ADR-002 stays immutable per the supersession rule — ADR-008 is the governing record for human-input persistence. The localStorage path survives only for the active-project view preference (filter-context.tsx), which is a view preference, not authored input, and is correctly client-side."
+      },
+      {
+        "aspect": "Build step / data layer (the noted cons of Option B)",
+        "designed": "Cons acknowledged: a build step and a data layer to design.",
+        "asBuilt": "Both materialised as planned: Vite build pipeline; data layer is the zod-schema'd loader (ADR-003 format, ADR-004 ADR home). No surprises.",
+        "resolution": "As-designed; cons accepted and realised."
+      }
+    ],
+    "masterSpecEdits": "No master-spec file in this template repo; the ADR set is the architecture record. ADR-002 decision text remains the current truth; the human-input consequence now reads through ADR-008.",
+    "supersededBy": null,
+    "refinedBy": ["ADR-008"]
+  },
   "relatedStoryIds": [
     "007",
     "008",
     "009",
-    "024"
+    "024",
+    "027"
   ],
   "relatedOqIds": []
 }
