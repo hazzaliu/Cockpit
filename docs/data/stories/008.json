@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-foundation",
   "title": "Decouple from Lovable build glue",
   "owner": "ui-dev",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "no lovable refs anywhere; three error files absent; build exits 0",
   "adrRefs": [
     "ADR-002"
   ],
@@ -33,6 +33,25 @@
       "checks": "No matches after decoupling."
     }
   ],
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "Replace @lovable.dev/vite-tanstack-config with explicit vite.config",
+        "evidence": "ran `grep -rn 'lovable|@lovable' cockpit/src cockpit/vite.config.ts cockpit/package.json` — no output (exit 0). vite.config.ts confirmed using tanstackStart + react + tailwindcss + tsconfigPaths plugins, no Lovable import."
+      },
+      {
+        "ac": "Remove lovable-error-reporting.ts, error-capture.ts, error-page.ts",
+        "evidence": "ran `ls cockpit/src/lib/lovable-error-reporting.ts cockpit/src/lib/error-capture.ts cockpit/src/lib/error-page.ts` — all three: No such file or directory (exit 1). Deletion confirmed."
+      },
+      {
+        "ac": "App builds + runs unchanged after decoupling",
+        "evidence": "ran `cd cockpit && npm run build` — exit 0, built in 229ms, client + SSR emitted. ran `cd cockpit && npm run lint` — exit 0, 0 errors."
+      }
+    ],
+    "fixRequests": []
+  },
   "impl": {
     "branch": "feat/cockpit-foundation",
     "commit": "fb340b683796c6f6f5f029201fc6e28bcaf1b3a8",

@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-foundation",
   "title": "Per-project accent: token hardening in top-bar",
   "owner": "ui-dev",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "--project-accent on header wrapper; hsl(var) absent; accent dot loop exempt by design",
   "adrRefs": [
     "ADR-002"
   ],
@@ -30,6 +30,21 @@
       "checks": "No matches."
     }
   ],
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "Accent driven by a single --project-accent CSS custom property on a wrapper",
+        "evidence": "ran `grep -n 'project-accent' cockpit/src/components/top-bar.tsx` — line 34: style={{ '--project-accent': project?.accent ?? '#ff7a18' }} on <header>. Lines 116, 120 use var(--project-accent) in Tailwind arbitrary utilities for badge border, bg color-mix, and dot. Single property on wrapper confirmed."
+      },
+      {
+        "ac": "Remove the broken hsl(var(--primary)) fallback",
+        "evidence": "ran `grep -n 'hsl(var' cockpit/src/components/top-bar.tsx` — no output. Already removed in story 007; confirmed absent."
+      }
+    ],
+    "fixRequests": []
+  },
   "revisionLog": [],
   "impl": {
     "commit": "f3e7a7d",

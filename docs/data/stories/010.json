@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-foundation",
   "title": "zod schemas + JSON-per-entity file loader",
   "owner": "developer",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Blocked",
+  "qa": "Needs Changes",
+  "qaNote": "StorySchema.impl is too strict: rejects valid story files (007,008,009,011,027) at runtime; app throws on startup",
   "adrRefs": [
     "ADR-003"
   ],
@@ -33,6 +33,27 @@
       "checks": "Builds with data sourced from docs/data."
     }
   ],
+  "qaReport": {
+    "verdict": "Needs Changes",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "zod schemas derived from types.ts validate every loaded entity",
+        "evidence": "schemas.ts exists at cockpit/src/data/schemas.ts (confirmed via ls on feat/cockpit-foundation). Schemas defined for Project, Feature, Story, Adr, OpenQuestion, TestPlan, TestStep plus 7 enum schemas. seed.ts imports from ./schemas and uses valsValidated() + parseOrThrow(). Mechanism PASS. HOWEVER: StorySchema.impl uses a strict z.object({ branch, commit, filesTouched: z.array(z.string()), notes: z.array(z.string()), verificationRun: z.array(z.string()) }) — this shape does not match the actual impl objects in stories 007, 008, 009, 011, and 027 on this branch (e.g. 007 has verificationRun as [{command,result}] objects not strings; 009 has notes as a plain string; 011 uses noCodeChanges form missing branch/filesTouched). Direct zod validation confirmed: 007 FAIL (verificationRun[0] expected string received object), 009 FAIL (notes expected array received string, verificationRun missing), 011 FAIL (branch required, filesTouched required). These are valid stories, not corrupt data — the schema is wrong for the data shape."
+      },
+      {
+        "ac": "A loader reads docs/data/**.json and exposes the same arrays the views consume",
+        "evidence": "seed.ts lines 25-32: import.meta.glob globs for project.json, features/*.json, stories/*.json, adrs/*.json, questions/*.json, test-plans/*.json. Exports: projects, features, stories, adrs, openQuestions, testPlans, and helpers featureById, adrById, storyById, projectById, featureIdsForProject — same as before. withPid() injects projectId. PASS on mechanism. FAIL at runtime: parseOrThrow throws 'Invalid Story in <path>' for stories 007/008/009/011/027 when the app initialises seed.ts."
+      },
+      {
+        "ac": "Invalid data fails loudly with the offending file + path",
+        "evidence": "parseOrThrow at seed.ts line 48: throws `Invalid ${entityName} in ${filePath}: ${err.message}`. Mechanism is correct. The bug is that the impl schema incorrectly classifies valid stories as invalid — so the loud failure triggers on valid data, crashing the app on every load."
+      }
+    ],
+    "fixRequests": [
+      "Failing criterion: StorySchema.impl shape is incompatible with the actual impl objects used by every story in this repo. The strict z.object schema requires branch (string), commit (string), filesTouched (string[]), notes (string[]), verificationRun (string[]) — but stories 007/008 store verificationRun as [{command, result}] objects; story 009 stores notes as a plain string and has no verificationRun; story 011 uses a noCodeChanges shape with different keys. Fix: replace the strict impl z.object with z.record(z.unknown()).optional() (or add .passthrough() / make all subfields optional). File: cockpit/src/data/schemas.ts line 78-86. Re-verify with: `cd cockpit && node -e \"const {z} = require('./node_modules/zod/index.cjs'); const {StorySchema} = require('./dist/server/assets/seed-Bp2NY9Z4.js')\" 2>&1` after rebuild — expect no throw; and confirm build + lint still exit 0."
+    ]
+  },
   "impl": {
     "branch": "feat/cockpit-foundation",
     "commit": "d9d3a75",

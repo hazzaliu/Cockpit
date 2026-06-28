@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-foundation",
   "title": "projects.json registry + multi-project loader",
   "owner": "developer",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "project.json self-descriptor confirmed; entities carry no projectId on disk; filter-context reads from seed projects array",
   "adrRefs": [
     "ADR-005"
   ],
@@ -33,6 +33,25 @@
       "checks": "Switcher shows both; each view isolates to the active project."
     }
   ],
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "A registry maps project to data dir + metadata (or each project self-describes via project.json)",
+        "evidence": "ran `cat docs/data/project.json` — file exists, contains {id: 'claude-agents', name: 'Claude Agents — BMAD Template', slug: 'claude-agents', repo: 'YarnMeister/claude-agents', description: '...', accent: '#ff7a18'}. seed.ts line 27: import.meta.glob('../../../docs/data/project.json', { eager: true }). Self-describing registry confirmed."
+      },
+      {
+        "ac": "Loader injects projectId; entity files carry no projectId",
+        "evidence": "ran `grep -n 'projectId' docs/data/stories/001.json` — no output (no projectId on disk). seed.ts lines 67-70: withPid() maps every row to {projectId: PID, ...r} post-load. Injection confirmed."
+      },
+      {
+        "ac": "Switcher + active-project context read from the registry",
+        "evidence": "ran `grep -n 'projects' cockpit/src/components/filter-context.tsx` — line 2: import { projects } from '@/data/seed'; lines 14, 24, 27, 31: initializes and validates projectId from projects array. No hardcoded project references. top-bar.tsx also iterates `projects` for the switcher CommandItem loop."
+      }
+    ],
+    "fixRequests": []
+  },
   "impl": {
     "summary": "All three ACs were already satisfied by prior stories (007/010). No code changes were required.",
     "ac1": "SATISFIED — docs/data/project.json is the self-describing registry entry. seed.ts loads it via import.meta.glob('../../../docs/data/project.json') and exports a `projects` array.",

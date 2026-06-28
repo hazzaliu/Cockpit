@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-foundation",
   "title": "Land the cockpit app + verify build/lint",
   "owner": "ui-dev",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "install + build + lint exit 0; named exports only in routes/server; hsl(var) absent",
   "adrRefs": [
     "ADR-002",
     "ADR-006"
@@ -32,6 +32,25 @@
       "checks": "All green."
     }
   ],
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "npm install succeeds",
+        "evidence": "ran `cd cockpit && npm install` on feat/cockpit-foundation — exit 0, up to date, 397 packages, 0 vulnerabilities. @lovable.dev/vite-tanstack-config present at this story's commit (story 008 removes it, correct sequencing)."
+      },
+      {
+        "ac": "npm run build and npm run lint are green",
+        "evidence": "ran `cd cockpit && npm run build` — exit 0, built in 229ms (client + SSR). ran `cd cockpit && npm run lint` — exit 0, 11 problems (0 errors, 11 warnings in vendored shadcn ui/ only)."
+      },
+      {
+        "ac": "Conventions: named exports, token-only styling",
+        "evidence": "ran `grep -rn 'export default' cockpit/src --include='*.tsx' --include='*.ts' | grep -v 'src/routes|src/server'` — no output. ran `grep -n 'hsl(var' cockpit/src/components/top-bar.tsx` — no output. top-bar.tsx line 34 sets --project-accent on wrapper; badge uses var(--project-accent) via Tailwind arbitrary utilities."
+      }
+    ],
+    "fixRequests": []
+  },
   "revisionLog": [],
   "impl": {
     "branch": "feat/cockpit-foundation",
