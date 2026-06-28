@@ -228,16 +228,21 @@ function Row({ story, open, onToggle }: { story: Story; open: boolean; onToggle:
       <tr
         id={`story-${story.id}`}
         className={cn(
-          "cursor-pointer border-t border-border transition-colors hover:bg-panel-2/60",
+          "border-t border-border transition-colors hover:bg-panel-2/60",
           open && "bg-panel-2/60",
         )}
-        onClick={onToggle}
       >
         <td className="px-3 py-2.5 align-top">
-          <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={open}
+            aria-label={`${open ? "Collapse" : "Expand"} story ${story.id}`}
+            className="flex items-center gap-1.5 rounded-sm font-mono text-xs text-muted-foreground hover:text-foreground"
+          >
             {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
             {story.id}
-          </div>
+          </button>
         </td>
         <td className="px-3 py-2.5 align-top">
           <div className="font-medium">{story.title}</div>

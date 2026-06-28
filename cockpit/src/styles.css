@@ -153,6 +153,24 @@
     background: rgba(255, 122, 24, 0.35);
     color: #fff;
   }
+  /*
+   * Global keyboard focus indicator (WCAG 2.2 AA — visible, non-colour-only).
+   * Applies to every natively/role focusable element so interactive surfaces
+   * that lack an explicit Tailwind focus-visible utility still show a ring.
+   * Uses the --ring token, so it tracks the design system.
+   */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible,
+  [role="button"]:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
 }
 
 @utility panel {

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/command";
 import { Check, ChevronsUpDown, FolderGit2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GlobalSearch } from "@/components/global-search";
 
 export function TopBar() {
   const { projectId, setProjectId, feature, setFeature } = useFeatureFilter();
@@ -110,8 +111,13 @@ export function TopBar() {
         </Select>
       </div>
 
+      {/* Global search (right group) */}
+      <div className="ml-auto">
+        <GlobalSearch />
+      </div>
+
       {/* Bold current-project badge (right-aligned) */}
-      <div className="ml-auto flex items-center">
+      <div className="flex items-center">
         <div
           className="flex items-center gap-2 rounded-md border-2 border-[var(--project-accent)] bg-[color-mix(in_oklch,var(--project-accent)_15%,transparent)] px-3 py-1.5"
           aria-label={`Currently viewing project ${project?.name}`}
