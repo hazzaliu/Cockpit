@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-polish",
   "title": "Automated tests: schema validation + smoke",
   "owner": "developer",
-  "status": "In Progress",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
@@ -52,6 +52,37 @@
       "checks": "Test exits non-zero and names the invalid file."
     }
   ],
+  "impl": {
+    "branch": "feat/cockpit-polish",
+    "commit": "e5078ea",
+    "filesTouched": [
+      "cockpit/package.json",
+      "cockpit/package-lock.json",
+      "cockpit/vitest.config.ts",
+      "cockpit/src/test-setup.ts",
+      "cockpit/src/data/schemas.ts",
+      "cockpit/src/data/seed.test.ts",
+      "cockpit/src/routes/smoke.test.tsx",
+      "cockpit/src/routes/README.md",
+      "docs/data/stories/025.json",
+      "docs/data/features/f-cockpit-polish.json"
+    ],
+    "notes": [
+      "Vitest is configured via a standalone vitest.config.ts (not embedded in vite.config.ts) because the TanStack Start plugin calls configureServer on startup and throws when Vitest's lighter Vite server doesn't have the full server context it expects.",
+      "cockpit/src/data/schemas.ts AdrSchema.reconciliation was widened: the original schema expected only { drift: [{ designed, built, resolution }] } but the real ADR data files use two divergent formats — the fuller format adds an aspect field, uses asBuilt instead of built, and adds top-level date/summary/masterSpecEdits/supersededBy/refinedBy. Both formats are now accepted.",
+      "smoke.test.tsx mocks @tanstack/react-router (createFileRoute, Link, Outlet, useRouter, useRouterState) and @tanstack/react-start (createServerFn) plus @/server/save-human-input, then imports Route from each route file. Route.options.component is extracted and rendered inside FilterProvider.",
+      "Deliberate failure test (AC5) confirmed: setting a story's status to Wip causes npm test to exit non-zero and print the failing file path and zod error."
+    ],
+    "verificationRun": [
+      "grep -n '\"test\"' cockpit/package.json → line 13: 'test': 'vitest run' — PASS",
+      "grep -n '\"vitest\"' cockpit/package.json → line 92 in devDependencies — PASS",
+      "ls cockpit/src/data/seed.test.ts cockpit/src/routes/smoke.test.tsx → both exist — PASS",
+      "cd cockpit && npm test → 2 test files, 11 tests (6 schema + 5 smoke), all PASS, exit 0",
+      "npm run build → vite build succeeds (client + SSR) — PASS",
+      "npm run lint → 0 errors, 11 pre-existing fast-refresh warnings (unchanged from baseline) — PASS",
+      "Deliberate failure: status='Wip' in 001.json → npm test exits non-zero, prints 'Invalid Story in ../../../docs/data/stories/001.json' with zod enum error — PASS"
+    ]
+  },
   "revisionLog": [
     {
       "date": "2026-06-28",
