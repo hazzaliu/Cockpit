@@ -3,14 +3,14 @@
   "featureId": "f-cockpit-bmad",
   "title": "CLAUDE.template.md File Organisation: add docs/data, retire legacy paths",
   "owner": "pm",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
-  "qaNote": "—",
+  "qaNote": "\u2014",
   "adrRefs": [
     "ADR-003",
     "ADR-004"
   ],
-  "epicSource": "cockpit-adoption-plan §5 (3.8); ADR-003; ADR-004",
+  "epicSource": "cockpit-adoption-plan \u00a75 (3.8); ADR-003; ADR-004",
   "userStory": "As the project template, my File Organisation section lists docs/data/ as the cockpit data directory and no longer lists docs/stories/*.html or docs/specs/decisions/ as canonical data homes.",
   "acceptanceCriteria": [
     {
@@ -19,22 +19,22 @@
     },
     {
       "id": "AC2",
-      "text": "CLAUDE.template.md File Organisation section no longer lists `docs/stories/` as a story-file location (the HTML tracker entry is removed or replaced). The qa/ entry (`docs/qa/ — QA review reports`) is also removed since QA reports now live in story JSON. Verify with: `grep -n 'docs/stories' CLAUDE.template.md` — must return zero matches referencing an HTML tracker or per-story .md files; and `grep -n 'docs/qa' CLAUDE.template.md` — must return zero matches."
+      "text": "CLAUDE.template.md File Organisation section no longer lists `docs/stories/` as a story-file location (the HTML tracker entry is removed or replaced). The qa/ entry (`docs/qa/ \u2014 QA review reports`) is also removed since QA reports now live in story JSON. Verify with: `grep -n 'docs/stories' CLAUDE.template.md` \u2014 must return zero matches referencing an HTML tracker or per-story .md files; and `grep -n 'docs/qa' CLAUDE.template.md` \u2014 must return zero matches."
     },
     {
       "id": "AC3",
-      "text": "CLAUDE.template.md File Organisation section no longer lists `docs/specs/decisions/` as the ADR store. The entry for docs/specs/ (locked planning artefacts) should remain but must not include decisions/ as a subdirectory that agents author. Verify with: `grep -n 'decisions' CLAUDE.template.md` — must return zero matches referencing docs/specs/decisions/ as an authoring target."
+      "text": "CLAUDE.template.md File Organisation section no longer lists `docs/specs/decisions/` as the ADR store. The entry for docs/specs/ (locked planning artefacts) should remain but must not include decisions/ as a subdirectory that agents author. Verify with: `grep -n 'decisions' CLAUDE.template.md` \u2014 must return zero matches referencing docs/specs/decisions/ as an authoring target."
     },
     {
       "id": "AC4",
-      "text": "CLAUDE.template.md Story HQ section (currently labelled 'Story HQ — Phase Status') is updated to describe the JSON-based phase tracking: phase field on the feature JSON at docs/data/features/<id>.json, not the HTML phase badge. The section must still describe the Backlog/Scoping/In Progress/Done states and who sets each. Verify with: `grep -n 'Story HQ' CLAUDE.template.md` — the surrounding lines must not reference story-hq.html as the tracking home."
+      "text": "CLAUDE.template.md Story HQ section (currently labelled 'Story HQ \u2014 Phase Status') is updated to describe the JSON-based phase tracking: phase field on the feature JSON at docs/data/features/<id>.json, not the HTML phase badge. The section must still describe the Backlog/Scoping/In Progress/Done states and who sets each. Verify with: `grep -n 'Story HQ' CLAUDE.template.md` \u2014 the surrounding lines must not reference story-hq.html as the tracking home."
     },
     {
       "id": "AC5",
-      "text": "CLAUDE.template.md retains the Companion repo section, the Technology Stack section, and all other sections that are not about data file locations — only the File Organisation and Story HQ sections change. Verify with: `grep -n 'Companion repo' CLAUDE.template.md` — must return at least one match."
+      "text": "CLAUDE.template.md retains the Companion repo section, the Technology Stack section, and all other sections that are not about data file locations \u2014 only the File Organisation and Story HQ sections change. Verify with: `grep -n 'Companion repo' CLAUDE.template.md` \u2014 must return at least one match."
     }
   ],
-  "technicalNotes": "Edit CLAUDE.template.md. The File Organisation section is at lines 38–50 in the current file. Replace the `docs/stories/` and `docs/qa/` entries with a single `docs/data/` entry listing all cockpit subdirectories. The `docs/specs/` entry should be retained but edited to remove `decisions/` as a subdirectory. The 'Story HQ — Phase Status' section (lines 119–127 in the current file) must be rewritten to describe phase tracking via docs/data/features/<id>.json rather than HTML phase badges. Keep the state names (Backlog/Scoping/In Progress/Done) and the agents that set each — only the mechanism (JSON field vs HTML badge) changes. Do not change the Companion repo section, Technology Stack, Code Style, API Conventions, Git Conventions, or BMAD Workflow sections.",
+  "technicalNotes": "Edit CLAUDE.template.md. The File Organisation section is at lines 38\u201350 in the current file. Replace the `docs/stories/` and `docs/qa/` entries with a single `docs/data/` entry listing all cockpit subdirectories. The `docs/specs/` entry should be retained but edited to remove `decisions/` as a subdirectory. The 'Story HQ \u2014 Phase Status' section (lines 119\u2013127 in the current file) must be rewritten to describe phase tracking via docs/data/features/<id>.json rather than HTML phase badges. Keep the state names (Backlog/Scoping/In Progress/Done) and the agents that set each \u2014 only the mechanism (JSON field vs HTML badge) changes. Do not change the Companion repo section, Technology Stack, Code Style, API Conventions, Git Conventions, or BMAD Workflow sections.",
   "dependencies": [
     "013"
   ],
@@ -58,8 +58,46 @@
     },
     {
       "command": "grep -n 'Companion repo' /Users/janerasmus/Documents/Projects/claude-agents/CLAUDE.template.md",
-      "checks": "Returns the companion repo section header — confirms it was not accidentally removed."
+      "checks": "Returns the companion repo section header \u2014 confirms it was not accidentally removed."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "impl": {
+    "branch": "main",
+    "commit": "44cb0f7",
+    "filesTouched": [
+      "CLAUDE.template.md"
+    ],
+    "notes": [
+      "File Organisation: replaced docs/stories/ and docs/qa/ entries with docs/data/ entry listing all subdirs (stories/, features/, adrs/, questions/, test-plans/, project.json, git-state.json, local/). docs/specs/ retained but updated to note decisions/ is retired.",
+      "Story HQ section: replaced story-hq.html phase-badge description with docs/data/features/<id>.json phase field description. Preserved state names and agent ownership. Added cockpit launch command.",
+      "Companion repo section: untouched."
+    ],
+    "verificationRun": [
+      {
+        "command": "grep -n docs/data CLAUDE.template.md",
+        "result": "PASS \u2014 lines 48, 49, 120"
+      },
+      {
+        "command": "grep -n docs/stories CLAUDE.template.md",
+        "result": "PASS \u2014 no matches"
+      },
+      {
+        "command": "grep -n docs/qa CLAUDE.template.md",
+        "result": "PASS \u2014 no matches"
+      },
+      {
+        "command": "grep -n decisions CLAUDE.template.md",
+        "result": "PASS \u2014 one match on retired note only"
+      },
+      {
+        "command": "grep -n story-hq.html CLAUDE.template.md",
+        "result": "PASS \u2014 no matches"
+      },
+      {
+        "command": "grep -n Companion repo CLAUDE.template.md",
+        "result": "PASS \u2014 line 127"
+      }
+    ]
+  }
 }
