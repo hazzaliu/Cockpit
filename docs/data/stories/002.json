@@ -3,7 +3,7 @@
   "featureId": "f-companion-repo",
   "title": "SessionStart auto-pull hook",
   "owner": "release",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
@@ -33,5 +33,14 @@
       "checks": "Companion repo shows the latest commit without manual pull."
     }
   ],
+  "impl": {
+    "branch": "main",
+    "commitHash": "c97c61455792e85b7930b62464892c1352f88df9",
+    "filesTouched": [
+      "~/.claude/settings.json (outside repo, not committed)"
+    ],
+    "notes": "Added SessionStart hook that runs 'git -C ~/Documents/Projects/claude-agents pull --ff-only || true'. The || true makes failure non-fatal so network issues or transient merge conflicts never block session start. The hook pulls from the companion repo branch at session initialization.",
+    "verificationRun": "Manual: verify hook presence in ~/.claude/settings.json and test by starting a new session in another project."
+  },
   "revisionLog": []
 }
