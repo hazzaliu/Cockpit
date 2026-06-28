@@ -17,26 +17,25 @@ For any non-trivial feature:
 
 1. **PRD** — invoke `pm` to draft `docs/specs/PRD.md`. STOP and surface for user approval.
 2. **Architecture**
-   - **2a. Master spec (foundational, updated rarely).** Invoke `architect` to draft/update the lean `docs/specs/architecture.md` — current-truth sections, Decision Index, condensed Revision Log. No options prose. STOP for user approval.
-   - **2b. Phase-start ADR (before each phase's stories are sharded).** Invoke `architect` to produce the phase's ADR(s) in `docs/specs/decisions/` — one ADR per major decision (Option A/B/C → Chosen). A phase ADR introducing recurring/metered operations includes a `## Cost & Capacity` block (produced with the `infra-cost-guard` skill); this is the cost gate, now per phase. The architect updates the master spec's current-truth sections + Decision Index to reflect accepted decisions. STOP for user approval of the phase ADR(s).
-3. **Story sharding** — invoke `pm` again to shard from the approved phase ADR(s) and master spec into the **Story HQ** (`docs/stories/story-map.html`) — one story row per story under the relevant **feature section**. Each story row records the relevant ADR(s) in its notes (e.g. `ADR-P2-001`) so the decision is traceable from the story. Each feature section names the single feature branch that ALL its stories are committed to (work is tracked and branched at the feature level, 1 feature ↔ 1 branch); there are no per-story branches and no per-story `.md` files. STOP for user approval. The **foundational phase must always include a story to build the `/style-guide` page** (owned by `ui-dev`) — it establishes the theme tokens and component showcase that every later front-end story builds on, so it lands before other UI work.
-   - When creating a feature section, `pm` also seeds a **Manual Test Plan** section (`<section class="manual-tests">`) after the story rows, containing a draft list of **high-level, user-facing smoke steps** derived from the phase ADR / PRD — flows a human walks through to confirm the feature works end-to-end. Steps are user-facing ("open the app and do X"), not per-AC technical checks. Result state (Pass/Fail, comments) is client-side only; `pm` never authors or edits result controls.
+   - **2a. Phase-start ADR (before each phase's stories are sharded).** Invoke `architect` to produce the phase's ADR(s) in `docs/data/adrs/` — one JSON file per major decision (id format: `ADR-NNN`; Option A/B/C → Chosen). A phase ADR introducing recurring/metered operations includes a `costCapacity` field (produced with the `infra-cost-guard` skill); this is the cost gate, now per phase. The ADR set is the canonical architecture record — there is no separate master spec file. STOP for user approval of the phase ADR(s).
+3. **Story sharding** — invoke `pm` again to shard from the approved phase ADR(s) into cockpit data files: one `docs/data/stories/<id>.json` per story, one `docs/data/features/<featureId>.json` per feature, and one `docs/data/test-plans/<featureId>.json` per feature. Each story records the relevant ADR id(s) in its `adrRefs` field so the decision is traceable. Each feature JSON names the single feature branch that ALL its stories are committed to (work is tracked and branched at the feature level, 1 feature ↔ 1 branch); there are no per-story branches. STOP for user approval. The **foundational phase must always include a story to build the `/style-guide` page** (owned by `ui-dev`) — it establishes the theme tokens and component showcase that every later front-end story builds on, so it lands before other UI work.
+   - When creating a feature's test plan, `pm` authors `docs/data/test-plans/<featureId>.json` with a list of **high-level, user-facing smoke steps** derived from the phase ADR / PRD — flows a human walks through to confirm the feature works end-to-end. Steps are user-facing ("open the app and do X"), not per-AC technical checks. `result` and `comment` fields are owned by the human (entered in the cockpit browser); `pm` never authors those fields.
 4. **Implementation loop, per story:**
    - **Route the story by what it touches:**
      - **Front-end** (pages, components, styling, design tokens, UX) → `ui-dev`.
      - **Back-end / logic** (server functions, data wiring, non-UI logic) → `developer`.
      - **Schema / migrations** → `dba` first, then the implementing agent resumes on the same branch.
      - A story spanning layers is handed off on the **same branch** in order (`dba` → `developer` → `ui-dev`), or split into separate stories. Only the agent that owns each layer touches it.
-   - The implementing agent works from the approved story (its row in `docs/stories/story-map.html`) and commits locally only.
+   - The implementing agent works from the approved story (its `docs/data/stories/<id>.json` file) and commits locally only.
    - `release` (Mode A) pushes the feature branch to the remote for backup. This is a backup push only — it does not deploy anything.
    - `qa` verifies against the story's acceptance criteria.
    - On QA `APPROVED` **and explicit user consent**: `release` (Mode B) merges the feature branch into main. No feature branch merges to main without the user's explicit go-ahead for that specific merge — the user is the release gate. The user gives that go-ahead to the main thread; the **coordinator relays it to `release`, and a relayed authorization is valid consent** — `release` only ever hears the user through the coordinator, so it must not demand the user instruct it directly. (Template/bootstrap work done directly on the companion repo, outside the story pipeline, has no QA badges by design — there a relayed user authorization alone is sufficient for `release` to merge.) GitHub auto-deletes the remote branch on merge — no manual deletion needed.
    - **Deployment model is project-defined — check the importing project's `CLAUDE.md`.** The default assumption is that merging to `main` triggers the production deploy and there is no preview environment unless `CLAUDE.md` documents one. Do not wait for, poll for, or attempt to create a preview deployment unless the project explicitly has one. Deploy verification (per `release` Mode B) runs against whatever environment the merge produced — production, by default.
    - On QA `NEEDS CHANGES`: re-invoke the story's implementing agent (`ui-dev` / `developer` / `dba`) with QA's Fix Request, then `release` Mode A, then `qa` again.
    - On QA `BLOCKED` (spec ambiguity): STOP, surface to user. Update PRD/architecture or re-shard the story.
-   - **On a mid-phase design question or forced pivot** (a decision not covered by the approved phase ADR or master spec): STOP, invoke `architect` to write an **ad hoc ADR** (`docs/specs/decisions/ADR-AH-NNN-slug.md`), surface for approval, then resume. No implementing agent makes a silent architectural decision.
-5. **Wrap** — when all stories are merged, invoke `architect` to run **phase-end reconciliation**: fill the `## Reconciliation` section of the phase ADR(s) with the design-said-vs-as-built drift table and resolutions, and edit the master spec's current-truth sections in place to reflect reality. This is what keeps `architecture.md` current without growing. Then confirm `main` is up to date. GitHub auto-deletes remote feature branches on merge, so no branch cleanup is needed. **Optionally run the `reflect-and-learn` retrospective** (once per cycle, never mid-cycle): it reads the session's corrections and the Story HQ, then proposes durable learnings and stops at a human review gate. Approved **project-level** learnings are written to *this project's own* `CLAUDE.md` by `pm`; generic improvements to an agent, this workflow, or a skill are pushed to the `claude-agents` companion repo via `release` (Mode G — Push template changes to companion repo): `release` stages the changed template files, commits with a conventional message, and pushes to `origin main` of `~/Documents/Projects/claude-agents`. No template change is ever written or pushed silently — the change must be intentional and described before `release` acts.
-   - `architect` also reconciles the **Manual Test Plan** steps against what actually shipped — pruning steps for cut/changed features, adding steps for emerged ones — editing only the step *descriptions* in the `manual-tests` section. This is part of the same reconciliation commit. `architect` never touches Pass/Fail or comment controls (those carry no markup state).
+   - **On a mid-phase design question or forced pivot** (a decision not covered by the approved phase ADR): STOP, invoke `architect` to write an **ad hoc ADR** (`docs/data/adrs/<id>.json`), surface for approval, then resume. No implementing agent makes a silent architectural decision.
+5. **Wrap** — when all stories are merged, invoke `architect` to run **phase-end reconciliation**: fill the `reconciliation.drift` array of the phase ADR(s) with the design-said-vs-as-built drift entries and resolutions. This is the authoritative record of what diverged and why. Then confirm `main` is up to date. GitHub auto-deletes remote feature branches on merge, so no branch cleanup is needed. **Optionally run the `reflect-and-learn` retrospective** (once per cycle, never mid-cycle): it reads the session's corrections and the cockpit story data, then proposes durable learnings and stops at a human review gate. Approved **project-level** learnings are written to *this project's own* `CLAUDE.md` by `pm`; generic improvements to an agent, this workflow, or a skill are pushed to the `claude-agents` companion repo via `release` (Mode G — Push template changes to companion repo): `release` stages the changed template files, commits with a conventional message, and pushes to `origin main` of `~/Documents/Projects/claude-agents`. No template change is ever written or pushed silently — the change must be intentional and described before `release` acts.
+   - `architect` also reconciles the **test-plan** steps in `docs/data/test-plans/<featureId>.json` against what actually shipped — pruning step descriptions for cut/changed features, adding steps for emerged ones. This is part of the same reconciliation commit. `architect` never touches `result` or `comment` fields (those are human-owned).
 
 ## Hard Rules for the Main Thread
 
@@ -49,33 +48,29 @@ For any non-trivial feature:
 - **Trust QA over Dev** on verification claims. **Trust the spec** over both on requirements.
 - **Branch budget is managed automatically.** GitHub is configured to auto-delete remote branches on merge. No agent needs to run `git push origin --delete` — the ref will already be gone.
 - **Front-end work goes through `ui-dev` only.** Any story that touches the UI — pages, components, styling, design tokens — is implemented by `ui-dev`, never `developer` or `code`. `ui-dev` owns the design system (the `@theme` token block, the shadcn component layer) and the directly-accessible `/style-guide` showcase route. No hand-rolled design tokens are permitted anywhere; the foundational `/style-guide` story is built before other UI stories.
-- **Story↔branch mapping is verified at both ends of every cycle.** Active work is organized into feature sections — one feature branch per section, declared in the Story HQ. At the **start** of a cycle, `pm` audits the HQ so every non-`Done` story sits in a `<!-- FEATURE: feat/<slug> -->` section that names its branch (HQ side); at the **end**, before any push or merge, `release` runs `git worktree list` to confirm all worktrees are clean and free of crash-leftover (locked/stray) worktrees, and confirms the branch in play matches the HQ's declared `Branch:` (git side). Either agent STOPS and surfaces a mismatch rather than proceeding.
+- **Story↔branch mapping is verified at both ends of every cycle.** Every active feature branch must match the `branch` field in its `docs/data/features/<featureId>.json`. At the **start** of a cycle, `pm` audits the feature JSONs so every non-Done feature has a `branch` field declared. At the **end**, before any push or merge, `release` runs `git worktree list` to confirm all worktrees are clean and free of crash-leftover (locked/stray) worktrees, and confirms the branch in play matches the `branch` field in `docs/data/features/<featureId>.json`. Either agent STOPS and surfaces a mismatch rather than proceeding.
 - **Schema and migrations go through `dba` only.** No other agent — `developer`, `code`, `debug`, or the main thread itself — edits the Drizzle schema (the schema directory, default `src/lib/db/schema/`), edits anything under the drizzle-kit output (`drizzle/`, including `meta/_journal.json`), or runs `db:generate` / `db:migrate` / `db:push`. Stories with schema ACs route `dba` first, then `developer` resumes on the same branch (mixed stories). Migration-only work skips the full pipeline and goes straight to `dba`. The point is a versioned, repeatable migration history via stock `drizzle-kit generate` + `migrate` — not ad-hoc `db:push`, which leaves no auditable trail.
 
 ## Phase Status Protocol
 
-Every feature section in `docs/stories/story-map.html` carries a phase badge in its `<h2>`: `Backlog` / `Scoping` / `In Progress` / `Done`.
+Every feature's phase is tracked in its `docs/data/features/<featureId>.json` as the `"phase"` field: `"Backlog"` / `"Scoping"` / `"In Progress"` / `"Done"`.
 
-| Badge | Class | Set by | When |
-|---|---|---|---|
-| Scoping | `phase-scoping` | `pm` | PM creates the feature section during story sharding |
-| In Progress | `phase-in-progress` | Implementing agent | Agent picks up the first story in the phase while badge is still `Scoping` — set atomically with the story's `In Progress` write |
-| Done | `phase-done` | Main thread (explicit) or QA (auto) | See below |
+| Value | Set by | When |
+|---|---|---|
+| `"Scoping"` | `pm` | PM creates the feature JSON during story sharding |
+| `"In Progress"` | Implementing agent | Agent picks up the first story while phase is still `"Scoping"` — set in the same commit as the story's `"In Progress"` write |
+| `"Done"` | Main thread (explicit) or QA (auto) | See below |
 
 **Phase transition trigger (main thread).** When the user says anything equivalent to "let's plan/implement/start the next phase", "phase N is done", "move on to phase X":
 
-1. Identify the currently active (non-Done) feature section.
-2. In one atomic edit to `docs/stories/story-map.html`: set every story row in that section that is not already `status-done` to `status-done`, and set the section's phase badge → `phase-done`.
-3a. **If planning** (stories don't yet exist for the next phase): invoke `pm` (Mode B) to shard stories — `pm` creates the new feature section with `phase-scoping`.
-3b. **If implementing** (stories already exist in the HQ for the next phase): proceed directly to the implementation loop — `pm` is not re-invoked.
+1. Identify the currently active (non-Done) feature.
+2. Set every story in that feature that is not already `"Done"` to `"status": "Done"` in its story JSON, and set the feature JSON `"phase": "Done"`.
+3a. **If planning** (stories don't yet exist for the next phase): invoke `pm` to shard stories — `pm` creates the new feature JSON with `"phase": "Scoping"`.
+3b. **If implementing** (story JSONs already exist for the next phase): proceed directly to the implementation loop — `pm` is not re-invoked.
 
-This is the one direct HQ edit the main thread performs: a phase-close + story-cleanup sweep only. No story content, no IMPL or QA regions touched.
+**QA auto-close.** When QA approves a story and every other story in the same feature already carries `"status": "Done"`, QA writes `"phase": "Done"` to the feature JSON in the same commit.
 
-**QA auto-close.** When QA approves a story and every other story in the same feature section already carries `status-done`, QA includes `phase-done` for the section in its single atomic HQ write.
-
-**Preceding-phase auto-close.** When an implementing agent writes a story's `In Progress` status (step 1), it checks the immediately preceding feature section. If all stories there are `status-done` and the phase badge is not yet `phase-done`, the agent includes that update in the same atomic write.
-
-**Atomic writes rule.** Every update to `story-map.html` that touches more than one region must be a single file write — use MultiEdit to bundle all badge and content changes. Each file write triggers a browser reload; minimise to one write per logical state transition.
+**Preceding-phase auto-close.** When an implementing agent writes a story's `"In Progress"` status, it checks the immediately preceding feature. If all stories there are `"Done"` and the feature phase is not yet `"Done"`, the agent writes that update in the same commit.
 
 ## When to Skip the Pipeline
 
@@ -88,16 +83,16 @@ For work that doesn't justify the spec overhead, invoke specialists directly:
 - Advisory review of a diff → `review`
 - Any git operation regardless of source → `release`
 - Migration-only work (add/alter column, add table, rename, index, etc.) → `dba`
-- Standalone design question, mini-spike, or sidebar decision → `architect`, producing an **ad hoc ADR** (`docs/specs/decisions/ADR-AH-NNN-slug.md`)
+- Standalone design question, mini-spike, or sidebar decision → `architect`, producing an **ad hoc ADR** (`docs/data/adrs/<id>.json`)
 
 ## Subagent Roles (one-line summary)
 
-- `pm` — writes PRD, shards stories, bootstraps CLAUDE.md. Markdown only.
-- `architect` — produces the lean master spec (`architecture.md`) and numbered ADRs (`docs/specs/decisions/`). Three options + recommendation go in ADRs, not the master spec. Markdown only.
+- `pm` — writes PRD, shards stories into `docs/data/{stories,features,test-plans}` JSON, bootstraps CLAUDE.md.
+- `architect` — produces numbered ADRs (`docs/data/adrs/<id>.json`). Three options + recommendation per ADR. Adds `reconciliation.drift` at phase-end. The ADR set is the architecture record.
 - `developer` — implements back-end / logic from a story file. Commits locally only — never pushes. Forbidden from touching the front end or schema/migrations.
 - `ui-dev` — implements all front-end stories; owns the design system (`@theme` tokens, shadcn component layer) and the directly-accessible `/style-guide` showcase. Enforces token-only styling and WCAG AA. Commits locally only — never pushes. Forbidden from touching back-end/schema.
 - `dba` — owns the Drizzle schema and the drizzle-kit output (`drizzle/`). The only agent that runs `db:generate` / `db:migrate`. Migrations are generated by drizzle-kit, never hand-written; `db:push` is retired in favour of versioned migrations. Refuses hand-rolled SQL and journal edits. Commits locally only.
-- `qa` — verifies against story AC, writes verification report. Read + tests + Markdown reports only.
+- `qa` — verifies against story AC, writes `qaReport` + `qa` verdict + `status` to `docs/data/stories/<id>.json`. Read + tests only; never edits source.
 - `release` — the only agent that runs `git push` / `git merge`. Refuses to merge without QA APPROVED. Never force-pushes. Also the first responder for Vercel deployment health and periodic spend checks (Mode F, using the `infra-cost-guard` skill). Remote branches are auto-deleted by GitHub on merge. Plain-English status reports.
 - `code` — quick coding without BMAD ceremony. Commits locally only. Forbidden from touching schema/migrations.
 - `ask` — Q&A and explanations. Read-only.
@@ -176,7 +171,7 @@ Rule: **one source-of-truth field per relationship, owned by one agent at one st
 
 - **Read your story from `docs/data/stories/<id>.json`** before implementing any task. Never invent requirements.
 - **Preceding-phase auto-close (implementing agents).** When you write a story's `In Progress` status, check the immediately preceding feature section. If every story there carries `status-done` and the phase badge is not yet `phase-done`, include that badge update (`phase-done`) in the same atomic write — not a separate edit.
-- **Never modify `docs/specs/`** — these are locked planning artefacts. Treat them as read-only. Exception: `architect` is the sole owner of `docs/specs/architecture.md` and `docs/specs/decisions/`, and edits them only at the architecture gates and at phase-end reconciliation. ADRs are append-only once Accepted — a superseded decision gets a new ADR, never an edit to the original.
+- **ADRs are append-only once Accepted.** A superseded decision gets a new ADR (with `supersedes` pointing to the old id), never an edit to the original. `architect` is the sole owner of `docs/data/adrs/`.
 - **After completing a task**, write your completion note into the `impl` field of your story's `docs/data/stories/<id>.json`: what changed, files touched, verification results.
 - **If a story is ambiguous or has a missing acceptance criterion**, stop and report the gap — do not guess.
 - **No scope creep** — implement exactly what the story specifies. Note anything extra as a follow-up.
