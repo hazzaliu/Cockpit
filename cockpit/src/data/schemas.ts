@@ -75,15 +75,7 @@ export const StorySchema = z.object({
   dependencies: z.array(z.string()),
   outOfScope: z.string(),
   verificationPlan: z.array(z.object({ command: z.string(), checks: z.string() })),
-  impl: z
-    .object({
-      branch: z.string(),
-      commit: z.string(),
-      filesTouched: z.array(z.string()),
-      notes: z.array(z.string()),
-      verificationRun: z.array(z.string()),
-    })
-    .optional(),
+  impl: z.record(z.unknown()).optional(),
   qaReport: z
     .object({
       verdict: QaVerdictSchema,
