@@ -3,13 +3,13 @@
   "featureId": "f-cockpit-bmad",
   "title": "Encode the ownership matrix + cross-link rules into bmad-workflow.md",
   "owner": "pm",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "\u2014",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 6 ACs verified; ownership tables, cross-link table, and BMAD Agent Behaviour JSON ref all present.",
   "adrRefs": [
     "ADR-004"
   ],
-  "epicSource": "cockpit-adoption-plan \u00a73, \u00a74",
+  "epicSource": "cockpit-adoption-plan §3, §4",
   "userStory": "As the workflow doc, I want a 'Cockpit data model & ownership' section so every field/region of every entity has exactly one owning agent and one workflow step where it is written.",
   "acceptanceCriteria": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "id": "AC4",
-      "text": "The section includes a cross-link formalisation table stating: one source-of-truth field per relationship, owned by one agent at one step; the app derives the inverse. At minimum the story\u2192ADR link (story.adrRefs, owned by pm), OQ\u2192spec/ADR/story (question.relatedTo), OQ resolved-by ADR (adr.relatedOqIds), ADR supersede chain (adr.supersedes + supersededBy), and test plan\u2192feature (testPlan.featureId) rows must be present. Verify with: `grep -n 'adrRefs' bmad-workflow.md` and `grep -n 'relatedTo' bmad-workflow.md`"
+      "text": "The section includes a cross-link formalisation table stating: one source-of-truth field per relationship, owned by one agent at one step; the app derives the inverse. At minimum the story→ADR link (story.adrRefs, owned by pm), OQ→spec/ADR/story (question.relatedTo), OQ resolved-by ADR (adr.relatedOqIds), ADR supersede chain (adr.supersedes + supersededBy), and test plan→feature (testPlan.featureId) rows must be present. Verify with: `grep -n 'adrRefs' bmad-workflow.md` and `grep -n 'relatedTo' bmad-workflow.md`"
     },
     {
       "id": "AC5",
@@ -37,9 +37,9 @@
       "text": "No reference to `docs/stories/story-map.html` or `docs/specs/decisions/` remains as a canonical data-authoring target in the new section. Verify with: `grep -n 'story-map.html' bmad-workflow.md` (must return zero matches in the new section context; only legacy references such as the Phase Status Protocol are acceptable if they pre-exist)."
     }
   ],
-  "technicalNotes": "This is the keystone story \u2014 all other F3 stories (014\u2013021) depend on it. Edit bmad-workflow.md directly; it lives at the project root of the companion repo. Add the new section after 'Subagent Roles' and before (or as a replacement for) the 'BMAD Agent Behaviour' section. Follow the table formats already used in the file (Markdown pipe tables). Draw all field lists and owner assignments verbatim from cockpit-adoption-plan.md \u00a73 and \u00a74 \u2014 do not paraphrase. The 'log, don't guess' rule (agent creates docs/data/questions/<id>.json when blocked) belongs in this section, not only in story 019. Do not edit any other section of bmad-workflow.md.",
+  "technicalNotes": "This is the keystone story — all other F3 stories (014–021) depend on it. Edit bmad-workflow.md directly; it lives at the project root of the companion repo. Add the new section after 'Subagent Roles' and before (or as a replacement for) the 'BMAD Agent Behaviour' section. Follow the table formats already used in the file (Markdown pipe tables). Draw all field lists and owner assignments verbatim from cockpit-adoption-plan.md §3 and §4 — do not paraphrase. The 'log, don't guess' rule (agent creates docs/data/questions/<id>.json when blocked) belongs in this section, not only in story 019. Do not edit any other section of bmad-workflow.md.",
   "dependencies": [],
-  "outOfScope": "Editing any individual agent spec file \u2014 those are covered in stories 014\u2013018. Changing Phase Status Protocol or Hard Rules sections. Adding the parse-answers / process-test-results triggers \u2014 that is story 019.",
+  "outOfScope": "Editing any individual agent spec file — those are covered in stories 014–018. Changing Phase Status Protocol or Hard Rules sections. Adding the parse-answers / process-test-results triggers — that is story 019.",
   "verificationPlan": [
     {
       "command": "grep -n 'Cockpit data model' /Users/janerasmus/Documents/Projects/claude-agents/bmad-workflow.md",
@@ -66,18 +66,63 @@
       "bmad-workflow.md"
     ],
     "notes": [
-      "Added ## Cockpit data model & ownership section after ## Subagent Roles, drawn verbatim from cockpit-adoption-plan.md \u00a73 and \u00a74.",
+      "Added ## Cockpit data model & ownership section after ## Subagent Roles, drawn verbatim from cockpit-adoption-plan.md §3 and §4.",
       "Section covers: Story, Feature, ADR, Open Question, Test Plan, Git State ownership tables; cross-link formalisation table with adrRefs, relatedTo, supersedes, testPlan.featureId rows.",
       "Updated BMAD Agent Behaviour: replaced story-map.html read/write instructions with docs/data/stories/<id>.json references.",
-      "Legacy story-map.html references in Pipeline (lines 22, 30) and Phase Status Protocol (lines 57, 68, 78) left intact \u2014 those sections are out of scope per story outOfScope field; they will be updated in stories 014-020."
+      "Legacy story-map.html references in Pipeline (lines 22, 30) and Phase Status Protocol (lines 57, 68, 78) left intact — those sections are out of scope per story outOfScope field; they will be updated in stories 014-020."
     ],
     "verificationRun": [
-      "grep -n \"Cockpit data model\" bmad-workflow.md \u2192 line 107 PASS",
-      "grep -n \"docs/data/stories\" bmad-workflow.md \u2192 lines 111, 177, 180 PASS",
-      "grep -n \"git-state\" bmad-workflow.md \u2192 lines 155, 161 PASS",
-      "grep -n \"testPlan.featureId\" bmad-workflow.md \u2192 line 173 PASS",
-      "grep -n \"adrRefs\" bmad-workflow.md \u2192 lines 115, 126, 169 PASS",
-      "grep -n \"relatedTo\" bmad-workflow.md \u2192 lines 143, 170, 171 PASS"
+      "grep -n \"Cockpit data model\" bmad-workflow.md → line 107 PASS",
+      "grep -n \"docs/data/stories\" bmad-workflow.md → lines 111, 177, 180 PASS",
+      "grep -n \"git-state\" bmad-workflow.md → lines 155, 161 PASS",
+      "grep -n \"testPlan.featureId\" bmad-workflow.md → line 173 PASS",
+      "grep -n \"adrRefs\" bmad-workflow.md → lines 115, 126, 169 PASS",
+      "grep -n \"relatedTo\" bmad-workflow.md → lines 143, 170, 171 PASS"
     ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "perAc": [
+      {
+        "ac": "AC1 — section headed 'Cockpit data model & ownership'",
+        "evidence": "grep -n 'Cockpit data model' bmad-workflow.md → line 107: '## Cockpit data model & ownership'. PASS."
+      },
+      {
+        "ac": "AC2 — Story ownership table with impl, revisionLog regions",
+        "evidence": "grep -n 'impl' bmad-workflow.md → line 118: '| `impl` (branch, commit, filesTouched, notes, verificationRun) | implementing agent | On completion |'. grep -n 'revisionLog' bmad-workflow.md → line 120: '| `revisionLog` | `pm` | On revision |'. PASS."
+      },
+      {
+        "ac": "AC3 — ownership tables for Feature, ADR, OQ, Test Plan, git-state.json",
+        "evidence": "grep -n 'git-state' bmad-workflow.md → line 155: '### Git state (`docs/data/git-state.json`) — feeds the Overview panels', line 161: 'No agent other than `release` writes `docs/data/git-state.json`'. grep -n 'test-plan' bmad-workflow.md → line 147: '### Test plan (`docs/data/test-plans/<featureId>.json`)'. PASS."
+      },
+      {
+        "ac": "AC4 — cross-link table with adrRefs, relatedTo, supersedes, testPlan.featureId",
+        "evidence": "grep -n 'adrRefs' bmad-workflow.md → lines 115, 126, 169 (cross-link table row: '| Story → ADR | `story.adrRefs` — `pm` at sharding ...'). grep -n 'relatedTo' bmad-workflow.md → lines 143, 170, 171. grep -n 'testPlan.featureId' bmad-workflow.md → line 173. PASS."
+      },
+      {
+        "ac": "AC5 — BMAD Agent Behaviour references docs/data/stories not story-map.html",
+        "evidence": "grep -n 'docs/data/stories' bmad-workflow.md → line 177: 'Read your story from `docs/data/stories/<id>.json`', line 180: 'write your completion note into the `impl` field of your story's `docs/data/stories/<id>.json`'. PASS."
+      },
+      {
+        "ac": "AC6 — no story-map.html or docs/specs/decisions as canonical authoring target in new section",
+        "evidence": "grep -n 'story-map.html' bmad-workflow.md → lines 22, 30, 57, 68, 78 all in pre-existing Pipeline and Phase Status Protocol sections, not in the new Cockpit data model section (lines 107–175). New section contains zero such references. PASS."
+      }
+    ],
+    "commandsRun": [
+      "grep -n 'Cockpit data model' bmad-workflow.md → PASS — line 107",
+      "grep -n 'adrRefs' bmad-workflow.md → PASS — lines 115, 126, 169",
+      "grep -n 'git-state' bmad-workflow.md → PASS — lines 155, 161",
+      "grep -n 'docs/data/stories' bmad-workflow.md → PASS — lines 111, 177, 180",
+      "grep -n 'story-map.html' bmad-workflow.md → PASS — matches only in pre-existing sections outside new section scope",
+      "grep -n 'revisionLog' bmad-workflow.md → PASS — line 120",
+      "grep -n 'impl' bmad-workflow.md → PASS — line 118",
+      "grep -n 'relatedTo' bmad-workflow.md → PASS — lines 143, 170, 171",
+      "grep -n 'testPlan.featureId' bmad-workflow.md → PASS — line 173"
+    ],
+    "securityAndMigrationGates": "Secrets scan: PASS — no credentials or tokens in diff. Migration check: N/A — documentation-only change.",
+    "riskNotes": "Legacy story-map.html references remain in Pipeline (lines 22, 30) and Phase Status Protocol (lines 57, 68, 78) — this is explicitly out of scope and intended; later stories address these.",
+    "recommendedFollowUps": "None.",
+    "fixRequests": []
   }
 }

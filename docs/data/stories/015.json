@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-bmad",
   "title": "architect rewrite: author ADR JSON (app canonical)",
   "owner": "pm",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 5 ACs verified; docs/specs/decisions removed as authoring target, JSON schema with all required fields, immutability rule, drift, Decision Index all present.",
   "adrRefs": [
     "ADR-004"
   ],
@@ -82,5 +82,45 @@
       "grep -n 'drift' agents/architect.md → lines 38, 112, 129 — PASS",
       "grep -n 'Decision Index' agents/architect.md → lines 15, 30, 34, 56, 61, 64 — PASS"
     ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "perAc": [
+      {
+        "ac": "AC1 — no docs/specs/decisions as authoring target",
+        "evidence": "grep -n 'docs/specs/decisions' agents/architect.md → zero matches. PASS."
+      },
+      {
+        "ac": "AC2 — JSON schema with relatedStoryIds, reconciliation, and full field set",
+        "evidence": "grep -n 'relatedStoryIds' agents/architect.md → line 122 (inside ADR JSON Format template). grep -n 'reconciliation' agents/architect.md → lines 10, 38, 111, 129. Full schema block at line 83 ('ADR JSON Format') covers all required fields: id, title, status, date, phase, context, options[], chosen, decision, consequences, relatedStoryIds[], relatedOqIds[], reconciliation (with drift array), supersedes, supersededBy. PASS."
+      },
+      {
+        "ac": "AC3 — immutability rule with supersedes/supersededBy",
+        "evidence": "grep -n 'supersedes' agents/architect.md → line 21 (Hard Rule 8: 'An Accepted ADR is never edited. A forced change spawns a new ADR...'), line 120 (JSON schema field), line 127 ('Status flow: Proposed → Accepted → Superseded...'). grep -n 'immut' agents/architect.md → line 21 ('ADR immutability.'). PASS."
+      },
+      {
+        "ac": "AC4 — reconciliation.drift array with designed/built/resolution fields",
+        "evidence": "grep -n 'drift' agents/architect.md → line 38 ('add a reconciliation.drift array to that phase's ADR JSON — each entry has designed, built, and resolution fields'), line 112 (JSON template drift array), line 129 ('Phase-end reconciliation: fill the reconciliation.drift array...'). PASS."
+      },
+      {
+        "ac": "AC5 — Decision Index retained, references docs/data/adrs",
+        "evidence": "grep -n 'Decision Index' agents/architect.md → lines 15, 30, 34, 56, 61, 64. Line 64: '## Decision Index' with format listing docs/data/adrs/<id> path. PASS."
+      }
+    ],
+    "commandsRun": [
+      "grep -n 'docs/specs/decisions' agents/architect.md → PASS — zero matches",
+      "grep -n 'docs/data/adrs' agents/architect.md → PASS — multiple matches (lines 3, 8, 14, 34, 35, 83, 87)",
+      "grep -n 'relatedStoryIds' agents/architect.md → PASS — line 122",
+      "grep -n 'reconciliation' agents/architect.md → PASS — lines 10, 38, 111, 129",
+      "grep -n 'supersedes' agents/architect.md → PASS — lines 21, 120, 127",
+      "grep -n 'immut' agents/architect.md → PASS — line 21",
+      "grep -n 'drift' agents/architect.md → PASS — lines 38, 112, 129",
+      "grep -n 'Decision Index' agents/architect.md → PASS — lines 15, 30, 34, 56, 61, 64"
+    ],
+    "securityAndMigrationGates": "Secrets scan: PASS. Migration check: N/A — documentation-only change.",
+    "riskNotes": "None.",
+    "recommendedFollowUps": "None.",
+    "fixRequests": []
   }
 }

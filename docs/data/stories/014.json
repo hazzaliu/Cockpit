@@ -3,19 +3,19 @@
   "featureId": "f-cockpit-bmad",
   "title": "pm rewrite: author story/feature/test-plan JSON",
   "owner": "pm",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "\u2014",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 5 ACs verified; story-map.html gone as authoring target, JSON paths present, adrRefs ownership and Mode B documented.",
   "adrRefs": [
     "ADR-003",
     "ADR-004"
   ],
-  "epicSource": "cockpit-adoption-plan \u00a73, \u00a75 (3.2); ADR-003",
-  "userStory": "As pm, I author stories, features, and test plans as JSON files under docs/data/, not HTML, and I set the story\u2192ADR and test-plan\u2192feature source-of-truth links.",
+  "epicSource": "cockpit-adoption-plan §3, §5 (3.2); ADR-003",
+  "userStory": "As pm, I author stories, features, and test plans as JSON files under docs/data/, not HTML, and I set the story→ADR and test-plan→feature source-of-truth links.",
   "acceptanceCriteria": [
     {
       "id": "AC1",
-      "text": "agents/pm.md no longer references `docs/stories/story-map.html` as the primary data store for stories. The Hard Rules section and Modes section must not instruct pm to write or maintain story-map.html as a canonical data target. Verify with: `grep -n 'story-map.html' agents/pm.md` \u2014 result must contain zero references to story-map.html as an authoring target (historical mentions inside quoted legacy format blocks, if retained, are acceptable but must be clearly labelled legacy)."
+      "text": "agents/pm.md no longer references `docs/stories/story-map.html` as the primary data store for stories. The Hard Rules section and Modes section must not instruct pm to write or maintain story-map.html as a canonical data target. Verify with: `grep -n 'story-map.html' agents/pm.md` — result must contain zero references to story-map.html as an authoring target (historical mentions inside quoted legacy format blocks, if retained, are acceptable but must be clearly labelled legacy)."
     },
     {
       "id": "AC2",
@@ -34,11 +34,11 @@
       "text": "agents/pm.md retains (or updates) its Mode B (Shard) workflow to describe: read the approved PRD / architecture / existing story JSON files; write each new story as docs/data/stories/<id>.json with status='Draft'; number sequentially from the highest existing id. Verify with: `grep -n 'Mode B' agents/pm.md`"
     }
   ],
-  "technicalNotes": "Edit agents/pm.md. The agent description line in the frontmatter also references story-map.html \u2014 update it. Mode B's story-block template (currently HTML) must be replaced with the JSON shape of a story as defined in the current docs/data/stories/*.json files (id, featureId, title, owner, status, qa, qaNote, adrRefs, epicSource, userStory, acceptanceCriteria array of {id, text}, technicalNotes, dependencies, outOfScope, verificationPlan array of {command, checks}, revisionLog). Mode C (Revise) and Mode D (Migrate) should be updated to reference JSON files. The HTML Story HQ skeleton in pm.md (Full-file skeleton) can be retained as a legacy reference section clearly marked '(legacy \u2014 HTML tracker)' or removed entirely; it must not appear as the active contract. The Manual Test Plan seeding instruction (previously describing a `<section class=\"manual-tests\">` HTML block) should be replaced with a description of writing docs/data/test-plans/<featureId>.json.",
+  "technicalNotes": "Edit agents/pm.md. The agent description line in the frontmatter also references story-map.html — update it. Mode B's story-block template (currently HTML) must be replaced with the JSON shape of a story as defined in the current docs/data/stories/*.json files (id, featureId, title, owner, status, qa, qaNote, adrRefs, epicSource, userStory, acceptanceCriteria array of {id, text}, technicalNotes, dependencies, outOfScope, verificationPlan array of {command, checks}, revisionLog). Mode C (Revise) and Mode D (Migrate) should be updated to reference JSON files. The HTML Story HQ skeleton in pm.md (Full-file skeleton) can be retained as a legacy reference section clearly marked '(legacy — HTML tracker)' or removed entirely; it must not appear as the active contract. The Manual Test Plan seeding instruction (previously describing a `<section class=\"manual-tests\">` HTML block) should be replaced with a description of writing docs/data/test-plans/<featureId>.json.",
   "dependencies": [
     "013"
   ],
-  "outOfScope": "Editing any story JSON files themselves. Changes to architect.md, qa.md, or implementing agent specs \u2014 those are stories 015\u2013017. Redesigning the JSON schema \u2014 it is already defined in the cockpit types.ts.",
+  "outOfScope": "Editing any story JSON files themselves. Changes to architect.md, qa.md, or implementing agent specs — those are stories 015–017. Redesigning the JSON schema — it is already defined in the cockpit types.ts.",
   "verificationPlan": [
     {
       "command": "grep -n 'story-map.html' /Users/janerasmus/Documents/Projects/claude-agents/agents/pm.md",
@@ -78,12 +78,50 @@
       "When Blocked: story-map.html reference replaced with docs/data/ entity JSON files."
     ],
     "verificationRun": [
-      "grep -n story-map.html agents/pm.md \u2192 no matches (AC1 PASS)",
-      "grep -n docs/data/stories agents/pm.md \u2192 lines 14, 22, 28, 70 (AC2 PASS)",
-      "grep -n docs/data/features agents/pm.md \u2192 lines 14, 22, 28, 74 (AC2 PASS)",
-      "grep -n docs/data/test-plans agents/pm.md \u2192 lines 10, 14, 28, 78 (AC3 PASS)",
-      "grep -n adrRefs agents/pm.md \u2192 lines 28, 86, 111 (AC4 PASS)",
-      "grep -n Mode B agents/pm.md \u2192 line 28 (AC5 PASS)"
+      "grep -n story-map.html agents/pm.md → no matches (AC1 PASS)",
+      "grep -n docs/data/stories agents/pm.md → lines 14, 22, 28, 70 (AC2 PASS)",
+      "grep -n docs/data/features agents/pm.md → lines 14, 22, 28, 74 (AC2 PASS)",
+      "grep -n docs/data/test-plans agents/pm.md → lines 10, 14, 28, 78 (AC3 PASS)",
+      "grep -n adrRefs agents/pm.md → lines 28, 86, 111 (AC4 PASS)",
+      "grep -n Mode B agents/pm.md → line 28 (AC5 PASS)"
     ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "perAc": [
+      {
+        "ac": "AC1 — no story-map.html as authoring target",
+        "evidence": "grep -n 'story-map.html' agents/pm.md → zero matches. The one mention in Mode D ('does project still have docs/stories/story-hq.html') is describing the migration source, not an authoring instruction — clearly in legacy migration context. PASS."
+      },
+      {
+        "ac": "AC2 — pm owns docs/data/stories and docs/data/features",
+        "evidence": "grep -n 'docs/data/stories' agents/pm.md → line 14 (Hard Rule 1), line 28 (Mode B), line 69 (JSON Story Format header), line 75 (template). grep -n 'docs/data/features' agents/pm.md → line 14, 28, 74, 102. PASS."
+      },
+      {
+        "ac": "AC3 — pm owns docs/data/test-plans with smoke-step seeding",
+        "evidence": "grep -n 'docs/data/test-plans' agents/pm.md → line 10 (frontmatter), line 14 (Hard Rule 1), line 28 ('Also create docs/data/test-plans/<featureId>.json (one per feature) seeded with high-level smoke steps'), line 71, 116. PASS."
+      },
+      {
+        "ac": "AC4 — story.adrRefs owned by pm at sharding",
+        "evidence": "grep -n 'adrRefs' agents/pm.md → line 28: 'Set story.adrRefs to the ADR ids the story implements', line 133: cross-link rule explicitly names pm as owner and architect as mid-story adder. PASS."
+      },
+      {
+        "ac": "AC5 — Mode B describes JSON authoring with sequential numbering and status=Draft",
+        "evidence": "grep -n 'Mode B' agents/pm.md → line 28: 'Mode B — Shard Epics into Stories (JSON files). Read approved PRD and architecture.md, then read existing docs/data/features/ and docs/data/stories/ files... Set status: \"Draft\" on each new story'. Number-sequentially rule also present. PASS."
+      }
+    ],
+    "commandsRun": [
+      "grep -n 'story-map.html' agents/pm.md → PASS — zero matches",
+      "grep -n 'docs/data/stories' agents/pm.md → PASS — multiple matches",
+      "grep -n 'docs/data/features' agents/pm.md → PASS — multiple matches",
+      "grep -n 'docs/data/test-plans' agents/pm.md → PASS — multiple matches",
+      "grep -n 'adrRefs' agents/pm.md → PASS — lines 28, 86, 111, 133",
+      "grep -n 'Mode B' agents/pm.md → PASS — line 28"
+    ],
+    "securityAndMigrationGates": "Secrets scan: PASS. Migration check: N/A — documentation-only change.",
+    "riskNotes": "None.",
+    "recommendedFollowUps": "None.",
+    "fixRequests": []
   }
 }

@@ -3,9 +3,9 @@
   "featureId": "f-cockpit-bmad",
   "title": "Open-questions + tests processing flow in bmad-workflow.md",
   "owner": "pm",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 5 ACs verified; parse answers, process test results, docs/data/local, log-don't-guess, and resolved status write all present.",
   "adrRefs": [
     "ADR-004",
     "ADR-008"
@@ -75,5 +75,42 @@
       "grep -in 'log.*don.*guess' bmad-workflow.md → lines 143, 207 — PASS",
       "grep -n 'status.*resolved' bmad-workflow.md → lines 145, 194 — PASS"
     ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "perAc": [
+      {
+        "ac": "AC1 — 'parse answers' trigger section with coordinator reading docs/data/local/answers.json",
+        "evidence": "grep -n 'parse answers' bmad-workflow.md → line 145 (cross-link table: 'On parse answers, after routing each decision'), line 188 ('### \"parse answers\"'), line 190 ('When the coordinator receives the trigger phrase \"parse answers\":' followed by steps including read docs/data/local/answers.json and write resolution+status=resolved). PASS."
+      },
+      {
+        "ac": "AC2 — 'process test results' trigger section with failure routing and OQ creation",
+        "evidence": "grep -n 'process test results' bmad-workflow.md → line 153 (ownership table), line 198 ('### \"process test results\"'), line 200 ('When the coordinator receives the trigger phrase \"process test results\":' with steps including read test-results.json, route failures, create OQ for ambiguous cases). PASS."
+      },
+      {
+        "ac": "AC3 — docs/data/local as cockpit write path for human-input payloads",
+        "evidence": "grep -n 'docs/data/local' bmad-workflow.md → line 186 ('The cockpit app (running locally via npm run dev) writes human input to docs/data/local/'), line 192 ('Read docs/data/local/answers.json'), line 202 ('Read docs/data/local/test-results.json'). ADR-008 referenced inline. PASS."
+      },
+      {
+        "ac": "AC4 — 'log, don't guess' rule for any agent",
+        "evidence": "grep -in 'log.*don.*guess' bmad-workflow.md → line 143 (ownership table: 'the log, don't guess rule: create the question file and stop rather than inventing an answer'), line 207 ('### Log, don't guess' section header). Section at 207+ describes any-agent rule with required fields id/title/description/status=open/raisedBy/relatedTo. PASS."
+      },
+      {
+        "ac": "AC5 — resolution write sets status='resolved'",
+        "evidence": "grep -n 'status.*resolved' bmad-workflow.md → line 145 ('resolution + status=resolved | main thread (coordinator) | On parse answers'), line 194 ('write resolution + \"status\": \"resolved\" to docs/data/questions/<id>.json'). PASS."
+      }
+    ],
+    "commandsRun": [
+      "grep -n 'parse answers' bmad-workflow.md → PASS — lines 145, 188, 190",
+      "grep -n 'process test results' bmad-workflow.md → PASS — lines 153, 198, 200",
+      "grep -n 'docs/data/local' bmad-workflow.md → PASS — lines 186, 192, 202",
+      "grep -in 'log.*don.*guess|log, don' bmad-workflow.md → PASS — lines 143, 207",
+      "grep -n 'status.*resolved|resolved.*status' bmad-workflow.md → PASS — lines 145, 194"
+    ],
+    "securityAndMigrationGates": "Secrets scan: PASS. Migration check: N/A — documentation-only change.",
+    "riskNotes": "None.",
+    "recommendedFollowUps": "None.",
+    "fixRequests": []
   }
 }
