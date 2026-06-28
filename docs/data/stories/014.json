@@ -60,7 +60,7 @@
   "revisionLog": [],
   "impl": {
     "branch": "main",
-    "commit": "PENDING",
+    "commit": "8ea06dc",
     "filesTouched": [
       "agents/pm.md"
     ],
