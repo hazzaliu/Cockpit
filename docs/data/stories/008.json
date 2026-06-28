@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-foundation",
   "title": "Decouple from Lovable build glue",
   "owner": "ui-dev",
-  "status": "Draft",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
@@ -33,5 +33,33 @@
       "checks": "No matches after decoupling."
     }
   ],
+  "impl": {
+    "branch": "feat/cockpit-foundation",
+    "commit": "",
+    "filesTouched": [
+      "cockpit/vite.config.ts",
+      "cockpit/src/server.ts",
+      "cockpit/src/start.ts",
+      "cockpit/src/routes/__root.tsx",
+      "cockpit/package.json",
+      "cockpit/package-lock.json",
+      "cockpit/src/lib/lovable-error-reporting.ts (deleted)",
+      "cockpit/src/lib/error-capture.ts (deleted)",
+      "cockpit/src/lib/error-page.ts (deleted)"
+    ],
+    "notes": [
+      "AC1: Rewrote vite.config.ts with explicit plugins — tanstackStart({ server: { entry: 'server' } }) (bundles file-based router generation + nitro server build), react(), tailwindcss(), tsconfigPaths() (resolves the @/* alias from tsconfig). Preserved server.fs.allow ['..'] for the ../docs/data glob loader. No Lovable package, no componentTagger, no sandbox detection, no error plugins.",
+      "AC2: Deleted lovable-error-reporting.ts, error-capture.ts, error-page.ts. server.ts now returns a plain-text 500 fallback (kept the h3 catastrophic-SSR normalisation but dropped the out-of-band error capture). start.ts middleware returns a plain-text 500 fallback. __root.tsx dropped the reportLovableError import + its useEffect call-site (and the now-unused useEffect import); the React ErrorComponent UI is unchanged.",
+      "AC3: npm install (removed 66 packages), npm run build (client + nitro SSR bundle dist/server/server.js built from src/server.ts), npm run lint — verified.",
+      "Removed @lovable.dev/vite-tanstack-config from devDependencies.",
+      "Scope guard: left uncommitted in-flight story-010 work (src/data/seed.ts, src/data/schemas.ts, src/routes/README.md, docs/data/stories/010.json) untouched and OUT of this commit — those belong to the developer agent. The 7 prettier lint errors in seed.ts/schemas.ts originate from that uncommitted 010 work, not from story 008; lint is clean (0 errors) on the story-008 changes."
+    ],
+    "verificationRun": [
+      { "command": "npm install", "result": "PASS — removed 66 packages, 0 vulnerabilities" },
+      { "command": "npm run build", "result": "PASS — client + SSR built; dist/server/server.js emitted from src/server.ts entry" },
+      { "command": "grep -rn 'lovable' cockpit/src cockpit/*.ts* cockpit/package.json", "result": "PASS — no matches" },
+      { "command": "npm run lint", "result": "PASS for story-008 files (0 errors); 7 pre-existing prettier errors belong to uncommitted story-010 files, excluded from this commit" }
+    ]
+  },
   "revisionLog": []
 }
