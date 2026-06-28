@@ -1,0 +1,161 @@
+import { z } from "zod";
+
+// ────────────────────────────────────────────────────────────────────────────
+// Enum schemas (mirror the union types in types.ts)
+// ────────────────────────────────────────────────────────────────────────────
+
+export const PhaseSchema = z.enum(["Backlog", "Scoping", "In Progress", "Done"]);
+
+export const StoryStatusSchema = z.enum([
+  "Draft",
+  "Approved",
+  "In Progress",
+  "In Review",
+  "Done",
+  "Blocked",
+]);
+
+export const QaVerdictSchema = z.enum(["none", "Approved", "Needs Changes", "Blocked"]);
+
+export const AdrStatusSchema = z.enum(["Proposed", "Accepted", "Superseded"]);
+
+export const OqStatusSchema = z.enum(["open", "answered", "resolved", "parked"]);
+
+export const StepResultSchema = z.enum(["pass", "fail", "blocked"]).nullable();
+
+export const AgentSchema = z.enum([
+  "pm",
+  "architect",
+  "developer",
+  "ui-dev",
+  "dba",
+  "qa",
+  "release",
+  "code",
+]);
+
+// ────────────────────────────────────────────────────────────────────────────
+// Entity schemas
+// ────────────────────────────────────────────────────────────────────────────
+
+export const ProjectSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  slug: z.string(),
+  repo: z.string(),
+  description: z.string(),
+  accent: z.string().optional(),
+});
+
+export const FeatureSchema = z.object({
+  id: z.string(),
+  projectId: z.string().optional(), // may be injected by the loader
+  name: z.string(),
+  branch: z.string(),
+  phase: PhaseSchema,
+  goal: z.string(),
+  adrRefs: z.array(z.string()),
+  order: z.number().optional(),
+});
+
+export const StorySchema = z.object({
+  id: z.string(),
+  featureId: z.string(),
+  projectId: z.string().optional(), // may be injected by the loader
+  title: z.string(),
+  owner: AgentSchema,
+  status: StoryStatusSchema,
+  qa: QaVerdictSchema,
+  qaNote: z.string(),
+  adrRefs: z.array(z.string()),
+  epicSource: z.string(),
+  userStory: z.string(),
+  acceptanceCriteria: z.array(z.object({ text: z.string() })),
+  technicalNotes: z.string(),
+  dependencies: z.array(z.string()),
+  outOfScope: z.string(),
+  verificationPlan: z.array(z.object({ command: z.string(), checks: z.string() })),
+  impl: z
+    .object({
+      branch: z.string(),
+      commit: z.string(),
+      filesTouched: z.array(z.string()),
+      notes: z.array(z.string()),
+      verificationRun: z.array(z.string()),
+    })
+    .optional(),
+  qaReport: z
+    .object({
+      verdict: QaVerdictSchema,
+      confidence: z.string(),
+      perAc: z.array(z.object({ ac: z.string(), evidence: z.string() })),
+      fixRequests: z.array(z.string()),
+    })
+    .optional(),
+  revisionLog: z.array(z.object({ date: z.string(), change: z.string(), reason: z.string() })),
+});
+
+export const AdrOptionSchema = z.object({
+  label: z.enum(["A", "B", "C"]),
+  summary: z.string(),
+  pros: z.array(z.string()),
+  cons: z.array(z.string()),
+});
+
+export const AdrSchema = z.object({
+  id: z.string(),
+  projectId: z.string().optional(), // may be injected by the loader
+  title: z.string(),
+  status: AdrStatusSchema,
+  date: z.string(),
+  phase: z.string(),
+  context: z.string(),
+  options: z.array(AdrOptionSchema),
+  chosen: z.enum(["A", "B", "C"]),
+  decision: z.string(),
+  consequences: z.string(),
+  costCapacity: z.string().optional(),
+  reconciliation: z
+    .object({
+      drift: z.array(
+        z.object({
+          designed: z.string(),
+          built: z.string(),
+          resolution: z.string(),
+        }),
+      ),
+    })
+    .optional(),
+  supersedes: z.string().optional(),
+  supersededBy: z.string().optional(),
+  relatedStoryIds: z.array(z.string()),
+  relatedOqIds: z.array(z.string()),
+});
+
+export const OpenQuestionSchema = z.object({
+  id: z.string(),
+  projectId: z.string().optional(), // may be injected by the loader
+  title: z.string(),
+  description: z.string(),
+  status: OqStatusSchema,
+  raisedBy: z.union([AgentSchema, z.literal("coordinator")]),
+  relatedTo: z.array(z.object({ label: z.string(), href: z.string().optional() })),
+  resolution: z.string().optional(),
+  humanAnswer: z.string().optional(),
+  humanStatus: OqStatusSchema.optional(),
+});
+
+export const TestStepSchema = z.object({
+  label: z.string(),
+  instruction: z.string(),
+  result: StepResultSchema,
+  comment: z.string().optional(),
+});
+
+export const TestPlanSchema = z.object({
+  id: z.string(),
+  projectId: z.string().optional(), // may be injected by the loader
+  featureId: z.string(),
+  title: z.string(),
+  steps: z.array(TestStepSchema),
+});

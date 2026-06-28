@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-foundation",
   "title": "zod schemas + JSON-per-entity file loader",
   "owner": "developer",
-  "status": "Draft",
+  "status": "In Progress",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
@@ -33,5 +33,17 @@
       "checks": "Builds with data sourced from docs/data."
     }
   ],
+  "impl": {
+    "branch": "feat/cockpit-foundation",
+    "commit": "",
+    "filesTouched": [
+      "cockpit/src/data/schemas.ts",
+      "cockpit/src/data/seed.ts"
+    ],
+    "notes": [
+      "In progress."
+    ],
+    "verificationRun": []
+  },
   "revisionLog": []
 }

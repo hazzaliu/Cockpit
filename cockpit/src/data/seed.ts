@@ -1,4 +1,13 @@
 import type { Adr, Feature, OpenQuestion, Project, Story, TestPlan } from "./types";
+import {
+  AdrSchema,
+  FeatureSchema,
+  OpenQuestionSchema,
+  ProjectSchema,
+  StorySchema,
+  TestPlanSchema,
+} from "./schemas";
+import type { ZodTypeAny, ZodError } from "zod";
 
 // ────────────────────────────────────────────────────────────────────────────
 // File-based data loader (replaces the former hardcoded seed).
@@ -22,11 +31,37 @@ const adrMods = import.meta.glob("../../../docs/data/adrs/*.json", { eager: true
 const questionMods = import.meta.glob("../../../docs/data/questions/*.json", { eager: true });
 const testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json", { eager: true });
 
-function vals<T>(mods: Record<string, unknown>): T[] {
-  return Object.values(mods).map((m) => ((m as { default?: unknown }).default ?? m) as T);
+// ────────────────────────────────────────────────────────────────────────────
+// Validation helper — parses with a zod schema and throws with file path on
+// failure so invalid data is never silently swallowed.
+// ────────────────────────────────────────────────────────────────────────────
+
+function parseOrThrow<T>(
+  schema: ZodTypeAny,
+  raw: unknown,
+  filePath: string,
+  entityName: string,
+): T {
+  const result = schema.safeParse(raw);
+  if (!result.success) {
+    const err = result.error as ZodError;
+    throw new Error(`Invalid ${entityName} in ${filePath}: ${err.message}`);
+  }
+  return result.data as T;
 }
 
-const project = vals<Project>(projectMods)[0];
+function valsValidated<T>(
+  mods: Record<string, unknown>,
+  schema: ZodTypeAny,
+  entityName: string,
+): T[] {
+  return Object.entries(mods).map(([filePath, m]) => {
+    const raw = (m as { default?: unknown }).default ?? m;
+    return parseOrThrow<T>(schema, raw, filePath, entityName);
+  });
+}
+
+const project = valsValidated<Project>(projectMods, ProjectSchema, "Project")[0];
 const PID = project?.id ?? "unknown";
 
 // Inject projectId (entity files are project-agnostic on disk).
@@ -38,13 +73,23 @@ const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
 
 export const projects: Project[] = project ? [project] : [];
 
-export const features: Feature[] = withPid(vals<Feature>(featureMods)).sort(
-  (a, b) => (a.order ?? 999) - (b.order ?? 999) || byId(a, b),
+export const features: Feature[] = withPid(
+  valsValidated<Feature>(featureMods, FeatureSchema, "Feature"),
+).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || byId(a, b));
+
+export const stories: Story[] = withPid(valsValidated<Story>(storyMods, StorySchema, "Story")).sort(
+  byId,
 );
-export const stories: Story[] = withPid(vals<Story>(storyMods)).sort(byId);
-export const adrs: Adr[] = withPid(vals<Adr>(adrMods)).sort(byId);
-export const openQuestions: OpenQuestion[] = withPid(vals<OpenQuestion>(questionMods)).sort(byId);
-export const testPlans: TestPlan[] = withPid(vals<TestPlan>(testPlanMods));
+
+export const adrs: Adr[] = withPid(valsValidated<Adr>(adrMods, AdrSchema, "Adr")).sort(byId);
+
+export const openQuestions: OpenQuestion[] = withPid(
+  valsValidated<OpenQuestion>(questionMods, OpenQuestionSchema, "OpenQuestion"),
+).sort(byId);
+
+export const testPlans: TestPlan[] = withPid(
+  valsValidated<TestPlan>(testPlanMods, TestPlanSchema, "TestPlan"),
+);
 
 // ────────────────────────────────────────────────────────────────────────────
 // Helpers (unchanged interface)
