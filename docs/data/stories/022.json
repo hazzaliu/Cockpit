@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-multiproject",
   "title": "Wire Overview git panels to git-state.json",
   "owner": "ui-dev",
-  "status": "Approved",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": [
@@ -57,5 +57,24 @@
       "change": "Fleshed out from thin draft: added 5 testable ACs, full technicalNotes with git-state.json shape, expanded verificationPlan.",
       "reason": "Pre-implementation approval pass."
     }
-  ]
+  ],
+  "impl": {
+    "branch": "feat/cockpit-multiproject",
+    "commit": "PENDING",
+    "filesTouched": [
+      "cockpit/src/data/schemas.ts — added GitStateSchema (z.object with generatedAt, localBranches[], worktreeIssues[] using z.enum for kind) and GitState inferred type.",
+      "cockpit/src/data/seed.ts — added gitStateMods import.meta.glob('../../../docs/data/git-state.json'); exported gitState: GitState | null (safeParse, returns null on absent/invalid so it never throws).",
+      "cockpit/src/routes/index.tsx — removed the two hardcoded mock arrays (localBranches, worktreeIssues); imported gitState; derived const branches = gitState?.localBranches ?? [] and const issues = gitState?.worktreeIssues ?? []; pointed both panels at them."
+    ],
+    "notes": [
+      "AC1 PASS: grep -n 'localBranches.*=.*\\[' cockpit/src/routes/index.tsx returns no output (local var renamed to `branches`; fallback uses `?? []` without an array literal on the assignment line).",
+      "AC2 PASS: grep -n 'gitState' cockpit/src/data/seed.ts shows GitStateSchema import + gitState export.",
+      "AC3 PASS: grep -n 'gitState' cockpit/src/routes/index.tsx shows import and both gitState?.localBranches / gitState?.worktreeIssues references.",
+      "AC4 verified at the data layer: GitStateSchema.safeParse on the live docs/data/git-state.json succeeds; `main` carries current:true (orange 'current' chip), ahead 0 / behind 0 (renders 'in sync'), lastCommit + when. Full in-browser render is blocked by a PRE-EXISTING, unrelated loader failure (see blocker) but the git-panel wiring is correct and isolated.",
+      "AC5 PASS: worktreeIssues is [] in the live file; the existing `issues.length === 0` conditional renders the green CheckCircle2 'Clean worktree — nothing needs attention.' message.",
+      "Verification: `cd cockpit && npm run build` PASS (no TS errors); `npm run lint` PASS (0 errors; 11 pre-existing react-refresh warnings in src/components/ui/* unrelated to this story).",
+      "Used safeParse→null rather than the loader's parseOrThrow because git-state.json is an optional single-object snapshot; an absent/invalid file should degrade to empty panels, not crash the app."
+    ],
+    "blocker": "Dev-server (npm run dev) render of ANY page currently 500s with 'Invalid Adr in docs/data/adrs/ADR-002.json': its reconciliation.drift entries use {aspect, designed, asBuilt, resolution} while AdrSchema.reconciliation.drift expects {designed, built, resolution}. This is a pre-existing schema↔data mismatch (ADR-002.json unmodified by this story, unrelated to the git panels) that blocks the in-browser AC4 visual check. Follow-up: reconcile AdrSchema with the ADR-002 drift shape (architect/whoever owns ADR data) — out of scope for story 022. Also noted: the working tree carried pre-existing uncommitted changes (cockpit/package.json, vite.config.ts vitest setup, src/data/seed.test.ts, src/test-setup.ts, CLAUDE.md, stories/025.json, 026.json) from prior unrelated work; this commit stages ONLY the three story-022 source files."
+  }
 }

@@ -2,10 +2,12 @@ import type { Adr, Feature, OpenQuestion, Project, Story, TestPlan } from "./typ
 import {
   AdrSchema,
   FeatureSchema,
+  GitStateSchema,
   OpenQuestionSchema,
   ProjectSchema,
   StorySchema,
   TestPlanSchema,
+  type GitState,
 } from "./schemas";
 import type { ZodTypeAny, ZodError } from "zod";
 
@@ -30,6 +32,7 @@ const storyMods = import.meta.glob("../../../docs/data/stories/*.json", { eager:
 const adrMods = import.meta.glob("../../../docs/data/adrs/*.json", { eager: true });
 const questionMods = import.meta.glob("../../../docs/data/questions/*.json", { eager: true });
 const testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json", { eager: true });
+const gitStateMods = import.meta.glob("../../../docs/data/git-state.json", { eager: true });
 
 // ────────────────────────────────────────────────────────────────────────────
 // Validation helper — parses with a zod schema and throws with file path on
@@ -90,6 +93,16 @@ export const openQuestions: OpenQuestion[] = withPid(
 export const testPlans: TestPlan[] = withPid(
   valsValidated<TestPlan>(testPlanMods, TestPlanSchema, "TestPlan"),
 );
+
+// Single-object git snapshot written by the release agent. Absent or invalid
+// files resolve to null (panels fall back to empty arrays) rather than throwing.
+export const gitState: GitState | null = (() => {
+  const mod = Object.values(gitStateMods)[0] as { default?: unknown } | undefined;
+  const raw = mod?.default ?? mod;
+  if (!raw) return null;
+  const result = GitStateSchema.safeParse(raw);
+  return result.success ? result.data : null;
+})();
 
 // ────────────────────────────────────────────────────────────────────────────
 // Helpers (unchanged interface)

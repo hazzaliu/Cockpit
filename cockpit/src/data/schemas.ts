@@ -151,3 +151,31 @@ export const TestPlanSchema = z.object({
   title: z.string(),
   steps: z.array(TestStepSchema),
 });
+
+// ────────────────────────────────────────────────────────────────────────────
+// Git state — a single object snapshot written by the release agent into
+// docs/data/git-state.json (not a collection like the entity files above).
+// ────────────────────────────────────────────────────────────────────────────
+
+export const GitStateSchema = z.object({
+  generatedAt: z.string(),
+  localBranches: z.array(
+    z.object({
+      name: z.string(),
+      ahead: z.number(),
+      behind: z.number(),
+      lastCommit: z.string(),
+      when: z.string(),
+      current: z.boolean().optional(),
+    }),
+  ),
+  worktreeIssues: z.array(
+    z.object({
+      kind: z.enum(["stray-commit", "uncommitted", "stale"]),
+      label: z.string(),
+      detail: z.string(),
+    }),
+  ),
+});
+
+export type GitState = z.infer<typeof GitStateSchema>;
