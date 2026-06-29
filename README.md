@@ -224,6 +224,19 @@ source yet.
   where those regions have content; `revisionLog: []`, `adrRefs: []`. Work in batches of ~20,
   committing each batch. Do **not** delete `story-map.html` yet.
 
+**Parallelising a large story set.** Do it in two passes. (1) One `pm` pass establishes the shared
+contract — `project.json` and **all** `docs/data/features/<slug>.json` (every feature id the stories
+will reference) — and fixes the fidelity boundary. (2) Then fan out multiple `pm` agents in
+parallel, each owning a **disjoint** story-id range and referencing the already-frozen feature ids.
+Disjoint ranges + a frozen feature set = no collisions and no inconsistently-invented features. Keep
+bulk-history fidelity light (title + one-paragraph summary in `userStory`) and reserve full
+spec/impl/qa reconstruction for active/recent stories.
+
+**Backlog/notes are NOT open questions.** A freeform backlog or notes file (e.g.
+`docs/stories/backlog.md`) is parked TODOs, not blocking unknowns. Do **not** migrate it into
+`docs/data/questions/` (per `cockpit-questions`). Either drop it from the migration or hand the items
+to the user to triage; only create a question for a genuine, current blocking decision.
+
 **Phase 5 — Update `CLAUDE.md`.** In the File Organisation section, replace the
 `docs/stories/story-map.html` and `docs/specs/decisions/` lines with the `docs/data/` tree (the
 five entity dirs + `git-state.json` + gitignored `local/`). Ensure the Companion repo section and a
@@ -231,6 +244,13 @@ Cockpit section are present (copy from `CLAUDE.template.md`).
 
 **Phase 6 — Verify before deleting.** Run the cockpit's schema-validation suite against the new
 data, then eyeball every view:
+
+> **Schema-valid ≠ renders.** `npm test` validates JSON against the zod schemas; it does **not**
+> prove the views render. The cockpit renders data **client-side**, so `curl`/SSR returns only the
+> app shell and will NOT surface a render crash. You MUST drive a real browser: open the Stories
+> view and **expand a story** that has an `impl`/`qaReport` block (one per project), and open an ADR.
+> A free-form field like `impl` can be perfectly schema-valid yet crash a view that assumes a fixed
+> shape — this exact gap once shipped a Stories-page crash that the schema suite passed clean.
 
 ```bash
 cd ~/Documents/Projects/claude-agents/cockpit && npm test   # 0 schema errors

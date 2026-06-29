@@ -49,8 +49,14 @@ dba · qa · release · code.
 
 - `acceptanceCriteria`: `[{ "text": "..." }]`
 - `verificationPlan`: `[{ "command": "...", "checks": "..." }]`
-- `impl`: `{ "branch", "commit", "filesTouched": [], "notes": [], "verificationRun": [] }` — `notes`
-  and `verificationRun` are arrays of strings; omit the whole block until work is done.
+- `impl`: a **free-form object** — the schema is `z.record(z.unknown())`, NOT a fixed shape. The
+  **recommended canonical keys** are `{ "branch", "commit", "filesTouched": [], "notes": [],
+  "verificationRun": [] }` (string arrays) — author with these so views render richly — but the
+  schema accepts any keys and historical/migrated stories legitimately vary (e.g. `{ filesTouched,
+  verificationRun }`, `{ summary, ac1, ... }`, `{ files, notes }`). Two consequences: **(1)** when
+  authoring, prefer the canonical keys; **(2)** any cockpit view that reads `impl` MUST render
+  defensively — guard every key, never assume a field exists (a missing `notes`/`filesTouched` must
+  not throw). Omit the whole block until work is done.
 - `qaReport`: `{ "verdict", "confidence", "perAc": [{ "ac", "evidence" }], "fixRequests": [] }` —
   the field is `perAc`, not `perAcEvidence`.
 - `revisionLog`: `[{ "date", "change", "reason" }]`
@@ -105,3 +111,6 @@ The cockpit loader throws `Invalid Story in <file>: <reason>` on any schema viol
 confirm by loading it: `cd ~/.claude/bmad/cockpit && npm run dev` and open the Stories view — the
 story must render without a load error. In the companion repo itself, `npm test` runs the full
 zod-validation suite over every `docs/data` file.
+
+If a migrated or authored file fails validation, fix the file — never relax the schema to make the
+error go away (see developer Hard Rule 13).

@@ -23,6 +23,14 @@ Each blocking unknown the human must decide is one file: `docs/data/questions/<i
 the home of the **"log, don't guess"** rule — when you hit a decision that's the user's to make,
 you create an open question with `status: "open"` and **stop**, rather than guessing.
 
+## What is NOT an open question
+
+An open question is a **blocking unknown the human must decide now** — not a parked TODO, a backlog
+item, a future enhancement, or a freeform note. Do **not** create questions from a project's backlog
+or notes file (e.g. `docs/stories/backlog.md`), and do not use questions to track deferred work. If
+it isn't blocking a current decision, it doesn't belong here. When in doubt, leave it out and hand
+it to the user to triage — a cockpit full of non-questions is worse than an empty one.
+
 **Canonical schema:** `~/.claude/bmad/cockpit/src/data/types.ts` (`OpenQuestion`) and
 `cockpit/src/data/schemas.ts` (`OpenQuestionSchema`). Schema wins.
 
