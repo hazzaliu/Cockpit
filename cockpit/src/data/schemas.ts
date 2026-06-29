@@ -84,16 +84,7 @@ export const StorySchema = z.object({
       fixRequests: z.array(z.string()),
     })
     .optional(),
-  // Revision log entries are normally objects { date, change, reason }. Some legacy story files
-  // contain bare strings (e.g. budget-master story 068); the union accepts both so the cockpit
-  // degrades gracefully rather than refusing to load. A future data-migration story can normalise
-  // the string entries into the canonical object form.
-  revisionLog: z.array(
-    z.union([
-      z.object({ date: z.string(), change: z.string(), reason: z.string() }),
-      z.string(),
-    ]),
-  ),
+  revisionLog: z.array(z.object({ date: z.string(), change: z.string(), reason: z.string() })),
 });
 
 export const AdrOptionSchema = z.object({
