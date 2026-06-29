@@ -11,12 +11,32 @@ import {
 
 // Use import.meta.glob to load raw JSON files directly, matching seed.ts's approach.
 // Each map key is the file path; value is the raw module (default export = the JSON object).
-const projectMods = import.meta.glob("../../../docs/data/project.json", { eager: true });
-const featureMods = import.meta.glob("../../../docs/data/features/*.json", { eager: true });
-const storyMods = import.meta.glob("../../../docs/data/stories/*.json", { eager: true });
-const adrMods = import.meta.glob("../../../docs/data/adrs/*.json", { eager: true });
-const questionMods = import.meta.glob("../../../docs/data/questions/*.json", { eager: true });
-const testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json", { eager: true });
+// Two glob blocks per entity: one for claude-agents (in-repo) and one for budget-master-kilo
+// (sibling repo). Keys are full paths so they are distinct across repos — safe to spread-merge.
+
+// ── claude-agents ────────────────────────────────────────────────────────────
+const ca_projectMods = import.meta.glob("../../../docs/data/project.json", { eager: true });
+const ca_featureMods = import.meta.glob("../../../docs/data/features/*.json", { eager: true });
+const ca_storyMods = import.meta.glob("../../../docs/data/stories/*.json", { eager: true });
+const ca_adrMods = import.meta.glob("../../../docs/data/adrs/*.json", { eager: true });
+const ca_questionMods = import.meta.glob("../../../docs/data/questions/*.json", { eager: true });
+const ca_testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json", { eager: true });
+
+// ── budget-master-kilo (sibling repo) ────────────────────────────────────────
+const bm_projectMods = import.meta.glob("../../../../budget-master-kilo/docs/data/project.json", { eager: true });
+const bm_featureMods = import.meta.glob("../../../../budget-master-kilo/docs/data/features/*.json", { eager: true });
+const bm_storyMods = import.meta.glob("../../../../budget-master-kilo/docs/data/stories/*.json", { eager: true });
+const bm_adrMods = import.meta.glob("../../../../budget-master-kilo/docs/data/adrs/*.json", { eager: true });
+const bm_questionMods = import.meta.glob("../../../../budget-master-kilo/docs/data/questions/*.json", { eager: true });
+const bm_testPlanMods = import.meta.glob("../../../../budget-master-kilo/docs/data/test-plans/*.json", { eager: true });
+
+// Merged maps (file paths are globally unique across repos).
+const projectMods = { ...ca_projectMods, ...bm_projectMods };
+const featureMods = { ...ca_featureMods, ...bm_featureMods };
+const storyMods = { ...ca_storyMods, ...bm_storyMods };
+const adrMods = { ...ca_adrMods, ...bm_adrMods };
+const questionMods = { ...ca_questionMods, ...bm_questionMods };
+const testPlanMods = { ...ca_testPlanMods, ...bm_testPlanMods };
 
 function rawFrom(mod: unknown): unknown {
   return (mod as { default?: unknown }).default ?? mod;

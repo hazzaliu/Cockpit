@@ -56,7 +56,8 @@ export interface Story {
     perAc: { ac: string; evidence: string }[];
     fixRequests: string[];
   };
-  revisionLog: { date: string; change: string; reason: string }[];
+  /** Normally { date, change, reason } objects; bare strings are accepted for legacy data. */
+  revisionLog: ({ date: string; change: string; reason: string } | string)[];
 }
 
 export interface Adr {
