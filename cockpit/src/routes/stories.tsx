@@ -4,6 +4,7 @@ import { features, stories, testPlans } from "@/data/seed";
 import { useFeatureFilter } from "@/components/filter-context";
 import { StatusBadge } from "@/components/status-badge";
 import { refLink, CrossLinkText } from "@/components/cross-link";
+import { ImplBlock } from "@/components/impl-block";
 import type { QaVerdict, Story, StoryStatus } from "@/data/types";
 import {
   Select,
@@ -346,44 +347,9 @@ function StoryDetail({ story }: { story: Story }) {
           )}
         </Section>
 
-        {story.impl && (
+        {story.impl && Object.keys(story.impl).length > 0 && (
           <Section title="Implementation">
-            <div className="space-y-2 rounded-md border border-border bg-panel p-3">
-              <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-                <span className="text-muted-foreground">branch</span>
-                <code className="font-mono">{story.impl.branch}</code>
-                <span className="text-muted-foreground">commit</span>
-                <code className="font-mono">{story.impl.commit}</code>
-              </div>
-              <details>
-                <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
-                  {story.impl.filesTouched.length} files touched
-                </summary>
-                <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-muted-foreground">
-                  {story.impl.filesTouched.map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-              </details>
-              <div>
-                <div className="text-xs text-muted-foreground">Notes</div>
-                <ul className="mt-1 list-disc pl-4 text-xs">
-                  {story.impl.notes.map((n, i) => (
-                    <li key={i}>
-                      <CrossLinkText>{n}</CrossLinkText>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <div className="text-xs text-muted-foreground">Verification run</div>
-                <ul className="mt-1 space-y-0.5 font-mono text-[11px]">
-                  {story.impl.verificationRun.map((v, i) => (
-                    <li key={i}>{v}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            <ImplBlock impl={story.impl} />
           </Section>
         )}
 

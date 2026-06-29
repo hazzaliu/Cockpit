@@ -43,13 +43,12 @@ export interface Story {
   dependencies: string[];
   outOfScope: string;
   verificationPlan: { command: string; checks: string }[];
-  impl?: {
-    branch: string;
-    commit: string;
-    filesTouched: string[];
-    notes: string[];
-    verificationRun: string[];
-  };
+  /**
+   * Free-form implementation block. Keys vary wildly across stories and
+   * projects (see schemas.ts: `impl: z.record(z.unknown())`). The renderer in
+   * stories.tsx must tolerate any shape — do not assume canonical keys here.
+   */
+  impl?: Record<string, unknown>;
   qaReport?: {
     verdict: QaVerdict;
     confidence: string;
