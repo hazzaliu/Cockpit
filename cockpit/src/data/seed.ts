@@ -12,27 +12,43 @@ import {
 import type { ZodTypeAny, ZodError } from "zod";
 
 // ────────────────────────────────────────────────────────────────────────────
-// File-based data loader (replaces the former hardcoded seed).
+// File-based data loader — multi-project, cross-repo edition.
 //
-// The cockpit reads its data from the repo's `docs/data/` tree, NOT from this
-// module. Each project self-describes via `docs/data/project.json`; entity files
+// Each project self-describes via its own `docs/data/project.json`. Entity files
 // (features/stories/adrs/questions/test-plans) live in sibling dirs and OMIT
-// `projectId` — the loader injects it from the project descriptor. This is the
-// dogfood form (a single in-repo project: claude-agents).
+// `projectId` — the loader injects it from the project descriptor.
 //
-// Multi-project across repos (story 011, ADR-005) swaps these in-repo globs for a
-// registry-driven fs loader that aggregates each project's `docs/data/` dir and
-// injects `projectId` per dir — behind this exact same export interface, so no
-// view changes. The export names here are the stable contract every route imports.
+// import.meta.glob patterns MUST be static string literals (Vite limitation).
+// Two explicit blocks are required — one per project repo:
+//   • claude-agents  →  ../../../docs/data/...         (in-repo, 3 levels up)
+//   • budget-master  →  ../../../../budget-master-kilo/docs/data/...  (sibling repo, 4 levels up)
+//
+// A project whose globs return empty (e.g. sibling repo absent on another
+// machine) contributes nothing and never throws. Malformed JSON still fails
+// loudly with its file path (parseOrThrow).
+//
+// gitState is sourced from the claude-agents in-repo git-state.json only.
+// Per-project git-state is a follow-up (ADR-005 phase 2).
+//
+// Export surface is unchanged — all downstream routes import from this module.
 // ────────────────────────────────────────────────────────────────────────────
 
-const projectMods = import.meta.glob("../../../docs/data/project.json", { eager: true });
-const featureMods = import.meta.glob("../../../docs/data/features/*.json", { eager: true });
-const storyMods = import.meta.glob("../../../docs/data/stories/*.json", { eager: true });
-const adrMods = import.meta.glob("../../../docs/data/adrs/*.json", { eager: true });
-const questionMods = import.meta.glob("../../../docs/data/questions/*.json", { eager: true });
-const testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json", { eager: true });
-const gitStateMods = import.meta.glob("../../../docs/data/git-state.json", { eager: true });
+// ── claude-agents globs ──────────────────────────────────────────────────────
+const ca_projectMods = import.meta.glob("../../../docs/data/project.json", { eager: true });
+const ca_featureMods = import.meta.glob("../../../docs/data/features/*.json", { eager: true });
+const ca_storyMods = import.meta.glob("../../../docs/data/stories/*.json", { eager: true });
+const ca_adrMods = import.meta.glob("../../../docs/data/adrs/*.json", { eager: true });
+const ca_questionMods = import.meta.glob("../../../docs/data/questions/*.json", { eager: true });
+const ca_testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json", { eager: true });
+const ca_gitStateMods = import.meta.glob("../../../docs/data/git-state.json", { eager: true });
+
+// ── budget-master-kilo globs (sibling repo) ───────────────────────────────────
+const bm_projectMods = import.meta.glob("../../../../budget-master-kilo/docs/data/project.json", { eager: true });
+const bm_featureMods = import.meta.glob("../../../../budget-master-kilo/docs/data/features/*.json", { eager: true });
+const bm_storyMods = import.meta.glob("../../../../budget-master-kilo/docs/data/stories/*.json", { eager: true });
+const bm_adrMods = import.meta.glob("../../../../budget-master-kilo/docs/data/adrs/*.json", { eager: true });
+const bm_questionMods = import.meta.glob("../../../../budget-master-kilo/docs/data/questions/*.json", { eager: true });
+const bm_testPlanMods = import.meta.glob("../../../../budget-master-kilo/docs/data/test-plans/*.json", { eager: true });
 
 // ────────────────────────────────────────────────────────────────────────────
 // Validation helper — parses with a zod schema and throws with file path on
@@ -64,40 +80,69 @@ function valsValidated<T>(
   });
 }
 
-const project = valsValidated<Project>(projectMods, ProjectSchema, "Project")[0];
-const PID = project?.id ?? "unknown";
-
-// Inject projectId (entity files are project-agnostic on disk).
-function withPid<T>(rows: T[]): (T & { projectId: string })[] {
-  return rows.map((r) => ({ projectId: PID, ...(r as object) }) as T & { projectId: string });
+// Inject projectId into entity rows. Takes an explicit pid so each project
+// injects its own id rather than a shared module-level constant.
+function withPid<T>(rows: T[], pid: string): (T & { projectId: string })[] {
+  return rows.map((r) => ({ projectId: pid, ...(r as object) }) as T & { projectId: string });
 }
 
 const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
 
-export const projects: Project[] = project ? [project] : [];
+// ────────────────────────────────────────────────────────────────────────────
+// Load each project. A graceful-degrade wrapper returns the empty array /
+// null sentinel when a project's glob set is absent (sibling repo not cloned).
+// ────────────────────────────────────────────────────────────────────────────
 
-export const features: Feature[] = withPid(
-  valsValidated<Feature>(featureMods, FeatureSchema, "Feature"),
-).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || byId(a, b));
+function loadProject(projectMods: Record<string, unknown>): Project | null {
+  if (Object.keys(projectMods).length === 0) return null;
+  return valsValidated<Project>(projectMods, ProjectSchema, "Project")[0] ?? null;
+}
 
-export const stories: Story[] = withPid(valsValidated<Story>(storyMods, StorySchema, "Story")).sort(
-  byId,
-);
+const caProject = loadProject(ca_projectMods);
+const bmProject = loadProject(bm_projectMods);
 
-export const adrs: Adr[] = withPid(valsValidated<Adr>(adrMods, AdrSchema, "Adr")).sort(byId);
+const caPid = caProject?.id ?? "claude-agents";
+const bmPid = bmProject?.id ?? "budget-master";
 
-export const openQuestions: OpenQuestion[] = withPid(
-  valsValidated<OpenQuestion>(questionMods, OpenQuestionSchema, "OpenQuestion"),
-).sort(byId);
+// ────────────────────────────────────────────────────────────────────────────
+// Exported collections — concatenate both projects, claude-agents first.
+// ────────────────────────────────────────────────────────────────────────────
 
-export const testPlans: TestPlan[] = withPid(
-  valsValidated<TestPlan>(testPlanMods, TestPlanSchema, "TestPlan"),
-);
+export const projects: Project[] = [
+  ...(caProject ? [caProject] : []),
+  ...(bmProject ? [bmProject] : []),
+];
 
-// Single-object git snapshot written by the release agent. Absent or invalid
-// files resolve to null (panels fall back to empty arrays) rather than throwing.
+export const features: Feature[] = [
+  ...withPid(valsValidated<Feature>(ca_featureMods, FeatureSchema, "Feature"), caPid),
+  ...withPid(valsValidated<Feature>(bm_featureMods, FeatureSchema, "Feature"), bmPid),
+].sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || byId(a, b));
+
+export const stories: Story[] = [
+  ...withPid(valsValidated<Story>(ca_storyMods, StorySchema, "Story"), caPid),
+  ...withPid(valsValidated<Story>(bm_storyMods, StorySchema, "Story"), bmPid),
+].sort(byId);
+
+export const adrs: Adr[] = [
+  ...withPid(valsValidated<Adr>(ca_adrMods, AdrSchema, "Adr"), caPid),
+  ...withPid(valsValidated<Adr>(bm_adrMods, AdrSchema, "Adr"), bmPid),
+].sort(byId);
+
+export const openQuestions: OpenQuestion[] = [
+  ...withPid(valsValidated<OpenQuestion>(ca_questionMods, OpenQuestionSchema, "OpenQuestion"), caPid),
+  ...withPid(valsValidated<OpenQuestion>(bm_questionMods, OpenQuestionSchema, "OpenQuestion"), bmPid),
+].sort(byId);
+
+export const testPlans: TestPlan[] = [
+  ...withPid(valsValidated<TestPlan>(ca_testPlanMods, TestPlanSchema, "TestPlan"), caPid),
+  ...withPid(valsValidated<TestPlan>(bm_testPlanMods, TestPlanSchema, "TestPlan"), bmPid),
+];
+
+// Single-object git snapshot written by the release agent. Sourced from the
+// claude-agents in-repo git-state.json only — per-project git-state is a
+// follow-up (ADR-005 phase 2). Absent or invalid files resolve to null.
 export const gitState: GitState | null = (() => {
-  const mod = Object.values(gitStateMods)[0] as { default?: unknown } | undefined;
+  const mod = Object.values(ca_gitStateMods)[0] as { default?: unknown } | undefined;
   const raw = mod?.default ?? mod;
   if (!raw) return null;
   const result = GitStateSchema.safeParse(raw);
