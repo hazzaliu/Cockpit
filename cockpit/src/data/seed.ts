@@ -50,6 +50,14 @@ const bm_adrMods = import.meta.glob("../../../../budget-master-kilo/docs/data/ad
 const bm_questionMods = import.meta.glob("../../../../budget-master-kilo/docs/data/questions/*.json", { eager: true });
 const bm_testPlanMods = import.meta.glob("../../../../budget-master-kilo/docs/data/test-plans/*.json", { eager: true });
 
+// ── family-hub globs (sibling repo) ──────────────────────────────────────────
+const fh_projectMods = import.meta.glob("../../../../family-hub/docs/data/project.json", { eager: true });
+const fh_featureMods = import.meta.glob("../../../../family-hub/docs/data/features/*.json", { eager: true });
+const fh_storyMods = import.meta.glob("../../../../family-hub/docs/data/stories/*.json", { eager: true });
+const fh_adrMods = import.meta.glob("../../../../family-hub/docs/data/adrs/*.json", { eager: true });
+const fh_questionMods = import.meta.glob("../../../../family-hub/docs/data/questions/*.json", { eager: true });
+const fh_testPlanMods = import.meta.glob("../../../../family-hub/docs/data/test-plans/*.json", { eager: true });
+
 // ────────────────────────────────────────────────────────────────────────────
 // Validation helper — parses with a zod schema and throws with file path on
 // failure so invalid data is never silently swallowed.
@@ -100,9 +108,11 @@ function loadProject(projectMods: Record<string, unknown>): Project | null {
 
 const caProject = loadProject(ca_projectMods);
 const bmProject = loadProject(bm_projectMods);
+const fhProject = loadProject(fh_projectMods);
 
 const caPid = caProject?.id ?? "claude-agents";
 const bmPid = bmProject?.id ?? "budget-master";
+const fhPid = fhProject?.id ?? "family-hub";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Exported collections — concatenate both projects, claude-agents first.
@@ -111,31 +121,37 @@ const bmPid = bmProject?.id ?? "budget-master";
 export const projects: Project[] = [
   ...(caProject ? [caProject] : []),
   ...(bmProject ? [bmProject] : []),
+  ...(fhProject ? [fhProject] : []),
 ];
 
 export const features: Feature[] = [
   ...withPid(valsValidated<Feature>(ca_featureMods, FeatureSchema, "Feature"), caPid),
   ...withPid(valsValidated<Feature>(bm_featureMods, FeatureSchema, "Feature"), bmPid),
+  ...withPid(valsValidated<Feature>(fh_featureMods, FeatureSchema, "Feature"), fhPid),
 ].sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || byId(a, b));
 
 export const stories: Story[] = [
   ...withPid(valsValidated<Story>(ca_storyMods, StorySchema, "Story"), caPid),
   ...withPid(valsValidated<Story>(bm_storyMods, StorySchema, "Story"), bmPid),
+  ...withPid(valsValidated<Story>(fh_storyMods, StorySchema, "Story"), fhPid),
 ].sort(byId);
 
 export const adrs: Adr[] = [
   ...withPid(valsValidated<Adr>(ca_adrMods, AdrSchema, "Adr"), caPid),
   ...withPid(valsValidated<Adr>(bm_adrMods, AdrSchema, "Adr"), bmPid),
+  ...withPid(valsValidated<Adr>(fh_adrMods, AdrSchema, "Adr"), fhPid),
 ].sort(byId);
 
 export const openQuestions: OpenQuestion[] = [
   ...withPid(valsValidated<OpenQuestion>(ca_questionMods, OpenQuestionSchema, "OpenQuestion"), caPid),
   ...withPid(valsValidated<OpenQuestion>(bm_questionMods, OpenQuestionSchema, "OpenQuestion"), bmPid),
+  ...withPid(valsValidated<OpenQuestion>(fh_questionMods, OpenQuestionSchema, "OpenQuestion"), fhPid),
 ].sort(byId);
 
 export const testPlans: TestPlan[] = [
   ...withPid(valsValidated<TestPlan>(ca_testPlanMods, TestPlanSchema, "TestPlan"), caPid),
   ...withPid(valsValidated<TestPlan>(bm_testPlanMods, TestPlanSchema, "TestPlan"), bmPid),
+  ...withPid(valsValidated<TestPlan>(fh_testPlanMods, TestPlanSchema, "TestPlan"), fhPid),
 ];
 
 // Single-object git snapshot written by the release agent. Sourced from the
