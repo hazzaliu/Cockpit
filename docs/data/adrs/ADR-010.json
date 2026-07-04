@@ -1,0 +1,61 @@
+{
+  "id": "ADR-010",
+  "title": "Status badge tones: 3 progress buckets (grey/blue/green) plus one reserved red attention tone",
+  "status": "Accepted",
+  "date": "2026-07-04",
+  "phase": "Cockpit Polish",
+  "context": "The cockpit renders status for six independent taxonomies through one StatusBadge component (cockpit/src/components/status-badge.tsx), each with its own tone map: storySpec (Draft/Approved/In Progress/In Review/Done/Blocked), qaSpec (none/Approved/Needs Changes/Blocked), phaseSpec (Backlog/Scoping/In Progress/Done), adrSpec (Proposed/Accepted/Superseded), oqSpec (open/answered/resolved/parked), stepSpec (pass/fail/blocked/not-run). The maps grew independently and are now inconsistent: the same colour means different things across taxonomies (e.g. QA-Blocked is amber but story-Blocked is red; ADR-Proposed and phase-Scoping are amber but story-In-Progress is amber too), and phaseSpec has an outright inversion bug \u2014 'In Progress' is mapped to green and 'Done' to blue, backwards relative to every other taxonomy. The user wants a single, legible progress scheme: Not started / Scoping = grey, In progress / Review = blue, Done = green. The design tension is that several enum values are not points on the not-started to done progress line: hard-attention states (story Blocked, QA Needs Changes, QA Blocked, step fail, step blocked) and inactive/terminal-but-not-success states (QA none, ADR Superseded, OQ parked). A decision is needed now to define one canonical tone-per-value mapping for all six taxonomies and to fix the phaseSpec inversion in the same stroke. This is a design decision only; no code is written here.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "3 progress tones plus BOTH red and amber preserved as attention tones \u2014 keep today's two-tier alarm colouring, only fixing the progress axis and the phase inversion",
+      "pros": [
+        "Smallest change to the current maps: just realign the progress-line values to grey/blue/green and fix the phase inversion",
+        "Preserves whatever soft/hard distinction the current amber-vs-red split was reaching for",
+        "No new tones introduced"
+      ],
+      "cons": [
+        "Leaves the core inconsistency unresolved: red and amber both signal 'attention' with no defined rule for which is which, so QA-Blocked (amber) and story-Blocked (red) stay divergent",
+        "Five tones in play (grey/blue/green/amber/red, plus purple lingering on story In-Review) works against the user's stated goal of a simple, legible scheme",
+        "Two alarm colours make a scanning user ask 'is amber worse or better than red?' \u2014 the answer is undefined"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Strict 3-bucket: only grey/blue/green exist; every attention state (Blocked, Needs Changes, fail) folds into grey (not-started) or is otherwise absorbed",
+      "pros": [
+        "Maximally simple \u2014 exactly three tones, the literal reading of the request",
+        "Uses the smallest token subset"
+      ],
+      "cons": [
+        "Actively dangerous in a PM cockpit: a blocked story and a not-yet-started story render identically, so the single most action-relevant signal disappears",
+        "A failed test step (fail) and an un-run step (not-run) would look the same \u2014 hides exactly what the tests view exists to surface",
+        "Destroys information the label/icon cannot fully compensate for at a glance across a dense board",
+        "Retires red entirely despite it being the one colour whose meaning ('needs a human now') is universally understood"
+      ]
+    },
+    {
+      "label": "C",
+      "summary": "3 progress tones (grey/blue/green) on the progress axis PLUS one reserved red attention tone for states that halt progress or demand action; amber and purple retired from status badges",
+      "pros": [
+        "Delivers the requested simple progress scheme exactly: grey = not started/scoping, blue = in progress/review, green = done",
+        "Preserves the one signal that must never be lost \u2014 red = 'this is blocked/failed, act on it' \u2014 as a single unambiguous alarm colour",
+        "Collapses the confusing amber-vs-red two-tier alarm into one clear tier; a value is either on the progress line (grey/blue/green) or off it and needs attention (red)",
+        "Four tones total is genuinely legible and gives every taxonomy the same colour grammar",
+        "Requires zero CSS token changes \u2014 grey/blue/green/red are already defined and are a strict subset of the existing six tokens",
+        "Fixes the phaseSpec In Progress/Done inversion as part of the same mapping"
+      ],
+      "cons": [
+        "One more tone than the literal 3-bucket request (justified: the progress axis is the 3 buckets; red is an orthogonal attention flag, not a fourth progress step)",
+        "Story Approved and Draft both become grey (distinguished only by icon+label), a deliberate loss of the 'approved/queued' colour cue",
+        "amber and purple tones are no longer referenced by StatusBadge (they remain in use by other UI, so no token removal follows)"
+      ]
+    }
+  ],
+  "chosen": "C",
+  "decision": "Adopt a two-axis tone model. The PROGRESS axis uses exactly three tones \u2014 grey (not started / scoping / inactive), blue (in progress / under review), green (done / success) \u2014 matching the user's requested buckets. An orthogonal ATTENTION flag uses a single reserved red tone for any state that halts progress or requires a human to act (Blocked, Needs Changes, failed). amber and purple are retired from status-badge.tsx (they remain defined and in use elsewhere in the app, so nothing is deleted). This is a strict subset of the existing token set, so no CSS token is added or changed. The concrete tone-per-value mapping across all six taxonomies (as-designed target; changes from current shown in parentheses):\n\nstorySpec (StoryStatus): Draft = grey | Approved = grey (was blue \u2014 Approved is greenlit but work not begun, so it sits in the not-started bucket; icon+label carry the distinction) | In Progress = blue (was amber) | In Review = blue (was purple) | Done = green | Blocked = red.\n\nqaSpec (QaVerdict): none = grey (no verdict yet) | Approved = green | Needs Changes = red | Blocked = red (was amber).\n\nphaseSpec (Phase): Backlog = grey | Scoping = grey (was amber) | In Progress = blue (was GREEN \u2014 this is the inversion bug, now corrected) | Done = green (was BLUE \u2014 inversion bug, now corrected).\n\nadrSpec (AdrStatus): Proposed = blue (was amber \u2014 a proposed ADR is under review, i.e. in progress) | Accepted = green | Superseded = grey (archived/inactive, unchanged).\n\noqSpec (OqStatus): open = grey (was amber \u2014 an open question is awaiting work, i.e. not started) | answered = blue (unchanged \u2014 answered but not yet formalised/resolved) | resolved = green | parked = grey (inactive, unchanged).\n\nstepSpec (StepResult): pass = green | fail = red (unchanged) | blocked = red (was amber) | not-run = grey.\n\nThe phaseSpec In Progress = green / Done = blue inversion is explicitly fixed by this ADR (In Progress becomes blue, Done becomes green), bringing phaseSpec into line with every other taxonomy and with the new scheme.",
+  "consequences": "One follow-up implementation story edits the six tone maps in cockpit/src/components/status-badge.tsx to the table above; no other production code and no CSS is required. Icons and labels remain the disambiguator for values that share a tone (notably Draft vs Approved, both grey; the several grey inactive states; and the red attention states), so no information is lost that the badge cannot express. amber and purple tones become unreferenced by StatusBadge but MUST NOT be removed from styles.css \u2014 a codebase check confirms both are still used by other UI (dashboard summary cards and header chips in src/routes/index.tsx and src/routes/tests.tsx use status-amber; src/components/agent-chip.tsx and src/routes/decisions.$adrId.tsx use status-purple/status-amber). This commits the cockpit to a single colour grammar across all status surfaces and forecloses reintroducing a soft/hard two-tier amber-vs-red alarm without a superseding ADR. The Approved = grey call is the one judgment worth confirming at approval time: if the user prefers Approved to read as 'active/queued' it can flip to blue with no other change to the scheme.",
+  "costCapacity": "No new recurring or metered operation. Purely a client-side presentation change to an existing local-run cockpit; reuses existing CSS tokens with no additions.",
+  "relatedStoryIds": [],
+  "relatedOqIds": []
+}
