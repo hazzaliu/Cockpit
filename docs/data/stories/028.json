@@ -1,0 +1,72 @@
+{
+  "id": "028",
+  "featureId": "f-cockpit-polish",
+  "title": "Realign status-badge tone maps to two-axis model (ADR-010)",
+  "owner": "ui-dev",
+  "status": "In Progress",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-010"],
+  "epicSource": "ADR-010",
+  "userStory": "As a coordinator, I want all status badges in the cockpit to follow a consistent two-axis tone model — grey for not-started/inactive, blue for in-progress/under-review, green for done/success, and red for any state that halts progress or demands action — so I can scan any view and immediately know what is moving, what is complete, and what needs attention.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "storySpec tone map: Draft=status-grey, Approved=status-grey, In Progress=status-blue, In Review=status-blue, Done=status-green, Blocked=status-red. `grep -n 'status-amber\\|status-purple' cockpit/src/components/status-badge.tsx` returns no matches."
+    },
+    {
+      "id": "AC2",
+      "text": "qaSpec tone map: none=status-grey, Approved=status-green, Needs Changes=status-red, Blocked=status-red."
+    },
+    {
+      "id": "AC3",
+      "text": "phaseSpec tone map: Backlog=status-grey, Scoping=status-grey, In Progress=status-blue, Done=status-green."
+    },
+    {
+      "id": "AC4",
+      "text": "phaseSpec inversion is corrected: the value 'In Progress' must map to status-blue (was status-green in the old code) and 'Done' must map to status-green (was status-blue). Inspecting the phaseSpec block in status-badge.tsx must show no 'In Progress' → status-green pairing and no 'Done' → status-blue pairing."
+    },
+    {
+      "id": "AC5",
+      "text": "adrSpec tone map: Proposed=status-blue, Accepted=status-green, Superseded=status-grey."
+    },
+    {
+      "id": "AC6",
+      "text": "oqSpec tone map: open=status-grey, answered=status-blue, resolved=status-green, parked=status-grey."
+    },
+    {
+      "id": "AC7",
+      "text": "stepSpec tone map: pass=status-green, fail=status-red, blocked=status-red, not-run=status-grey."
+    },
+    {
+      "id": "AC8",
+      "text": "The status-amber and status-purple CSS class definitions remain in cockpit/src/styles.css (still used by other UI — not to be removed). `grep -c 'status-amber\\|status-purple' cockpit/src/styles.css` returns ≥ 2."
+    }
+  ],
+  "technicalNotes": "Single-file change: cockpit/src/components/status-badge.tsx. Edit the six tone-map objects/switch cases inside StatusBadge to match the ADR-010 decision table verbatim. Do NOT touch cockpit/src/styles.css — all required tokens (status-grey, status-blue, status-green, status-red) already exist. See ADR-010 §decision for the authoritative per-value mapping including which changes are new vs unchanged.",
+  "dependencies": [],
+  "outOfScope": "Adding or removing CSS tokens. Changing badge icons or labels. Any component other than status-badge.tsx. Any route, server, or test file.",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'status-amber\\|status-purple' cockpit/src/components/status-badge.tsx",
+      "checks": "Returns no matches — amber and purple are fully retired from the badge component."
+    },
+    {
+      "command": "grep -c 'status-amber\\|status-purple' cockpit/src/styles.css",
+      "checks": "Returns ≥ 2 — the token definitions are still present in the stylesheet."
+    },
+    {
+      "command": "grep -n 'In Progress\\|Done' cockpit/src/components/status-badge.tsx",
+      "checks": "Every 'In Progress' line is paired with status-blue (not status-green). Every 'Done' line is paired with status-green (not status-blue). Confirms the phaseSpec inversion is fixed and no other taxonomy regressed."
+    },
+    {
+      "command": "grep -n 'Blocked\\|Needs Changes\\|fail' cockpit/src/components/status-badge.tsx",
+      "checks": "All attention-state values (Blocked in storySpec/qaSpec/stepSpec; Needs Changes; fail) are paired with status-red. No status-amber pairing appears."
+    },
+    {
+      "command": "grep -n 'Proposed\\|open' cockpit/src/components/status-badge.tsx",
+      "checks": "adrSpec Proposed is paired with status-blue (was amber). oqSpec open is paired with status-grey (was amber)."
+    }
+  ],
+  "revisionLog": []
+}
