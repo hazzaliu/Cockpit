@@ -93,7 +93,7 @@ following are constant across our projects:
 - Commit messages: conventional commits format (`feat:`, `fix:`, `chore:`).
 - Never commit directly to `main`.
 - One logical change per commit.
-- **Remote feature branches are auto-deleted by GitHub on merge.** No manual `git push origin --delete` is needed or expected.
+- **`release` deletes feature branches itself (remote and local) immediately after a clean merge.** This does not depend on the repo's GitHub "auto-delete branches on merge" setting — that's a per-repo toggle, not something to assume is configured everywhere.
 
 ## Development Scripts
 
