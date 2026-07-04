@@ -1,17 +1,33 @@
 {
-  "generatedAt": "2026-07-04T06:13:36.471Z",
+  "generatedAt": "2026-07-04T09:10:43.790Z",
   "fetchOk": true,
   "localBranches": [
     {
-      "name": "main",
+      "name": "feat/cockpit-polish",
       "current": true,
       "ahead": 1,
       "behind": 0,
+      "lastCommit": "test(qa): mark story 028 Done + Approved; feature f-cockpit-polish Done",
+      "when": "10 seconds ago",
+      "merged": false
+    },
+    {
+      "name": "main",
+      "current": false,
+      "ahead": 1,
+      "behind": 0,
       "lastCommit": "chore(release): clean up stale branch feat/worktree-lifecycle-hooks — concepts superseded on main",
-      "when": "82 seconds ago",
+      "when": "3 hours ago",
       "merged": false
     }
   ],
-  "remoteBranches": [],
+  "remoteBranches": [
+    {
+      "name": "origin/feat/cockpit-polish",
+      "lastCommit": "feat(cockpit): ADR-010 status badge tone standardization + smoke test (story 028)",
+      "when": "3 hours ago",
+      "merged": false
+    }
+  ],
   "worktreeIssues": []
 }
