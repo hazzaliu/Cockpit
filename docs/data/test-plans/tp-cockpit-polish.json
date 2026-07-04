@@ -26,6 +26,12 @@
       "instruction": "npm test fails if a data file violates its zod schema.",
       "result": null,
       "comment": ""
+    },
+    {
+      "label": "Status badge tones",
+      "instruction": "Open Stories, ADRs, Questions, and Tests views. Confirm: In Progress stories show blue badges; Done stories show green; Blocked stories show red; no amber or purple badges appear anywhere. On the Features/Overview panel, confirm In Progress phases are blue and Done phases are green (not inverted). Open a test-plan view and confirm pass=green, fail=red, blocked=red, not-run=grey.",
+      "result": null,
+      "comment": ""
     }
   ]
 }

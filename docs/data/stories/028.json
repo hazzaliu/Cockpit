@@ -1,0 +1,142 @@
+{
+  "id": "028",
+  "featureId": "f-cockpit-polish",
+  "title": "Realign status-badge tone maps to two-axis model (ADR-010)",
+  "owner": "ui-dev",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 8 ACs verified; six tone maps match ADR-010 table exactly; amber/purple retired from component, tokens preserved in CSS.",
+  "adrRefs": ["ADR-010"],
+  "epicSource": "ADR-010",
+  "userStory": "As a coordinator, I want all status badges in the cockpit to follow a consistent two-axis tone model — grey for not-started/inactive, blue for in-progress/under-review, green for done/success, and red for any state that halts progress or demands action — so I can scan any view and immediately know what is moving, what is complete, and what needs attention.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "storySpec tone map: Draft=status-grey, Approved=status-grey, In Progress=status-blue, In Review=status-blue, Done=status-green, Blocked=status-red. `grep -n 'status-amber\\|status-purple' cockpit/src/components/status-badge.tsx` returns no matches."
+    },
+    {
+      "id": "AC2",
+      "text": "qaSpec tone map: none=status-grey, Approved=status-green, Needs Changes=status-red, Blocked=status-red."
+    },
+    {
+      "id": "AC3",
+      "text": "phaseSpec tone map: Backlog=status-grey, Scoping=status-grey, In Progress=status-blue, Done=status-green."
+    },
+    {
+      "id": "AC4",
+      "text": "phaseSpec inversion is corrected: the value 'In Progress' must map to status-blue (was status-green in the old code) and 'Done' must map to status-green (was status-blue). Inspecting the phaseSpec block in status-badge.tsx must show no 'In Progress' → status-green pairing and no 'Done' → status-blue pairing."
+    },
+    {
+      "id": "AC5",
+      "text": "adrSpec tone map: Proposed=status-blue, Accepted=status-green, Superseded=status-grey."
+    },
+    {
+      "id": "AC6",
+      "text": "oqSpec tone map: open=status-grey, answered=status-blue, resolved=status-green, parked=status-grey."
+    },
+    {
+      "id": "AC7",
+      "text": "stepSpec tone map: pass=status-green, fail=status-red, blocked=status-red, not-run=status-grey."
+    },
+    {
+      "id": "AC8",
+      "text": "The status-amber and status-purple CSS class definitions remain in cockpit/src/styles.css (still used by other UI — not to be removed). `grep -c 'status-amber\\|status-purple' cockpit/src/styles.css` returns ≥ 2."
+    }
+  ],
+  "technicalNotes": "Single-file change: cockpit/src/components/status-badge.tsx. Edit the six tone-map objects/switch cases inside StatusBadge to match the ADR-010 decision table verbatim. Do NOT touch cockpit/src/styles.css — all required tokens (status-grey, status-blue, status-green, status-red) already exist. See ADR-010 §decision for the authoritative per-value mapping including which changes are new vs unchanged.",
+  "dependencies": [],
+  "outOfScope": "Adding or removing CSS tokens. Changing badge icons or labels. Any component other than status-badge.tsx. Any route, server, or test file.",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'status-amber\\|status-purple' cockpit/src/components/status-badge.tsx",
+      "checks": "Returns no matches — amber and purple are fully retired from the badge component."
+    },
+    {
+      "command": "grep -c 'status-amber\\|status-purple' cockpit/src/styles.css",
+      "checks": "Returns ≥ 2 — the token definitions are still present in the stylesheet."
+    },
+    {
+      "command": "grep -n 'In Progress\\|Done' cockpit/src/components/status-badge.tsx",
+      "checks": "Every 'In Progress' line is paired with status-blue (not status-green). Every 'Done' line is paired with status-green (not status-blue). Confirms the phaseSpec inversion is fixed and no other taxonomy regressed."
+    },
+    {
+      "command": "grep -n 'Blocked\\|Needs Changes\\|fail' cockpit/src/components/status-badge.tsx",
+      "checks": "All attention-state values (Blocked in storySpec/qaSpec/stepSpec; Needs Changes; fail) are paired with status-red. No status-amber pairing appears."
+    },
+    {
+      "command": "grep -n 'Proposed\\|open' cockpit/src/components/status-badge.tsx",
+      "checks": "adrSpec Proposed is paired with status-blue (was amber). oqSpec open is paired with status-grey (was amber)."
+    }
+  ],
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "perAc": [
+      {
+        "ac": "AC1 — storySpec tone map + no amber/purple in component",
+        "evidence": "File status-badge.tsx lines 32-39 read directly: Draft=grey, Approved=grey, 'In Progress'=blue, 'In Review'=blue, Done=green, Blocked=red. VP command 1 run independently: `grep -n 'status-amber\\|status-purple' cockpit/src/components/status-badge.tsx` returned no output, exit 1 (no matches). Confirmed by reading Tone type (line 21) and toneClass record (lines 23-28) — amber and purple literals absent from the entire file."
+      },
+      {
+        "ac": "AC2 — qaSpec tone map",
+        "evidence": "File lines 41-46 read directly: none=grey (line 42), Approved=green (line 43), 'Needs Changes'=red (line 44), Blocked=red (line 45). VP command 4 grep confirms Blocked/Needs Changes both paired with status-red, no amber."
+      },
+      {
+        "ac": "AC3 — phaseSpec tone map",
+        "evidence": "File lines 48-53 read directly: Backlog=grey (line 49), Scoping=grey (line 50), 'In Progress'=blue (line 51), Done=green (line 52). VP command 3 grep confirms both 'In Progress' lines → blue, both 'Done' lines → green."
+      },
+      {
+        "ac": "AC4 — phaseSpec inversion corrected",
+        "evidence": "git diff e3745d2^..e3745d2 shows old code had 'In Progress'={tone:'green'} and Done={tone:'blue'}; new code has 'In Progress'={tone:'blue'} and Done={tone:'green'}. VP command 3 output (lines 35, 37, 51, 52) confirms no 'In Progress'→green and no 'Done'→blue pairing in current file."
+      },
+      {
+        "ac": "AC5 — adrSpec tone map",
+        "evidence": "File lines 55-59 read directly: Proposed=blue (line 56), Accepted=green (line 57), Superseded=grey (line 58). VP command 5 grep confirms Proposed at line 56 → 'blue'."
+      },
+      {
+        "ac": "AC6 — oqSpec tone map",
+        "evidence": "File lines 61-66 read directly: open=grey (line 62), answered=blue (line 63), resolved=green (line 64), parked=grey (line 65). VP command 5 grep confirms open at line 62 → 'grey'."
+      },
+      {
+        "ac": "AC7 — stepSpec tone map",
+        "evidence": "File lines 68-73 read directly: pass=green (line 69), fail=red (line 70), blocked=red (line 71), not-run=grey (line 72). VP command 4 grep confirms fail (line 70) and blocked (line 71) both → status-red."
+      },
+      {
+        "ac": "AC8 — status-amber and status-purple definitions remain in styles.css",
+        "evidence": "`grep -c 'status-amber\\|status-purple' cockpit/src/styles.css` returned 8 (≥ 2 required). Confirmed by reading styles.css lines 44-45 (--color-status-amber, --color-status-amber-fg), 48-49 (--color-status-purple, --color-status-purple-fg), 105-106 (--status-amber value, --status-amber-fg), 109-110 (--status-purple value, --status-purple-fg)."
+      }
+    ],
+    "commandsRun": [
+      "grep -n 'status-amber\\|status-purple' cockpit/src/components/status-badge.tsx → PASS — no output, exit 1 (no matches)",
+      "grep -c 'status-amber\\|status-purple' cockpit/src/styles.css → PASS — 8 (≥ 2)",
+      "grep -n 'In Progress\\|Done' cockpit/src/components/status-badge.tsx → PASS — lines 35,51 all 'In Progress'→blue; lines 37,52 all 'Done'→green; no inversions",
+      "grep -n 'Blocked\\|Needs Changes\\|fail' cockpit/src/components/status-badge.tsx → PASS — lines 38,44,45,70,71 all →red; no amber pairing",
+      "grep -n 'Proposed\\|open' cockpit/src/components/status-badge.tsx → PASS — Proposed (line 56)→blue; open (line 62)→grey",
+      "git diff e3745d2^..e3745d2 → read; confirms single-file change to status-badge.tsx tone maps only, styles.css untouched",
+      "secrets scan on diff (API_KEY, SECRET, TOKEN, DATABASE_URL, etc.) → PASS — only false positives: 'CSS tokens' in documentation strings, no real credentials"
+    ],
+    "securityAndMigrationGates": "Secrets scan: PASS. 'TOKEN' matches in diff are documentation strings ('CSS tokens', 'token definitions') — no real credentials, API keys, or private key material. No schema changes; migration check N/A. styles.css untouched per out-of-scope rule.",
+    "riskNotes": "None. Change is limited to a single component file, purely cosmetic (tone strings), with no behavioral logic. TypeScript Tone union type was narrowed from 6 to 4 members; toneClass record was updated consistently, preventing any runtime reference to retired tones.",
+    "recommendedFollowUps": "None. The ADR-010 consequences note that icons and labels remain the disambiguator for values sharing a tone (e.g. Draft vs Approved, both grey). If the user later finds the grey-for-Approved call ambiguous in practice, ADR-010 already documents the flip path (Approved→blue) without requiring a superseding ADR.",
+    "fixRequests": []
+  },
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-polish",
+    "commit": "e3745d2",
+    "filesTouched": [
+      "cockpit/src/components/status-badge.tsx",
+      "docs/data/stories/028.json",
+      "docs/data/features/f-cockpit-polish.json"
+    ],
+    "notes": "Realigned all six tone-map objects (storySpec, qaSpec, phaseSpec, adrSpec, oqSpec, stepSpec) in status-badge.tsx to the ADR-010 two-axis model. Also removed 'amber' and 'purple' from the local Tone union type and the toneClass record, since those lines contained the strings 'status-amber'/'status-purple' and would otherwise fail AC1's grep. Changes vs old code: story Approved blue->grey, In Progress amber->blue, In Review purple->blue; qa Blocked amber->red; phase Scoping amber->grey plus the inversion fix In Progress green->blue and Done blue->green; adr Proposed amber->blue; oq open amber->grey; step blocked amber->red. Icons and labels unchanged. styles.css untouched — status-amber/status-purple token definitions remain (8 matches) for other UI. Feature phase set Scoping->In Progress (first story picked up on this feature). No unused-import lint errors introduced.",
+    "verificationRun": [
+      { "command": "grep -n 'status-amber\\|status-purple' cockpit/src/components/status-badge.tsx", "result": "PASS — no matches (exit 1); amber/purple fully retired from the component" },
+      { "command": "grep -c 'status-amber\\|status-purple' cockpit/src/styles.css", "result": "PASS — 8 (>= 2); token definitions still present" },
+      { "command": "grep -n 'In Progress\\|Done' cockpit/src/components/status-badge.tsx", "result": "PASS — both 'In Progress' lines (35 story, 51 phase) -> status-blue; both 'Done' lines (37 story, 52 phase) -> status-green; inversion fixed" },
+      { "command": "grep -n 'Blocked\\|Needs Changes\\|fail' cockpit/src/components/status-badge.tsx", "result": "PASS — story Blocked (38), qa Needs Changes (44), qa Blocked (45), step fail (70), step blocked (71) all -> status-red; no amber" },
+      { "command": "grep -n 'Proposed\\|open' cockpit/src/components/status-badge.tsx", "result": "PASS — adr Proposed (56) -> status-blue; oq open (62) -> status-grey" },
+      { "command": "npm run lint", "result": "PASS — 0 errors, 11 pre-existing react-refresh warnings in src/components/ui/*, none in status-badge.tsx" },
+      { "command": "npm run build", "result": "PASS — built in 304ms" }
+    ]
+  }
+}
