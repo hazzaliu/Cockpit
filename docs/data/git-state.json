@@ -1,14 +1,37 @@
 {
-  "generatedAt": "2026-06-28",
+  "generatedAt": "2026-07-04T05:12:34.753Z",
+  "fetchOk": true,
   "localBranches": [
     {
-      "name": "main",
+      "name": "feat/worktree-lifecycle-hooks",
+      "current": false,
       "ahead": 0,
       "behind": 0,
-      "lastCommit": "Merge feat/cockpit-polish \u2014 F4+F5 all QA APPROVED",
-      "when": "today",
-      "current": true
+      "lastCommit": "feat(story-003): fold worktree status visibility into release Mode D",
+      "when": "4 weeks ago",
+      "merged": false
+    },
+    {
+      "name": "main",
+      "current": true,
+      "ahead": 0,
+      "behind": 0,
+      "lastCommit": "Merge branch 'test/release-branch-delete'",
+      "when": "12 minutes ago",
+      "merged": false
     }
   ],
-  "worktreeIssues": []
+  "remoteBranches": [],
+  "worktreeIssues": [
+    {
+      "kind": "uncommitted",
+      "label": "Uncommitted changes on main",
+      "detail": "5 file(s) modified or untracked — commit or stash before release operations."
+    },
+    {
+      "kind": "stale",
+      "label": "Unmerged branch with no feature: feat/worktree-lifecycle-hooks",
+      "detail": "No non-Done feature JSON declares this branch — review whether it is abandoned work."
+    }
+  ]
 }

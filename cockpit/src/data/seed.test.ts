@@ -23,20 +23,47 @@ const ca_questionMods = import.meta.glob("../../../docs/data/questions/*.json", 
 const ca_testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json", { eager: true });
 
 // ── budget-master-kilo (sibling repo) ────────────────────────────────────────
-const bm_projectMods = import.meta.glob("../../../../budget-master-kilo/docs/data/project.json", { eager: true });
-const bm_featureMods = import.meta.glob("../../../../budget-master-kilo/docs/data/features/*.json", { eager: true });
-const bm_storyMods = import.meta.glob("../../../../budget-master-kilo/docs/data/stories/*.json", { eager: true });
-const bm_adrMods = import.meta.glob("../../../../budget-master-kilo/docs/data/adrs/*.json", { eager: true });
-const bm_questionMods = import.meta.glob("../../../../budget-master-kilo/docs/data/questions/*.json", { eager: true });
-const bm_testPlanMods = import.meta.glob("../../../../budget-master-kilo/docs/data/test-plans/*.json", { eager: true });
+const bm_projectMods = import.meta.glob("../../../../budget-master-kilo/docs/data/project.json", {
+  eager: true,
+});
+const bm_featureMods = import.meta.glob(
+  "../../../../budget-master-kilo/docs/data/features/*.json",
+  { eager: true },
+);
+const bm_storyMods = import.meta.glob("../../../../budget-master-kilo/docs/data/stories/*.json", {
+  eager: true,
+});
+const bm_adrMods = import.meta.glob("../../../../budget-master-kilo/docs/data/adrs/*.json", {
+  eager: true,
+});
+const bm_questionMods = import.meta.glob(
+  "../../../../budget-master-kilo/docs/data/questions/*.json",
+  { eager: true },
+);
+const bm_testPlanMods = import.meta.glob(
+  "../../../../budget-master-kilo/docs/data/test-plans/*.json",
+  { eager: true },
+);
 
 // ── family-hub (sibling repo) ────────────────────────────────────────────────
-const fh_projectMods = import.meta.glob("../../../../family-hub/docs/data/project.json", { eager: true });
-const fh_featureMods = import.meta.glob("../../../../family-hub/docs/data/features/*.json", { eager: true });
-const fh_storyMods = import.meta.glob("../../../../family-hub/docs/data/stories/*.json", { eager: true });
-const fh_adrMods = import.meta.glob("../../../../family-hub/docs/data/adrs/*.json", { eager: true });
-const fh_questionMods = import.meta.glob("../../../../family-hub/docs/data/questions/*.json", { eager: true });
-const fh_testPlanMods = import.meta.glob("../../../../family-hub/docs/data/test-plans/*.json", { eager: true });
+const fh_projectMods = import.meta.glob("../../../../family-hub/docs/data/project.json", {
+  eager: true,
+});
+const fh_featureMods = import.meta.glob("../../../../family-hub/docs/data/features/*.json", {
+  eager: true,
+});
+const fh_storyMods = import.meta.glob("../../../../family-hub/docs/data/stories/*.json", {
+  eager: true,
+});
+const fh_adrMods = import.meta.glob("../../../../family-hub/docs/data/adrs/*.json", {
+  eager: true,
+});
+const fh_questionMods = import.meta.glob("../../../../family-hub/docs/data/questions/*.json", {
+  eager: true,
+});
+const fh_testPlanMods = import.meta.glob("../../../../family-hub/docs/data/test-plans/*.json", {
+  eager: true,
+});
 
 // Merged maps (file paths are globally unique across repos).
 const projectMods = { ...ca_projectMods, ...bm_projectMods, ...fh_projectMods };

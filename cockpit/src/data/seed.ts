@@ -27,8 +27,8 @@ import type { ZodTypeAny, ZodError } from "zod";
 // machine) contributes nothing and never throws. Malformed JSON still fails
 // loudly with its file path (parseOrThrow).
 //
-// gitState is sourced from the claude-agents in-repo git-state.json only.
-// Per-project git-state is a follow-up (ADR-005 phase 2).
+// git-state.json is loaded per project (ADR-005 phase 2) and regenerated on
+// every dev-server start by scripts/git-state.mjs (predev hook).
 //
 // Export surface is unchanged — all downstream routes import from this module.
 // ────────────────────────────────────────────────────────────────────────────
@@ -43,20 +43,54 @@ const ca_testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json",
 const ca_gitStateMods = import.meta.glob("../../../docs/data/git-state.json", { eager: true });
 
 // ── budget-master-kilo globs (sibling repo) ───────────────────────────────────
-const bm_projectMods = import.meta.glob("../../../../budget-master-kilo/docs/data/project.json", { eager: true });
-const bm_featureMods = import.meta.glob("../../../../budget-master-kilo/docs/data/features/*.json", { eager: true });
-const bm_storyMods = import.meta.glob("../../../../budget-master-kilo/docs/data/stories/*.json", { eager: true });
-const bm_adrMods = import.meta.glob("../../../../budget-master-kilo/docs/data/adrs/*.json", { eager: true });
-const bm_questionMods = import.meta.glob("../../../../budget-master-kilo/docs/data/questions/*.json", { eager: true });
-const bm_testPlanMods = import.meta.glob("../../../../budget-master-kilo/docs/data/test-plans/*.json", { eager: true });
+const bm_projectMods = import.meta.glob("../../../../budget-master-kilo/docs/data/project.json", {
+  eager: true,
+});
+const bm_featureMods = import.meta.glob(
+  "../../../../budget-master-kilo/docs/data/features/*.json",
+  { eager: true },
+);
+const bm_storyMods = import.meta.glob("../../../../budget-master-kilo/docs/data/stories/*.json", {
+  eager: true,
+});
+const bm_adrMods = import.meta.glob("../../../../budget-master-kilo/docs/data/adrs/*.json", {
+  eager: true,
+});
+const bm_questionMods = import.meta.glob(
+  "../../../../budget-master-kilo/docs/data/questions/*.json",
+  { eager: true },
+);
+const bm_testPlanMods = import.meta.glob(
+  "../../../../budget-master-kilo/docs/data/test-plans/*.json",
+  { eager: true },
+);
+const bm_gitStateMods = import.meta.glob(
+  "../../../../budget-master-kilo/docs/data/git-state.json",
+  { eager: true },
+);
 
 // ── family-hub globs (sibling repo) ──────────────────────────────────────────
-const fh_projectMods = import.meta.glob("../../../../family-hub/docs/data/project.json", { eager: true });
-const fh_featureMods = import.meta.glob("../../../../family-hub/docs/data/features/*.json", { eager: true });
-const fh_storyMods = import.meta.glob("../../../../family-hub/docs/data/stories/*.json", { eager: true });
-const fh_adrMods = import.meta.glob("../../../../family-hub/docs/data/adrs/*.json", { eager: true });
-const fh_questionMods = import.meta.glob("../../../../family-hub/docs/data/questions/*.json", { eager: true });
-const fh_testPlanMods = import.meta.glob("../../../../family-hub/docs/data/test-plans/*.json", { eager: true });
+const fh_projectMods = import.meta.glob("../../../../family-hub/docs/data/project.json", {
+  eager: true,
+});
+const fh_featureMods = import.meta.glob("../../../../family-hub/docs/data/features/*.json", {
+  eager: true,
+});
+const fh_storyMods = import.meta.glob("../../../../family-hub/docs/data/stories/*.json", {
+  eager: true,
+});
+const fh_adrMods = import.meta.glob("../../../../family-hub/docs/data/adrs/*.json", {
+  eager: true,
+});
+const fh_questionMods = import.meta.glob("../../../../family-hub/docs/data/questions/*.json", {
+  eager: true,
+});
+const fh_testPlanMods = import.meta.glob("../../../../family-hub/docs/data/test-plans/*.json", {
+  eager: true,
+});
+const fh_gitStateMods = import.meta.glob("../../../../family-hub/docs/data/git-state.json", {
+  eager: true,
+});
 
 // ────────────────────────────────────────────────────────────────────────────
 // Validation helper — parses with a zod schema and throws with file path on
@@ -143,9 +177,18 @@ export const adrs: Adr[] = [
 ].sort(byId);
 
 export const openQuestions: OpenQuestion[] = [
-  ...withPid(valsValidated<OpenQuestion>(ca_questionMods, OpenQuestionSchema, "OpenQuestion"), caPid),
-  ...withPid(valsValidated<OpenQuestion>(bm_questionMods, OpenQuestionSchema, "OpenQuestion"), bmPid),
-  ...withPid(valsValidated<OpenQuestion>(fh_questionMods, OpenQuestionSchema, "OpenQuestion"), fhPid),
+  ...withPid(
+    valsValidated<OpenQuestion>(ca_questionMods, OpenQuestionSchema, "OpenQuestion"),
+    caPid,
+  ),
+  ...withPid(
+    valsValidated<OpenQuestion>(bm_questionMods, OpenQuestionSchema, "OpenQuestion"),
+    bmPid,
+  ),
+  ...withPid(
+    valsValidated<OpenQuestion>(fh_questionMods, OpenQuestionSchema, "OpenQuestion"),
+    fhPid,
+  ),
 ].sort(byId);
 
 export const testPlans: TestPlan[] = [
@@ -154,16 +197,31 @@ export const testPlans: TestPlan[] = [
   ...withPid(valsValidated<TestPlan>(fh_testPlanMods, TestPlanSchema, "TestPlan"), fhPid),
 ];
 
-// Single-object git snapshot written by the release agent. Sourced from the
-// claude-agents in-repo git-state.json only — per-project git-state is a
-// follow-up (ADR-005 phase 2). Absent or invalid files resolve to null.
-export const gitState: GitState | null = (() => {
-  const mod = Object.values(ca_gitStateMods)[0] as { default?: unknown } | undefined;
+// Per-project git snapshots (ADR-005 phase 2, delivered). Regenerated on every
+// `npm run dev` by scripts/git-state.mjs (predev hook); the release agent also
+// refreshes its own project's file at cycle boundaries. Absent or invalid
+// files resolve to null for that project.
+function loadGitState(mods: Record<string, unknown>): GitState | null {
+  const mod = Object.values(mods)[0] as { default?: unknown } | undefined;
   const raw = mod?.default ?? mod;
   if (!raw) return null;
   const result = GitStateSchema.safeParse(raw);
   return result.success ? result.data : null;
-})();
+}
+
+const gitStates: Record<string, GitState | null> = {
+  [caPid]: loadGitState(ca_gitStateMods),
+  [bmPid]: loadGitState(bm_gitStateMods),
+  [fhPid]: loadGitState(fh_gitStateMods),
+};
+
+export function gitStateForProject(projectId: string): GitState | null {
+  return gitStates[projectId] ?? null;
+}
+
+// Back-compat single-project export (claude-agents), kept for callers that
+// predate per-project snapshots.
+export const gitState: GitState | null = gitStates[caPid];
 
 // ────────────────────────────────────────────────────────────────────────────
 // Helpers (unchanged interface)

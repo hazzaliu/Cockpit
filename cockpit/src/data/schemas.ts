@@ -169,6 +169,9 @@ export const TestPlanSchema = z.object({
 
 export const GitStateSchema = z.object({
   generatedAt: z.string(),
+  // false when `git fetch` failed during the predev refresh (offline) — remote
+  // data reflects the last successful fetch. Absent in legacy snapshots.
+  fetchOk: z.boolean().optional(),
   localBranches: z.array(
     z.object({
       name: z.string(),
@@ -177,11 +180,25 @@ export const GitStateSchema = z.object({
       lastCommit: z.string(),
       when: z.string(),
       current: z.boolean().optional(),
+      // merged into main but still exists → stale, flagged in the Overview
+      merged: z.boolean().optional(),
     }),
   ),
+  // Remote branches other than main (e.g. "origin/feat/x"). Absent in legacy
+  // snapshots written before the predev refresh script existed.
+  remoteBranches: z
+    .array(
+      z.object({
+        name: z.string(),
+        lastCommit: z.string(),
+        when: z.string(),
+        merged: z.boolean().optional(),
+      }),
+    )
+    .optional(),
   worktreeIssues: z.array(
     z.object({
-      kind: z.enum(["stray-commit", "uncommitted", "stale"]),
+      kind: z.enum(["stray-commit", "uncommitted", "stale", "worktree", "branch-mismatch"]),
       label: z.string(),
       detail: z.string(),
     }),
