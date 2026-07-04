@@ -11,8 +11,8 @@ import {
 
 // Use import.meta.glob to load raw JSON files directly, matching seed.ts's approach.
 // Each map key is the file path; value is the raw module (default export = the JSON object).
-// Two glob blocks per entity: one for claude-agents (in-repo) and one for budget-master-kilo
-// (sibling repo). Keys are full paths so they are distinct across repos — safe to spread-merge.
+// Three glob blocks per entity: claude-agents (in-repo), budget-master-kilo, and family-hub
+// (sibling repos). Keys are full paths so they are distinct across repos — safe to spread-merge.
 
 // ── claude-agents ────────────────────────────────────────────────────────────
 const ca_projectMods = import.meta.glob("../../../docs/data/project.json", { eager: true });
@@ -30,13 +30,21 @@ const bm_adrMods = import.meta.glob("../../../../budget-master-kilo/docs/data/ad
 const bm_questionMods = import.meta.glob("../../../../budget-master-kilo/docs/data/questions/*.json", { eager: true });
 const bm_testPlanMods = import.meta.glob("../../../../budget-master-kilo/docs/data/test-plans/*.json", { eager: true });
 
+// ── family-hub (sibling repo) ────────────────────────────────────────────────
+const fh_projectMods = import.meta.glob("../../../../family-hub/docs/data/project.json", { eager: true });
+const fh_featureMods = import.meta.glob("../../../../family-hub/docs/data/features/*.json", { eager: true });
+const fh_storyMods = import.meta.glob("../../../../family-hub/docs/data/stories/*.json", { eager: true });
+const fh_adrMods = import.meta.glob("../../../../family-hub/docs/data/adrs/*.json", { eager: true });
+const fh_questionMods = import.meta.glob("../../../../family-hub/docs/data/questions/*.json", { eager: true });
+const fh_testPlanMods = import.meta.glob("../../../../family-hub/docs/data/test-plans/*.json", { eager: true });
+
 // Merged maps (file paths are globally unique across repos).
-const projectMods = { ...ca_projectMods, ...bm_projectMods };
-const featureMods = { ...ca_featureMods, ...bm_featureMods };
-const storyMods = { ...ca_storyMods, ...bm_storyMods };
-const adrMods = { ...ca_adrMods, ...bm_adrMods };
-const questionMods = { ...ca_questionMods, ...bm_questionMods };
-const testPlanMods = { ...ca_testPlanMods, ...bm_testPlanMods };
+const projectMods = { ...ca_projectMods, ...bm_projectMods, ...fh_projectMods };
+const featureMods = { ...ca_featureMods, ...bm_featureMods, ...fh_featureMods };
+const storyMods = { ...ca_storyMods, ...bm_storyMods, ...fh_storyMods };
+const adrMods = { ...ca_adrMods, ...bm_adrMods, ...fh_adrMods };
+const questionMods = { ...ca_questionMods, ...bm_questionMods, ...fh_questionMods };
+const testPlanMods = { ...ca_testPlanMods, ...bm_testPlanMods, ...fh_testPlanMods };
 
 function rawFrom(mod: unknown): unknown {
   return (mod as { default?: unknown }).default ?? mod;
