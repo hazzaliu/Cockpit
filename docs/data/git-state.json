@@ -1,37 +1,17 @@
 {
-  "generatedAt": "2026-07-04T05:12:34.753Z",
+  "generatedAt": "2026-07-04T06:12:00.548Z",
   "fetchOk": true,
   "localBranches": [
-    {
-      "name": "feat/worktree-lifecycle-hooks",
-      "current": false,
-      "ahead": 0,
-      "behind": 0,
-      "lastCommit": "feat(story-003): fold worktree status visibility into release Mode D",
-      "when": "4 weeks ago",
-      "merged": false
-    },
     {
       "name": "main",
       "current": true,
       "ahead": 0,
       "behind": 0,
-      "lastCommit": "Merge branch 'test/release-branch-delete'",
-      "when": "12 minutes ago",
+      "lastCommit": "feat(cockpit): fresh git-state on every dev start + remote branches + planning-gate hygiene check",
+      "when": "57 minutes ago",
       "merged": false
     }
   ],
   "remoteBranches": [],
-  "worktreeIssues": [
-    {
-      "kind": "uncommitted",
-      "label": "Uncommitted changes on main",
-      "detail": "5 file(s) modified or untracked — commit or stash before release operations."
-    },
-    {
-      "kind": "stale",
-      "label": "Unmerged branch with no feature: feat/worktree-lifecycle-hooks",
-      "detail": "No non-Done feature JSON declares this branch — review whether it is abandoned work."
-    }
-  ]
+  "worktreeIssues": []
 }
