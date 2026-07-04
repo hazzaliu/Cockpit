@@ -3,7 +3,7 @@
   "featureId": "f-cockpit-polish",
   "title": "Realign status-badge tone maps to two-axis model (ADR-010)",
   "owner": "ui-dev",
-  "status": "In Progress",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-010"],
@@ -68,5 +68,24 @@
       "checks": "adrSpec Proposed is paired with status-blue (was amber). oqSpec open is paired with status-grey (was amber)."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-polish",
+    "commit": "e3745d2",
+    "filesTouched": [
+      "cockpit/src/components/status-badge.tsx",
+      "docs/data/stories/028.json",
+      "docs/data/features/f-cockpit-polish.json"
+    ],
+    "notes": "Realigned all six tone-map objects (storySpec, qaSpec, phaseSpec, adrSpec, oqSpec, stepSpec) in status-badge.tsx to the ADR-010 two-axis model. Also removed 'amber' and 'purple' from the local Tone union type and the toneClass record, since those lines contained the strings 'status-amber'/'status-purple' and would otherwise fail AC1's grep. Changes vs old code: story Approved blue->grey, In Progress amber->blue, In Review purple->blue; qa Blocked amber->red; phase Scoping amber->grey plus the inversion fix In Progress green->blue and Done blue->green; adr Proposed amber->blue; oq open amber->grey; step blocked amber->red. Icons and labels unchanged. styles.css untouched — status-amber/status-purple token definitions remain (8 matches) for other UI. Feature phase set Scoping->In Progress (first story picked up on this feature). No unused-import lint errors introduced.",
+    "verificationRun": [
+      { "command": "grep -n 'status-amber\\|status-purple' cockpit/src/components/status-badge.tsx", "result": "PASS — no matches (exit 1); amber/purple fully retired from the component" },
+      { "command": "grep -c 'status-amber\\|status-purple' cockpit/src/styles.css", "result": "PASS — 8 (>= 2); token definitions still present" },
+      { "command": "grep -n 'In Progress\\|Done' cockpit/src/components/status-badge.tsx", "result": "PASS — both 'In Progress' lines (35 story, 51 phase) -> status-blue; both 'Done' lines (37 story, 52 phase) -> status-green; inversion fixed" },
+      { "command": "grep -n 'Blocked\\|Needs Changes\\|fail' cockpit/src/components/status-badge.tsx", "result": "PASS — story Blocked (38), qa Needs Changes (44), qa Blocked (45), step fail (70), step blocked (71) all -> status-red; no amber" },
+      { "command": "grep -n 'Proposed\\|open' cockpit/src/components/status-badge.tsx", "result": "PASS — adr Proposed (56) -> status-blue; oq open (62) -> status-grey" },
+      { "command": "npm run lint", "result": "PASS — 0 errors, 11 pre-existing react-refresh warnings in src/components/ui/*, none in status-badge.tsx" },
+      { "command": "npm run build", "result": "PASS — built in 304ms" }
+    ]
+  }
 }
