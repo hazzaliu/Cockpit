@@ -50,3 +50,13 @@ The following items cannot be confirmed via CLI and require dashboard verificati
 - **Item 8 — Vercel Spend Management**: User-confirmed at $50 notifications-only. No further action required.
 
 All eight checklist items are now resolved per revised AC5 (story 029 revision 2, 2026-07-05).
+
+---
+
+## Story 030 Verification Notes (2026-07-05)
+
+Docs-only commit verification (pinned check b): this line was added to confirm that
+a commit touching ONLY docs/ triggers the ignore command `git diff HEAD^ HEAD --quiet -- .`
+(run from within the Root Directory `cockpit`). A docs-only change leaves the diff quiet
+→ exit 0 → build Canceled/Ignored. Expected result: this commit's Vercel deployment
+is Canceled.
