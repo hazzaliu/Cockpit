@@ -3,7 +3,7 @@
   "featureId": "f-db-schema",
   "title": "Drizzle schema + versioned migrations for all 7 entity tables (spine+JSONB)",
   "owner": "dba",
-  "status": "Draft",
+  "status": "In Progress",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-AH-002"],
