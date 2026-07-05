@@ -3,7 +3,7 @@
   "featureId": "f-db-plane-poc",
   "title": "Prove TanStack Start + nitro Vercel Function build target works end-to-end",
   "owner": "developer",
-  "status": "Draft",
+  "status": "In Progress",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-AH-002"],

@@ -3,6 +3,12 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+// nitro/vite wires the server-build pipeline (TanStack Start delegates to it).
+// preset: 'vercel' tells nitro to output .vercel/output/functions/ instead of
+// the default dist/server/ — required for Vercel Functions (story 030, AC2–AC3).
+// Without an explicit preset, auto-detection is unreliable for this pre-release
+// nitro version (3.0.260603-beta) and produces no Vercel Function output.
+import { nitro } from "nitro/vite";
 
 export default defineConfig({
   plugins: [
@@ -12,6 +18,8 @@ export default defineConfig({
     tanstackStart({
       server: { entry: "server" },
     }),
+    // Vercel preset: emit .vercel/output/functions/ for serverless Function routing.
+    nitro({ preset: "vercel" }),
     react(),
     tailwindcss(),
     tsconfigPaths(),
