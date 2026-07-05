@@ -3,7 +3,7 @@
   "featureId": "f-db-schema",
   "title": "SPIKE: produce the complete ADR-immutability allowlist (reconcile two supersededBy locations)",
   "owner": "dba",
-  "status": "Draft",
+  "status": "In Progress",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-AH-002"],
