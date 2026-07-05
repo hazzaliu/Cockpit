@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-04T09:11:58.425Z",
+  "generatedAt": "2026-07-05T04:25:51.203Z",
   "fetchOk": true,
   "localBranches": [
     {
@@ -7,11 +7,17 @@
       "current": true,
       "ahead": 0,
       "behind": 0,
-      "lastCommit": "Merge branch 'feat/cockpit-polish' into main",
-      "when": "36 seconds ago",
+      "lastCommit": "docs: architect writes ADR JSON only, never markdown — wins over stale project CLAUDE.md",
+      "when": "3 hours ago",
       "merged": false
     }
   ],
   "remoteBranches": [],
-  "worktreeIssues": []
+  "worktreeIssues": [
+    {
+      "kind": "uncommitted",
+      "label": "Uncommitted changes on main",
+      "detail": "51 file(s) modified or untracked — commit or stash before release operations."
+    }
+  ]
 }

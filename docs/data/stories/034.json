@@ -1,0 +1,52 @@
+{
+  "id": "034",
+  "featureId": "f-db-schema",
+  "title": "audit_log table + per-entity AFTER trigger (append-only audit trail)",
+  "owner": "dba",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §6",
+  "userStory": "As a coordinator, I want every entity mutation recorded in an append-only audit_log — including mutations that bypass the API — so that I have a full change timeline per entity and can revert a prior body by reading the before_body from audit_log.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "An audit_log table exists with columns: id BIGSERIAL PRIMARY KEY, entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, project_id TEXT NOT NULL, actor TEXT, operation TEXT NOT NULL, before_body JSONB, after_body JSONB, recorded_at TIMESTAMPTZ NOT NULL DEFAULT now(). `psql $NEON_DATABASE_URL -c \"\\d audit_log\"` shows all columns."
+    },
+    {
+      "id": "AC2",
+      "text": "An AFTER INSERT OR UPDATE OR DELETE trigger exists on each of the 7 entity tables. `psql $NEON_DATABASE_URL -c \"select trigger_name, event_object_table from information_schema.triggers where trigger_schema='public' order by event_object_table\"` lists exactly 7 triggers (one per entity table)."
+    },
+    {
+      "id": "AC3",
+      "text": "A direct INSERT into the stories table via psql (bypassing the API) produces exactly one new audit_log row with operation='INSERT' and after_body matching the inserted row's body column. `select count(*) from audit_log where entity_id='<inserted-id>' and operation='INSERT'` returns 1."
+    },
+    {
+      "id": "AC4",
+      "text": "The audit_log table itself has no UPDATE or DELETE privilege from trigger or application code — rows are append-only. `select trigger_name from information_schema.triggers where event_object_table='audit_log'` returns 0 rows."
+    },
+    {
+      "id": "AC5",
+      "text": "All changes are in a numbered migration file under cockpit/drizzle/ following the sequence from story 033. `ls cockpit/drizzle/*.sql | sort | tail -1` shows the new migration file."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §6. The trigger function must capture: for INSERT — before_body=NULL, after_body=NEW.body; for UPDATE — before_body=OLD.body, after_body=NEW.body; for DELETE — before_body=OLD.body, after_body=NULL. The actor column defaults to 'unknown' for direct-DB writes (the API populates it via X-BMAD-Actor header in story 038). Do NOT put a FK from audit_log to entity tables — rows must survive entity deletion. The trigger function is defined once and attached to all 7 entity tables. Migration file follows the sequence from story 033. Files touched: one new Drizzle migration SQL file under cockpit/drizzle/.",
+  "dependencies": ["033"],
+  "outOfScope": "The API audit-log write calls (story 038). The revert mechanism (future — audit_log rows are the input). The ADR-immutability trigger (story 035, different concern).",
+  "verificationPlan": [
+    {
+      "command": "psql $NEON_DATABASE_URL -c \"\\d audit_log\"",
+      "checks": "All required columns present with correct types."
+    },
+    {
+      "command": "psql $NEON_DATABASE_URL -c \"select count(*) from information_schema.triggers where trigger_schema='public' and event_object_table != 'audit_log'\"",
+      "checks": "Returns 7 — one trigger per entity table, none on audit_log itself."
+    },
+    {
+      "command": "psql $NEON_DATABASE_URL -c \"insert into stories (project_id, id, version, status, feature_id, body) values ('_test', 'audit-t1', 1, 'Draft', 'f-none', '{}'::jsonb) on conflict do nothing; select count(*) from audit_log where entity_id='audit-t1' and operation='INSERT'\"",
+      "checks": "Returns 1 — the trigger fired and wrote an audit_log row."
+    }
+  ],
+  "revisionLog": []
+}

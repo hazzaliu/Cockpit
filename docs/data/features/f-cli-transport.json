@@ -1,0 +1,9 @@
+{
+  "id": "f-cli-transport",
+  "name": "Audited CLI Transport",
+  "branch": "feat/cli-transport",
+  "phase": "Scoping",
+  "goal": "Ship the audited Bash CLI (with documented curl equivalents) via the ~/.claude/bmad symlink as the v1 agent write transport, allow-listed like the existing gh-prune-artifacts.sh pattern so every agent session can invoke it without per-machine registration.",
+  "adrRefs": ["ADR-AH-002"],
+  "order": 9
+}

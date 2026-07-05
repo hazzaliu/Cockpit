@@ -1,0 +1,9 @@
+{
+  "id": "f-api-gateway",
+  "name": "Vercel API Gateway",
+  "branch": "feat/api-gateway",
+  "phase": "Scoping",
+  "goal": "Implement the single validating API gateway (TanStack Start server routes) that is the sole DB client: project-key auth, application-layer project_id scoping, Zod-validated entity writes, optimistic concurrency, audit log, and rate limiting — including the required tenant-isolation CI test.",
+  "adrRefs": ["ADR-AH-002"],
+  "order": 8
+}

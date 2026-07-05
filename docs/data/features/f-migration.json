@@ -1,0 +1,9 @@
+{
+  "id": "f-migration",
+  "name": "One-Time Data Migration & Proven Soak",
+  "branch": "feat/migration",
+  "phase": "Scoping",
+  "goal": "Migrate all existing docs/data JSON across 4 repos into Neon, run the three required CI tests (tenant-isolation, immutability-trigger, migration-parity), soak for two full BMAD cycles, and obtain coordinator sign-off before retiring git JSON as the source of truth.",
+  "adrRefs": ["ADR-AH-002"],
+  "order": 10
+}

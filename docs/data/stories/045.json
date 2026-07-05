@@ -1,0 +1,52 @@
+{
+  "id": "045",
+  "featureId": "f-migration",
+  "title": "\"Proven\" soak verification — four conditions met + coordinator sign-off",
+  "owner": "dba",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §8",
+  "userStory": "As a coordinator, I want documented evidence that all four 'proven' conditions hold — cockpit renders match source JSON, CI tests pass against the live DB, audit-log revert works, and two full BMAD cycles complete with zero incidents — before the git JSON files are retired as the source of truth.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "docs/specs/proven-checklist.md exists and documents condition (a): a side-by-side field-for-field comparison of at least one migrated entity per type between its source JSON and its cockpit render. `ls docs/specs/proven-checklist.md` exits 0; `grep -i 'condition.*a\\|render.*match\\|field.for.field' docs/specs/proven-checklist.md` returns ≥ 1 match."
+    },
+    {
+      "id": "AC2",
+      "text": "Condition (b): `npm test --prefix cockpit -- --reporter=verbose` run against the LIVE production Neon DB shows ZERO failures across all three CI test suites (tenant-isolation, migration-parity, adr-immutability). The full test output is pasted or linked in docs/specs/proven-checklist.md."
+    },
+    {
+      "id": "AC3",
+      "text": "Condition (c): a test entity is mutated via the CLI (story 041), then reverted by reading before_body from audit_log and re-writing it via a PUT call. The reverted entity's body matches the pre-mutation state field-for-field. Evidence is recorded in docs/specs/proven-checklist.md including the audit_log row id used for revert."
+    },
+    {
+      "id": "AC4",
+      "text": "Condition (d): two full BMAD cycles (each cycle = at least one feature Scoping→Done with at least one agent write per cycle) complete with zero data-integrity incidents. The cycle dates and feature ids are listed in docs/specs/proven-checklist.md. `grep -c 'cycle\\|feature.*Done' docs/specs/proven-checklist.md` returns ≥ 2."
+    },
+    {
+      "id": "AC5",
+      "text": "The coordinator explicitly signs off with a line 'Coordinator sign-off: approved on <date>' in docs/specs/proven-checklist.md. `grep -i 'coordinator sign-off' docs/specs/proven-checklist.md` returns ≥ 1 match. This story's status transitions to Done ONLY after that line is present."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §8. The dba authors the checklist and collects evidence for conditions (a)–(d); the coordinator adds the sign-off line after reviewing. Condition (d) requires real elapsed time — this story has a natural soak period. The git JSON files must NOT be deleted before this story is Done; they remain the authoritative fallback per ADR-AH-002 §8. Files touched: docs/specs/proven-checklist.md (new, dba authors, coordinator signs off).",
+  "dependencies": ["042", "043", "044"],
+  "outOfScope": "Deleting the git JSON files (a subsequent release operation — do not run it in this story). Cockpit rewrite (feature f-cockpit-rewrite) — may proceed in parallel but proven soak must complete before contract cutover (feature f-contract-cutover).",
+  "verificationPlan": [
+    {
+      "command": "ls docs/specs/proven-checklist.md",
+      "checks": "File exists."
+    },
+    {
+      "command": "grep -i 'coordinator sign-off' docs/specs/proven-checklist.md",
+      "checks": "Returns ≥ 1 match — the coordinator sign-off line is present."
+    },
+    {
+      "command": "npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep FAIL | wc -l",
+      "checks": "Returns 0 — no test failures."
+    }
+  ],
+  "revisionLog": []
+}

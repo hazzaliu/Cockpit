@@ -1,0 +1,66 @@
+{
+  "id": "036",
+  "featureId": "f-api-gateway",
+  "title": "Project-key auth + application-layer project_id scoping middleware",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §4",
+  "userStory": "As a developer, I want every API request to be authenticated by a project API key that the server resolves to a project_id — with any client-supplied project_id in the payload silently replaced — so that tenant isolation is enforced at the application layer without relying on session-variable RLS.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "A middleware/helper `resolveProjectKey` (or equivalent) in cockpit/src/lib/auth.ts reads the Authorization: Bearer header, looks up the key in the projects table, and returns the authenticated project_id. It is invoked at the top of every write route handler. `ls cockpit/src/lib/auth.ts` exits 0."
+    },
+    {
+      "id": "AC2",
+      "text": "A request with a missing or unknown API key returns HTTP 401 with body `{\"error\":\"Unauthorized\"}`. `curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer bad-key' https://<api-url>/api/entities/stories` returns 401."
+    },
+    {
+      "id": "AC3",
+      "text": "Any project_id field present in the request body is IGNORED — the middleware overwrites it with the value resolved from the key. `grep -rn 'project_id.*body\\|body.*project_id\\|req.*body.*project_id' cockpit/src/routes/api/` shows no code path reading project_id from the payload."
+    },
+    {
+      "id": "AC4",
+      "text": "The Neon connection string is held only in the Vercel API server environment. `grep -rn 'NEON_DATABASE_URL' cockpit/src/` returns matches ONLY in server-side route files or lib files — never in component files, client.ts, or any file with '.client.' in its name."
+    },
+    {
+      "id": "AC5",
+      "text": "The @neondatabase/serverless HTTP driver is used for all DB queries in the middleware (no pg, postgres.js, or PgBouncer). `grep -rn \"from 'pg'\\|from 'postgres'\" cockpit/src/` returns no matches in route or lib files."
+    },
+    {
+      "id": "AC6",
+      "text": "SECRET HANDLING — hard rule: no API key value, key hash, or connection string may appear in any logged output, story file, report, or commit. See story 029 AC6 for the full rule. `grep -rn 'postgres://\\|postgresql://' cockpit/src/lib/auth.ts cockpit/src/lib/db.ts` returns no matches — no connection string values are hardcoded. An implementation that surfaces a secret value fails this story."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §4. Store API keys as hashed values (e.g., a bcrypt hash in a projects.api_key_hash column, or a dedicated project_keys table with project_id FK). The lookup resolves the bearer token to a project_id server-side; the resolved value is passed to all downstream DB calls as a scoped parameter — never from the request body. Use `neon()` from '@neondatabase/serverless' for the DB connection (HTTP, stateless per request). TanStack Start server routes live under cockpit/src/routes/api/ in the TanStack Start file-router convention. Suggested files: cockpit/src/lib/auth.ts (middleware helper), cockpit/src/lib/db.ts (shared @neondatabase/serverless client factory).",
+  "dependencies": ["034"],
+  "outOfScope": "Per-agent-role scoping (stated as convention-only in ADR-AH-002 §4 — not enforced). Session-variable RLS (explicitly deferred). The entity write routes themselves (story 037). Rate limiting (story 038).",
+  "verificationPlan": [
+    {
+      "command": "curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer definitely-invalid-key' https://<api-url>/api/entities/stories",
+      "checks": "Returns 401."
+    },
+    {
+      "command": "grep -rn \"from 'pg'\\|from 'postgres'\" cockpit/src/",
+      "checks": "Returns no matches — only @neondatabase/serverless is used."
+    },
+    {
+      "command": "ls cockpit/src/lib/auth.ts cockpit/src/lib/db.ts",
+      "checks": "Both files exist."
+    },
+    {
+      "command": "grep -rn 'postgres://\\|postgresql://' cockpit/src/lib/auth.ts cockpit/src/lib/db.ts",
+      "checks": "Returns no matches — no connection string values are hardcoded in auth or db lib files."
+    }
+  ],
+  "revisionLog": [
+    {
+      "date": "2026-07-05",
+      "change": "Added AC6: SECRET HANDLING hard rule (one-line, references story 029 AC6 for full rule). Added verificationPlan command for AC6.",
+      "reason": "Coordinator revision: secret-handling rule must appear as a hard AC on every story that handles secrets. Story 036 handles project API keys and the DB connection string."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "tp-f-db-plane-poc",
+  "featureId": "f-db-plane-poc",
+  "title": "Manual Test Plan — Hosting Foundation & Fail-Fast PoC",
+  "steps": [
+    {
+      "label": "Vercel Auth gate",
+      "instruction": "Visit the Vercel production URL in an incognito browser window with no active Vercel session. Expect a redirect to a Vercel login page — the cockpit is NOT publicly accessible.",
+      "result": null
+    },
+    {
+      "label": "Health endpoint reachable",
+      "instruction": "Using the Protection Bypass secret from Vercel project settings, run `curl -s -H 'x-vercel-protection-bypass: <secret>' https://<production-url>/api/health`. Expect HTTP 200 and a JSON body containing `\"status\"`.",
+      "result": null
+    },
+    {
+      "label": "Vercel Function output confirmed",
+      "instruction": "After `vercel build` completes locally from cockpit/, inspect `ls cockpit/.vercel/output/functions/`. Expect at least one .func bundle directory — confirming a Function build, not a static-only build.",
+      "result": null
+    },
+    {
+      "label": "Neon autosuspend and branch auto-delete confirmed",
+      "instruction": "Open the Neon console and confirm: Autosuspend is enabled for the main compute, and the Neon-Vercel integration shows 'Auto-delete obsolete preview branches: ON'.",
+      "result": null
+    },
+    {
+      "label": "Infra checklist complete",
+      "instruction": "Open docs/specs/infra-checklist.md. Confirm all six items are present and checked: Vercel Auth enabled, Ignored Build Step value documented, Neon autosuspend enabled, Neon branch auto-delete enabled, Neon spend alert set, Vercel spend limit set.",
+      "result": null
+    }
+  ]
+}

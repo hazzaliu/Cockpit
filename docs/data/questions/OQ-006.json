@@ -1,0 +1,12 @@
+{
+  "id": "OQ-006",
+  "title": "Do agents/ask.md, agents/debug.md, and agents/review.md have entity-write contracts that need updating in the contract-cutover stories?",
+  "description": "Stories 049 and 050 update the write contracts of pm, architect, developer, dba, ui-dev, qa, release, and code agents. The agents/ask.md, agents/debug.md, and agents/review.md files were not included because their primary function (gathering requirements, debugging, reviewing code) does not obviously involve writing PM entity data. However, if any of these three agents do write stories, features, ADRs, or other entity JSON files as part of their current contract, they must also be updated. Conversely, if they have no entity-write sections, documenting them as 'no entity writes — contract unchanged' in the story 050 impl block is sufficient. This needs a human decision before story 049 starts.",
+  "status": "open",
+  "raisedBy": "pm",
+  "relatedTo": [
+    { "label": "story-049", "href": "/stories" },
+    { "label": "story-050", "href": "/stories" },
+    { "label": "ADR-AH-002" }
+  ]
+}

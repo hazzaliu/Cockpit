@@ -1,0 +1,56 @@
+{
+  "id": "037",
+  "featureId": "f-api-gateway",
+  "title": "Entity write routes — Zod validation + optimistic concurrency (all 7 entity types)",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §3 + §5",
+  "userStory": "As an agent, I want to POST (create) or PUT (update) any BMAD entity through the API and receive a clear error immediately if the payload fails Zod validation or if an optimistic version conflict is detected, so that malformed writes are loudly rejected before reaching the DB.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "POST /api/entities/:type accepts a valid payload, Zod-validates it against the matching schema from cockpit/src/data/schemas.ts, and returns HTTP 201 on success. `curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Authorization: Bearer <valid-key>' -H 'Content-Type: application/json' -d '<valid-story-json>' https://<api-url>/api/entities/stories` returns 201."
+    },
+    {
+      "id": "AC2",
+      "text": "A POST with a missing required field returns HTTP 400 with body `{\"error\":\"Validation failed\",\"issues\":[...]}` where each issue identifies the failing field name. `curl -s -X POST -H 'Authorization: Bearer <key>' -d '{\"id\":\"t002\"}' https://<api-url>/api/entities/stories | python3 -c \"import sys,json; d=json.load(sys.stdin); print(d['error'])\"` prints 'Validation failed'."
+    },
+    {
+      "id": "AC3",
+      "text": "PUT /api/entities/:type/:id requires a `version` field. If the version does not match the current DB row version, the response is HTTP 409 `{\"error\":\"Conflict\",\"currentVersion\":<N>}`. Verified by: inserting a row at version 1, then issuing a PUT with version=0."
+    },
+    {
+      "id": "AC4",
+      "text": "On a successful PUT, the DB row's version increments by 1 and updated_at is refreshed. `psql $NEON_DATABASE_URL -c \"select version from stories where id='<id>' and project_id='<pid>'\"` shows version=2 after the first successful update."
+    },
+    {
+      "id": "AC5",
+      "text": "Routes exist for all 7 entity types (stories, features, adrs, open_questions, test_plans, git_states, projects). `find cockpit/src/routes/api -name '*.ts' | xargs grep -l 'entities' | wc -l` returns ≥ 1 (the dispatcher or per-type files cover all 7)."
+    },
+    {
+      "id": "AC6",
+      "text": "GET read routes exist for all 7 entity types (needed by the cockpit rewrite story 046). `curl -s -H 'Authorization: Bearer <key>' https://<api-url>/api/entities/stories` returns HTTP 200 with a JSON array."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §3 and §5. Zod schemas to use: StorySchema, FeatureSchema, AdrSchema, OpenQuestionSchema, TestPlanSchema, GitStateSchema, ProjectSchema from cockpit/src/data/schemas.ts. The route extracts project_id from the auth middleware result (story 036), never from the payload. Optimistic concurrency: `UPDATE ... WHERE id=$1 AND project_id=$2 AND version=$3 RETURNING version`; if rowCount=0 → 409 with the current version from a follow-up SELECT. Use @neondatabase/serverless HTTP driver exclusively (cockpit/src/lib/db.ts). The GET routes for story 046 can be simple SELECT * WHERE project_id=<key-project>. Files likely touched: cockpit/src/routes/api/entities.[type].ts or a single cockpit/src/routes/api/entities.ts dispatcher, cockpit/src/lib/db.ts.",
+  "dependencies": ["036"],
+  "outOfScope": "Audit log writes (story 038). Rate limiting (story 038). DELETE routes (not required for v1 per ADR-AH-002). Any cockpit UI code.",
+  "verificationPlan": [
+    {
+      "command": "curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Authorization: Bearer <valid-key>' -H 'Content-Type: application/json' -d '{\"id\":\"t999\"}' https://<api-url>/api/entities/stories",
+      "checks": "Returns 400 — Zod validation rejected the incomplete payload."
+    },
+    {
+      "command": "curl -s -H 'Authorization: Bearer <key>' https://<api-url>/api/entities/stories",
+      "checks": "Returns HTTP 200 and a JSON array body."
+    },
+    {
+      "command": "psql $NEON_DATABASE_URL -c \"select version from stories where id='<test-id>' and project_id='<test-proj>'\"",
+      "checks": "After one successful PUT, version column shows 2 (incremented from 1)."
+    }
+  ],
+  "revisionLog": []
+}

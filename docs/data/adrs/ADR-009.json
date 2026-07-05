@@ -1,7 +1,8 @@
 {
   "id": "ADR-009",
   "title": "F3 cutover: hard switch to docs/data JSON, no dual-format grace period",
-  "status": "Accepted",
+  "status": "Superseded",
+  "supersededBy": "ADR-AH-002",
   "date": "2026-06-28",
   "phase": "BMAD Integration",
   "context": "F3 rewrites every BMAD agent contract so the cockpit data files (docs/data/*.json) become the source of truth, retiring the HTML Story HQ, open-questions HTML, and docs/specs/decisions/*.md trackers. This is the largest breaking change in the project: it changes how every project's agents read and write trackers. The adoption plan §6 flagged the open choice explicitly — support both formats during a grace period, or hard-switch — and OQ-001 raised it as a blocking decision. ADR-003 settled the data FORMAT and ADR-004 settled the ADR HOME, but neither decides the MIGRATION model for in-flight projects. A decision is needed now because the F3 agent rewrites (stories 014-020) and the cutover guidance (story 021) must be authored against one model, not hedged across two.",

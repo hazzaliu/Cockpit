@@ -1,0 +1,32 @@
+{
+  "id": "tp-f-contract-cutover",
+  "featureId": "f-contract-cutover",
+  "title": "Manual Test Plan — Agent Contract & Template Cutover",
+  "steps": [
+    {
+      "label": "Agent writes via CLI, not file edit",
+      "instruction": "In a new coordinator session, ask the pm agent to create a test story. Observe the agent's tool calls — expect it to call the Bash tool invoking `bmad-data create-story ...`, NOT the Write or Edit tools on a docs/data/stories/*.json file. Confirm the story appears in the cockpit.",
+      "result": null
+    },
+    {
+      "label": "Old write-contract language absent from agent files",
+      "instruction": "Run `grep -rn 'Edit/Write docs/data\\|Write docs/data' agents/`. Expect no matches — no agent file contains the old file-write instruction as an active rule.",
+      "result": null
+    },
+    {
+      "label": "bmad-workflow.md data-plane note present",
+      "instruction": "Open bmad-workflow.md. Confirm: (a) a data-plane note is present stating PM data no longer flows through git, (b) the CLI/curl write path is mentioned, (c) the 'ask before every remote main push' note clearly applies to code merges only.",
+      "result": null
+    },
+    {
+      "label": "CLAUDE.template.md data-plane section present",
+      "instruction": "Open CLAUDE.template.md. Confirm a 'Data Plane' section (or equivalent) covers: Neon as source of truth, project API key setup (BMAD_PROJECT_API_KEY in gitignored env), CLI write path, and a note that PRD.md/architecture.md stay git-canonical.",
+      "result": null
+    },
+    {
+      "label": "No file-write fallback triggered under error conditions",
+      "instruction": "Simulate an API failure (set BMAD_API_BASE_URL to an invalid URL) and ask an agent to create a story. Confirm the agent surfaces a loud error and stops — it does NOT fall back to writing a docs/data/*.json file directly.",
+      "result": null
+    }
+  ]
+}

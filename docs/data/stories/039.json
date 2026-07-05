@@ -1,0 +1,48 @@
+{
+  "id": "039",
+  "featureId": "f-api-gateway",
+  "title": "Tenant-isolation CI test — ADR-AH-002 §11a",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §11a",
+  "userStory": "As a coordinator, I want a CI test that proves key A can only read/write its own rows and that a forged project_id in the payload is silently ignored by the API, so that tenant isolation is continuously verified against the live API rather than assumed.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "A test file exists at cockpit/src/tests/tenant-isolation.test.ts. `ls cockpit/src/tests/tenant-isolation.test.ts` exits 0."
+    },
+    {
+      "id": "AC2",
+      "text": "The test seeds one story under project A and one under project B using their respective keys, then asserts that GET /api/entities/stories with key A returns exactly A's story (not B's). The test passes in `npm test --prefix cockpit`."
+    },
+    {
+      "id": "AC3",
+      "text": "The test asserts that a POST with key A containing `project_id: <B's project_id>` in the payload writes the row under A's project_id (not B's). After the write, a psql query `select project_id from stories where id='<forged-id>'` returns A's project_id."
+    },
+    {
+      "id": "AC4",
+      "text": "The test asserts that GET /api/entities/stories with key A cannot return any row whose project_id equals B's project_id. The count of B-project rows in key-A's response is 0."
+    },
+    {
+      "id": "AC5",
+      "text": "`npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'tenant-isolation|PASS|FAIL'` shows all tenant-isolation cases as PASS. The test is not marked `.skip`."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §11a. This is an integration test — it makes real HTTP calls to the deployed API and real DB queries against the Neon test branch (NEON_TEST_DATABASE_URL). Use vitest (already in cockpit/package.json devDependencies). Provision two test project keys seeded into the test Neon branch in a beforeAll block (or use a dedicated test-fixtures script). Use Neon branching for the test DB so the tenant-isolation tests do not pollute production data. The test setup must also set up the Protection Bypass header for Vercel Authentication. Files touched: cockpit/src/tests/tenant-isolation.test.ts (new).",
+  "dependencies": ["036", "037", "038"],
+  "outOfScope": "Session-variable RLS tests (deferred per ADR-AH-002 §4). CI tests 11b (story 044) and 11c (story 043).",
+  "verificationPlan": [
+    {
+      "command": "npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'tenant-isolation|PASS|FAIL'",
+      "checks": "All tenant-isolation test cases show PASS."
+    },
+    {
+      "command": "ls cockpit/src/tests/tenant-isolation.test.ts",
+      "checks": "File exists."
+    }
+  ],
+  "revisionLog": []
+}

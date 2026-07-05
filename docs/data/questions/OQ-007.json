@@ -1,0 +1,11 @@
+{
+  "id": "OQ-007",
+  "title": "How should the migration script (story 042) discover the 3 downstream repo paths at runtime?",
+  "description": "The migration script (scripts/migrate-to-db.mjs) must walk docs/data/**/*.json across this repo (claude-agents) plus 3 downstream project repos (family-hub, budget-master-kilo, budget-guardian). The script supports a --repos CLI argument as an override, but needs a default discovery mechanism. Three options: (A) hard-coded relative paths from a well-known parent directory (~/Documents/Projects/<repo-name>) — simple but breaks on any non-standard layout; (B) a central project registry file (e.g., ~/.claude/bmad/projects.json listing repo paths) — more portable but requires maintaining the registry; (C) rely entirely on --repos as a required argument with no default — maximally explicit but requires the caller to always specify paths. A human decision is needed before story 042 is implemented so the default matches the actual repo layout on every machine that will run migrations.",
+  "status": "open",
+  "raisedBy": "pm",
+  "relatedTo": [
+    { "label": "story-042", "href": "/stories" },
+    { "label": "ADR-AH-002" }
+  ]
+}

@@ -1,7 +1,8 @@
 {
   "id": "ADR-006",
   "title": "Cockpit runtime: local run for v1",
-  "status": "Accepted",
+  "status": "Superseded",
+  "supersededBy": "ADR-AH-002",
   "date": "2026-06-28",
   "phase": "Cockpit Foundation",
   "context": "The cockpit could be run locally per project or deployed. We want the lowest-friction first cut.",

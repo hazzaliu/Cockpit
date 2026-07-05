@@ -1,0 +1,52 @@
+{
+  "id": "052",
+  "featureId": "f-cockpit-rewrite",
+  "title": "Repair broken copy/paste buttons on Decisions and Open Questions pages + unit tests",
+  "owner": "ui-dev",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §10 — post-migration cockpit correctness; buttons were already broken by data-shape drift before this initiative and must be verified/repaired as part of the cockpit rewrite.",
+  "userStory": "As a coordinator, I want the copy buttons on the Decisions (ADR) and Open Questions pages to work correctly against the new API-backed data shape, and to be covered by unit tests, so that data-shape drift can never silently break them again.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "Investigate the current breakage: `grep -rn 'clipboard\\|writeText\\|onCopy\\|copy' cockpit/src/routes/decisions.tsx cockpit/src/routes/decisions.\\$adrId.tsx cockpit/src/routes/questions.tsx` locates the copy handler(s). The root cause (which fields the handler expects vs what the post-046 API data shape provides) is documented in the story impl block."
+    },
+    {
+      "id": "AC2",
+      "text": "The copy button on the ADR detail page (/decisions/<id>) is repaired against the API-backed data shape from story 046. Clicking it copies the ADR content to the clipboard. Manual verification: open a known ADR, click copy, paste into a text editor — pasted content contains the ADR title and at least two other key fields (e.g., status, decision summary)."
+    },
+    {
+      "id": "AC3",
+      "text": "The copy button on the Open Questions page is repaired against the API-backed data shape. Clicking it copies the question content. Manual verification: open a question entry, click copy, paste — pasted content contains the question title and description."
+    },
+    {
+      "id": "AC4",
+      "text": "Unit tests exist covering the copy button behavior on both pages. Tests assert: (a) the clipboard payload matches the expected entity fields (title, status, and ≥ 2 other fields) for a representative ADR and a representative open question; (b) the copy button element renders and is enabled when entity data is loaded. `ls cockpit/src/tests/copy-button.test.tsx` exits 0 (or the equivalent test file exists)."
+    },
+    {
+      "id": "AC5",
+      "text": "`npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'copy.button|clipboard|PASS|FAIL'` shows PASS for all copy-button test cases. The tests are not marked `.skip`."
+    }
+  ],
+  "technicalNotes": "The breakage is caused by data-shape drift between the earlier static seed.ts types and the post-046 API response shape. After story 046 completes the route refactor, the copy handlers must be updated to read fields from the API-response shape (as defined in cockpit/src/data/schemas.ts: AdrSchema, OpenQuestionSchema). Search for 'navigator.clipboard', 'writeText', 'copy', or 'clipboard' in cockpit/src/routes/decisions.tsx, decisions.$adrId.tsx, and questions.tsx to locate all handler sites. Unit tests: use vitest + @testing-library/react (already in devDependencies). Mock `navigator.clipboard.writeText` in the test environment (jsdom does not implement clipboard by default — use `Object.defineProperty(navigator, 'clipboard', ...)` in a beforeAll). The test renders the component with a mocked entity from the API shape and asserts the clipboard mock was called with the expected payload. Files likely touched: cockpit/src/routes/decisions.tsx, cockpit/src/routes/decisions.$adrId.tsx, cockpit/src/routes/questions.tsx (repair handlers), cockpit/src/tests/copy-button.test.tsx (new).",
+  "dependencies": ["046"],
+  "outOfScope": "Copy buttons on the Stories or Tests pages (not reported as broken). Implementing new clipboard features beyond repairing the existing buttons. Offline-mode / stale-cache behavior (story 047). Slug-prefixed ids (story 048).",
+  "verificationPlan": [
+    {
+      "command": "grep -rn 'clipboard\\|writeText\\|onCopy\\|copy' cockpit/src/routes/decisions.tsx cockpit/src/routes/decisions.\\$adrId.tsx cockpit/src/routes/questions.tsx | head -20",
+      "checks": "Locates the copy handler(s); no handler references a field that does not exist in the AdrSchema or OpenQuestionSchema."
+    },
+    {
+      "command": "npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'copy.button|clipboard|PASS|FAIL'",
+      "checks": "All copy-button test cases show PASS."
+    },
+    {
+      "command": "ls cockpit/src/tests/copy-button.test.tsx",
+      "checks": "Test file exists."
+    }
+  ],
+  "revisionLog": []
+}

@@ -1,0 +1,48 @@
+{
+  "id": "051",
+  "featureId": "f-contract-cutover",
+  "title": "CLAUDE.template.md — document Neon/Vercel data-plane, project-key setup, and CLI write path",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 consequences follow-on (v)",
+  "userStory": "As a developer setting up a new project from this template, I want CLAUDE.template.md to tell me clearly how the data plane works, how to get a project API key, and how to configure agents to write entity data, so that I can onboard a new project to the live data plane without reading the full ADR.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "CLAUDE.template.md contains a '## Data Plane' section (or equivalent heading) covering at minimum: (a) Neon as the hosted source of truth, (b) the Vercel-hosted cockpit URL pattern, (c) how to request or generate a BMAD_PROJECT_API_KEY, (d) agents write via `bmad-data` CLI or curl (reference docs/specs/cli-usage.md). `grep -n 'Data Plane\\|BMAD_PROJECT_API_KEY\\|bmad-data\\|cli-usage' CLAUDE.template.md | wc -l` returns ≥ 4."
+    },
+    {
+      "id": "AC2",
+      "text": "CLAUDE.template.md states that PRD.md and architecture.md remain git-canonical (prose stays in git; structured records go to Neon). `grep -i 'git.*canonical\\|PRD.md.*git\\|architecture.md.*git' CLAUDE.template.md` returns ≥ 1 match."
+    },
+    {
+      "id": "AC3",
+      "text": "CLAUDE.template.md notes that BMAD_PROJECT_API_KEY must be added to the project's local gitignored env file (.env.local or equivalent). `grep -n 'gitignore\\|.env.local\\|BMAD_PROJECT_API_KEY' CLAUDE.template.md | wc -l` returns ≥ 2."
+    },
+    {
+      "id": "AC4",
+      "text": "Any 'agents write JSON files to docs/data/' language is removed or updated to reference the CLI. `grep -n 'agents write.*docs/data\\|Edit/Write.*docs/data' CLAUDE.template.md` returns no matches."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 consequences follow-on (v). Read CLAUDE.template.md in full before editing — match its voice (fill-in-the-blank template style with placeholder markers). Add the Data Plane section after the stack section or wherever data-write instructions currently appear. The section should be concise (5–10 lines): what it is, how to set it up, and a pointer to cli-usage.md. Do not reproduce the full ADR — link to it instead. Files touched: CLAUDE.template.md (one file).",
+  "dependencies": ["049"],
+  "outOfScope": "Editing CLAUDE.md of this repo (that is updated via the agent contract stories 049/050). MCP documentation (deferred per ADR-AH-002). Editing any agent .md files.",
+  "verificationPlan": [
+    {
+      "command": "grep -n 'Data Plane\\|BMAD_PROJECT_API_KEY\\|bmad-data\\|cli-usage' CLAUDE.template.md | wc -l",
+      "checks": "Returns ≥ 4."
+    },
+    {
+      "command": "grep -n 'agents write.*docs/data\\|Edit/Write.*docs/data' CLAUDE.template.md",
+      "checks": "Returns no matches."
+    },
+    {
+      "command": "grep -i 'git.*canonical\\|PRD.md' CLAUDE.template.md",
+      "checks": "Returns ≥ 1 match — the git-canonical prose note is present."
+    }
+  ],
+  "revisionLog": []
+}

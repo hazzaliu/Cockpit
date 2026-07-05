@@ -1,0 +1,37 @@
+{
+  "id": "tp-f-api-gateway",
+  "featureId": "f-api-gateway",
+  "title": "Manual Test Plan — Vercel API Gateway",
+  "steps": [
+    {
+      "label": "Bad key rejected",
+      "instruction": "Run `curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer totally-wrong-key' https://<api-url>/api/entities/stories`. Expect 401.",
+      "result": null
+    },
+    {
+      "label": "Valid create accepted",
+      "instruction": "POST a complete, valid story payload with a real project key. Expect HTTP 201 and the returned body to include the entity id. Confirm the row appears in the DB via psql.",
+      "result": null
+    },
+    {
+      "label": "Zod validation rejects bad payload",
+      "instruction": "POST `{\"id\":\"t999\"}` (missing required fields) to /api/entities/stories with a valid key. Expect HTTP 400 with a body containing `\"error\":\"Validation failed\"` and a non-empty `issues` array naming the missing fields.",
+      "result": null
+    },
+    {
+      "label": "Optimistic conflict returns 409",
+      "instruction": "Insert a story at version 1 via the API. Then issue a PUT with version=0. Expect HTTP 409 with body containing `\"error\":\"Conflict\"` and the current version number.",
+      "result": null
+    },
+    {
+      "label": "Forged project_id ignored",
+      "instruction": "POST a story with key A but include `\"project_id\": \"<B-project-id>\"` in the payload. After HTTP 201, run `psql ... -c \"select project_id from stories where id='<new-id>'\"`. Expect the result to show A's project_id — the forged B value was silently replaced.",
+      "result": null
+    },
+    {
+      "label": "Tenant isolation CI test passes",
+      "instruction": "Run `npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'tenant-isolation|PASS|FAIL'`. Expect all tenant-isolation test cases to show PASS.",
+      "result": null
+    }
+  ]
+}

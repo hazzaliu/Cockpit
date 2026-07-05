@@ -1,0 +1,42 @@
+{
+  "id": "tp-f-cockpit-rewrite",
+  "featureId": "f-cockpit-rewrite",
+  "title": "Manual Test Plan — Cockpit API-Backed Rewrite",
+  "steps": [
+    {
+      "label": "Stories page shows live DB data",
+      "instruction": "Open the cockpit Stories view. Confirm it displays stories that were migrated to the DB. Write a new story via the CLI (`bmad-data create-story ...`) and refresh the Stories page — expect the new story to appear without a code rebuild or server restart.",
+      "result": null
+    },
+    {
+      "label": "ADR detail route resolves from DB",
+      "instruction": "Navigate to /decisions/<known-adr-id> in the cockpit. Confirm the ADR title, status, and decision text render correctly for a migrated ADR. There should be no 'not found' or empty state.",
+      "result": null
+    },
+    {
+      "label": "Offline banner appears when API unreachable",
+      "instruction": "In a local dev session, stop the API server (or point BMAD_API_BASE_URL at a non-existent host). Refresh the cockpit. Confirm: (a) the board is NOT blank — last-cached data is shown, (b) a banner containing 'Offline' and a timestamp appears, (c) the banner does NOT use a red tone.",
+      "result": null
+    },
+    {
+      "label": "Offline banner disappears on reconnect",
+      "instruction": "Restart the API server (or restore BMAD_API_BASE_URL). Without a manual page reload, confirm the offline banner disappears and fresh data replaces the stale cache.",
+      "result": null
+    },
+    {
+      "label": "Slug prefixes visible in multi-project views",
+      "instruction": "In the cockpit with data from multiple projects loaded, open the Stories list. Confirm story ids are prefixed with the project slug (e.g., CA-001, FH-001). Click on a story to navigate — confirm the URL uses the raw id (e.g., /stories/001), not the prefixed form.",
+      "result": null
+    },
+    {
+      "label": "seed.ts is removed",
+      "instruction": "Run `ls cockpit/src/data/seed.ts 2>&1`. Expect 'No such file or directory' — seed.ts has been removed and is no longer imported by any route.",
+      "result": null
+    },
+    {
+      "label": "Copy buttons work on Decisions and Questions pages",
+      "instruction": "Open a known ADR in the cockpit (/decisions/<id>), click the copy button, then paste into a text editor. Confirm the pasted content contains the ADR title and at least two other key fields. Repeat on the Open Questions page: click the copy button for a question entry, paste — confirm the title and description are present. Neither copy action should produce an error or silently copy empty/undefined content.",
+      "result": null
+    }
+  ]
+}

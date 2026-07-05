@@ -1,0 +1,66 @@
+{
+  "id": "029",
+  "featureId": "f-db-plane-poc",
+  "title": "Configure Vercel project (Auth + cockpit Root Dir) and provision Neon via Vercel Marketplace integration",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §10 + §costCapacity",
+  "userStory": "As a coordinator, I want the Vercel cockpit project configured with the correct access controls and Neon provisioned through the Vercel Marketplace integration, so that the hosted cockpit is private, env vars are auto-provisioned, and DB spend is bounded from day one.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "A Vercel project exists with Root Directory set to 'cockpit'. `vercel project ls` shows the project name; `vercel env ls --environment production` from cockpit/ lists the NAMES (not values) of at minimum NEON_DATABASE_URL and BMAD_PROJECT_API_KEY."
+    },
+    {
+      "id": "AC2",
+      "text": "Vercel Authentication is enabled for all deployments on the cockpit project. Visiting the production URL without an active Vercel session returns HTTP 302 to a Vercel login page. Protection Bypass for Automation is configured: the bypass secret is set in the Vercel project settings under 'Deployment Protection', and is accessible for use in health-check curl calls in later stories."
+    },
+    {
+      "id": "AC3",
+      "text": "An Ignored Build Step command is configured on the Vercel project. Evidence: the Vercel dashboard shows a non-empty Ignored Build Step field, and a commit touching only docs/ does NOT trigger a Vercel deployment."
+    },
+    {
+      "id": "AC4",
+      "text": "Neon is provisioned through the Vercel Marketplace integration using the Vercel CLI (`vercel integration install neon` or the equivalent Marketplace CLI flow at time of implementation). The integration auto-populates NEON_DATABASE_URL (and related vars) in the Vercel project's Production and Preview environments. Autosuspend is ENABLED and branch auto-delete is ENABLED for Neon preview branches. `vercel env ls --environment production 2>&1 | grep NEON_DATABASE_URL` prints the var NAME — confirming it was auto-provisioned."
+    },
+    {
+      "id": "AC5",
+      "text": "A Neon spend alert and a Vercel spend limit (~$25/mo, 80% alert) are configured. Evidence: docs/specs/infra-checklist.md exists and contains a checklist row for each of: Vercel Auth enabled, Ignored Build Step value, Protection Bypass for Automation secret set, Neon Marketplace integration installed, Neon autosuspend enabled, Neon branch auto-delete enabled, Neon spend alert set, Vercel spend limit set. `ls docs/specs/infra-checklist.md` exits 0."
+    },
+    {
+      "id": "AC6",
+      "text": "SECRET HANDLING — hard rule, not a note: THE DB CONNECTION STRING AND ALL SECRETS MUST BE HANDLED WITH UTMOST CARE. NEVER PRINT, ECHO, LOG, OR COMMIT A SECRET VALUE — IN ANY OUTPUT, REPORT, STORY FILE, OR COMMIT. VARIABLE NAMES ARE OK TO PRINT (e.g., NEON_DATABASE_URL); VALUES ARE NEVER OK. An implementation that surfaces a secret value — in any form, anywhere — fails this story. Verification: `grep -rn 'postgres://\\|postgresql://\\|neon\\.tech' docs/specs/infra-checklist.md` returns no matches (no connection strings in the checklist). `git log --all --diff-filter=A --name-only --format='' | xargs grep -l 'postgres://' 2>/dev/null` returns no matches."
+    }
+  ],
+  "technicalNotes": "THE DB CONNECTION STRING AND ALL SECRETS MUST BE HANDLED WITH UTMOST CARE. NEVER PRINT, ECHO, LOG, OR COMMIT A SECRET VALUE — IN ANY OUTPUT, REPORT, STORY FILE, OR COMMIT. VARIABLE NAMES ARE OK TO PRINT (e.g., NEON_DATABASE_URL); VALUES ARE NEVER OK.\n\nSee ADR-AH-002 §10 and §costCapacity. The Vercel account is already on Pro — no plan upgrade is needed. The Ignored Build Step is a shell expression; a typical value is `git diff HEAD^ HEAD --quiet -- cockpit/` (exits 0 to skip, exits 1 to build). Use the Vercel Marketplace integration CLI flow for Neon (`vercel integration install neon` or the current CLI equivalent — check `vercel integration --help`); this flow auto-populates NEON_DATABASE_URL and related vars in the Vercel project env, which is preferable to manual env var creation because Neon branch env vars for preview deploys are also managed automatically. BMAD_PROJECT_API_KEY is a placeholder stub at this stage — the real key is issued in story 036. The Neon connection string must NOT leave Vercel encrypted env (ADR-AH-002 §4); do not copy it anywhere, do not print it, do not include it in any output or file.",
+  "dependencies": [],
+  "outOfScope": "Drizzle schema, migrations, API routes, CLI, or any application code. The Neon DB is empty at this stage. Vercel plan/account changes (account is already on Pro).",
+  "verificationPlan": [
+    {
+      "command": "vercel env ls --environment production 2>&1 | grep -E 'NEON_DATABASE_URL|BMAD_PROJECT_API_KEY'",
+      "checks": "Both var NAMES appear. No secret values are visible in this output (vercel env ls shows names only)."
+    },
+    {
+      "command": "ls docs/specs/infra-checklist.md",
+      "checks": "File exists."
+    },
+    {
+      "command": "grep -rn 'postgres://\\|postgresql://\\|neon\\.tech' docs/specs/infra-checklist.md",
+      "checks": "Returns no matches — no secret connection string values appear in the checklist file."
+    },
+    {
+      "command": "grep -c 'Vercel Auth\\|autosuspend\\|branch auto-delete\\|spend alert\\|spend limit\\|Ignored Build\\|Protection Bypass\\|Marketplace' docs/specs/infra-checklist.md",
+      "checks": "Returns ≥ 7 — all required checklist items are present."
+    }
+  ],
+  "revisionLog": [
+    {
+      "date": "2026-07-05",
+      "change": "Removed Vercel Pro plan provisioning AC (account already on Pro). Changed Neon provisioning to use the Vercel Marketplace integration CLI flow (auto-provisions env vars). Added AC6: SECRET HANDLING hard rule in full. Updated title, technicalNotes, and verificationPlan accordingly.",
+      "reason": "Coordinator revision: (1) Vercel account is already Pro — no upgrade needed. (2) Neon must be provisioned via Vercel Marketplace integration CLI, not a standalone signup. (3) Secret-handling rule added as a hard AC after a forced secret-rotation incident."
+    }
+  ]
+}

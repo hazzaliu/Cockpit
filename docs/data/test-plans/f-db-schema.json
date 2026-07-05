@@ -1,0 +1,32 @@
+{
+  "id": "tp-f-db-schema",
+  "featureId": "f-db-schema",
+  "title": "Manual Test Plan — Neon Schema & DB Guarantees",
+  "steps": [
+    {
+      "label": "Allowlist spec present",
+      "instruction": "Open docs/specs/adr-immutability-allowlist.md. Confirm it contains a Permitted Updates table covering at minimum the status transition, both supersededBy locations, and reconciliation.drift append. Confirm a deny-all statement is present.",
+      "result": null
+    },
+    {
+      "label": "All entity tables exist",
+      "instruction": "Run `psql $NEON_DATABASE_URL -c \"select table_name from information_schema.tables where table_schema='public' order by table_name\"`. Expect all 7 entity tables (adrs, features, git_states, open_questions, projects, stories, test_plans) plus audit_log to appear.",
+      "result": null
+    },
+    {
+      "label": "Immutability trigger blocks forbidden update",
+      "instruction": "Via psql, attempt to UPDATE an Accepted ADR row's body column to change decision text. Expect a Postgres exception with an error message referencing immutability. Then attempt each permitted change from the allowlist — expect each to succeed.",
+      "result": null
+    },
+    {
+      "label": "Audit log trigger fires",
+      "instruction": "Insert a test story row directly via psql (bypassing the API). Then run `select count(*) from audit_log where entity_id='<inserted-id>' and operation='INSERT'`. Expect 1 — the trigger fired and recorded the write.",
+      "result": null
+    },
+    {
+      "label": "No db:push in package.json",
+      "instruction": "Run `grep 'db:push' cockpit/package.json`. Expect no matches — all schema changes are applied via versioned Drizzle migrations only.",
+      "result": null
+    }
+  ]
+}

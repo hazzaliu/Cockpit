@@ -1,0 +1,52 @@
+{
+  "id": "044",
+  "featureId": "f-migration",
+  "title": "ADR-immutability-trigger CI test — ADR-AH-002 §11b",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §11b",
+  "userStory": "As a coordinator, I want a CI test that verifies every FORBIDDEN update class on an Accepted ADR row is rejected by the DB trigger, and every PERMITTED change from the complete allowlist succeeds, so that the trigger is continuously verified and cannot be silently broken by a future migration.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "A test file exists at cockpit/src/tests/adr-immutability.test.ts. `ls cockpit/src/tests/adr-immutability.test.ts` exits 0."
+    },
+    {
+      "id": "AC2",
+      "text": "The test attempts every FORBIDDEN update class against an Accepted ADR row in the test DB and asserts each throws a Postgres exception. At minimum: updating body prose, options array, chosen field, decision field, context field, an arbitrary JSONB path. Each class is a separate test case."
+    },
+    {
+      "id": "AC3",
+      "text": "The test attempts every PERMITTED change listed in docs/specs/adr-immutability-allowlist.md and asserts each succeeds without exception. Test cases map to allowlist entries one-for-one. A new allowlist entry that lacks a corresponding test case is flagged in the PR review."
+    },
+    {
+      "id": "AC4",
+      "text": "The test is authored from the complete allowlist (docs/specs/adr-immutability-allowlist.md) — NOT from the two-item paraphrase in ADR-AH-002. `grep -c 'allowlist\\|adr-immutability-allowlist' cockpit/src/tests/adr-immutability.test.ts` returns ≥ 1."
+    },
+    {
+      "id": "AC5",
+      "text": "`npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'adr-immutability|PASS|FAIL'` shows all adr-immutability cases as PASS. The test is not marked `.skip`."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §11b. Read docs/specs/adr-immutability-allowlist.md (story 031 deliverable) before authoring any test case. Test cases make direct DB calls (not API calls) via @neondatabase/serverless to test the trigger layer independently of the application layer. Use a beforeAll/afterAll block to seed and tear down a fresh Accepted ADR row on the test Neon branch. Use vitest. Files touched: cockpit/src/tests/adr-immutability.test.ts (new).",
+  "dependencies": ["035", "031", "042"],
+  "outOfScope": "The tenant-isolation test (story 039). The migration-parity test (story 043).",
+  "verificationPlan": [
+    {
+      "command": "npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'adr-immutability|PASS|FAIL'",
+      "checks": "All adr-immutability test cases show PASS."
+    },
+    {
+      "command": "ls cockpit/src/tests/adr-immutability.test.ts",
+      "checks": "File exists."
+    },
+    {
+      "command": "grep -c 'adr-immutability-allowlist\\|allowlist' cockpit/src/tests/adr-immutability.test.ts",
+      "checks": "Returns ≥ 1 — the test references the allowlist spec."
+    }
+  ],
+  "revisionLog": []
+}

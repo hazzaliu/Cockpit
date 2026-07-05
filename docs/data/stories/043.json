@@ -1,0 +1,48 @@
+{
+  "id": "043",
+  "featureId": "f-migration",
+  "title": "Migration-parity CI test — ADR-AH-002 §11c",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §11c",
+  "userStory": "As a coordinator, I want a CI test that Zod-validates every DB row after migration and asserts that the row count matches the source file count per entity type per project, so that I can confirm the migration was complete and lossless before retiring the git JSON fallback.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "A test file exists at cockpit/src/tests/migration-parity.test.ts. `ls cockpit/src/tests/migration-parity.test.ts` exits 0."
+    },
+    {
+      "id": "AC2",
+      "text": "The test Zod-validates every row in each entity table against the schemas from cockpit/src/data/schemas.ts and asserts ZERO schema failures. A row with an invalid body causes the test to fail with an error message naming the entity_type, entity_id, and failing field."
+    },
+    {
+      "id": "AC3",
+      "text": "The test counts source JSON files per entity type per project (scanning docs/data/ with the same repo paths as story 042) and asserts the DB row count matches. A missing DB row causes the test to fail naming the missing id. `psql $NEON_TEST_DATABASE_URL -c \"select count(*) from stories\"` count equals the number of .json files under all repos' docs/data/stories/ directories."
+    },
+    {
+      "id": "AC4",
+      "text": "`npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'migration-parity|PASS|FAIL'` shows all migration-parity cases as PASS after a clean migration run. The test is not marked `.skip`."
+    },
+    {
+      "id": "AC5",
+      "text": "The test runs against NEON_TEST_DATABASE_URL from the CI environment (not against a local fixture), confirming it validates the live DB state."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §11c. This is an integration test requiring NEON_TEST_DATABASE_URL in the CI environment (set via Vercel/GitHub Actions env secrets). Use vitest (already in devDependencies). Query the DB via @neondatabase/serverless. Count source files via Node.js fs/promises glob using the same repo-paths logic as the migration script (story 042). Run the migration script as a beforeAll setup step if NEON_TEST_DATABASE_URL is a fresh branch. Files touched: cockpit/src/tests/migration-parity.test.ts (new).",
+  "dependencies": ["042"],
+  "outOfScope": "The tenant-isolation test (story 039). The immutability-trigger test (story 044). The migration script itself (story 042).",
+  "verificationPlan": [
+    {
+      "command": "npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'migration-parity|PASS|FAIL'",
+      "checks": "All migration-parity test cases show PASS."
+    },
+    {
+      "command": "ls cockpit/src/tests/migration-parity.test.ts",
+      "checks": "File exists."
+    }
+  ],
+  "revisionLog": []
+}

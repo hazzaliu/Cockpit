@@ -1,0 +1,48 @@
+{
+  "id": "030",
+  "featureId": "f-db-plane-poc",
+  "title": "Prove TanStack Start + nitro Vercel Function build target works end-to-end",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §1 (fail-fast PoC requirement) — nitro is pinned to 3.0.260603-beta and vite.config.ts has no explicit Vercel preset; this MUST fail fast before any schema or API work is built on top of it.",
+  "userStory": "As a developer, I want to prove that the TanStack Start + nitro pre-release build produces a working Vercel Function before any schema, API, or migration work is started, so that a build incompatibility fails fast and does not block an entire feature's worth of sunk effort.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "A TanStack Start server route `GET /api/health` is added to the cockpit. `curl -s -H 'x-vercel-protection-bypass: <bypass-secret>' https://<production-vercel-url>/api/health` returns HTTP 200 and a body containing `\"status\":`."
+    },
+    {
+      "id": "AC2",
+      "text": "`vercel build` (run locally from cockpit/) exits 0 with zero errors. `.vercel/output/functions/` exists and contains at least one bundle directory, confirming a Vercel Function output (not a purely static build). `ls cockpit/.vercel/output/functions/ | wc -l` returns ≥ 1."
+    },
+    {
+      "id": "AC3",
+      "text": "If vite.config.ts required changes to enable the Vercel build target (e.g., adding `preset: 'vercel'` to the tanstackStart server option or a nitro config entry), those changes are committed with a comment explaining why. `grep -n 'vercel\\|preset' cockpit/vite.config.ts` returns the relevant line(s)."
+    },
+    {
+      "id": "AC4",
+      "text": "If `vercel build` fails (nitro pre-release incompatibility), the story status is set to Blocked, the exact error text is captured in qaNote, a new open question is filed under docs/data/questions/, and no story under f-db-schema or any later feature transitions to In Progress until this story is Done."
+    }
+  ],
+  "technicalNotes": "cockpit/vite.config.ts currently passes `tanstackStart({ server: { entry: 'server' } })` with no explicit Vercel preset; nitro is at `3.0.260603-beta` (devDependency in cockpit/package.json). The Vercel Function preset in nitro v3 is typically `preset: 'vercel'` inside the nitro config block of tanstackStart. Consult the nitro v3 beta changelog and @tanstack/react-start release notes. The health route should live at cockpit/src/routes/api/health.ts (TanStack Start file-based routing convention — the exact path depends on the router config). The Protection Bypass secret is found in the Vercel project settings under Deployment Protection. This story has no DB dependency — the endpoint returns a hardcoded JSON response.",
+  "dependencies": ["029"],
+  "outOfScope": "Any database connection. Real PM data. The health endpoint returns a hardcoded response — no DB query. Load testing or performance measurement.",
+  "verificationPlan": [
+    {
+      "command": "cd cockpit && vercel build 2>&1 | tail -5",
+      "checks": "Exits 0; last lines show build completion with no error messages."
+    },
+    {
+      "command": "ls cockpit/.vercel/output/functions/ | wc -l",
+      "checks": "Returns ≥ 1 — at least one Vercel Function bundle is present in the output."
+    },
+    {
+      "command": "curl -s -o /dev/null -w '%{http_code}' -H 'x-vercel-protection-bypass: <bypass-secret>' https://<production-url>/api/health",
+      "checks": "Prints 200."
+    }
+  ],
+  "revisionLog": []
+}

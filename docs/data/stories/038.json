@@ -1,0 +1,44 @@
+{
+  "id": "038",
+  "featureId": "f-api-gateway",
+  "title": "API audit-log writes + per-project-key rate limiting",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §6 + §9 + costCapacity",
+  "userStory": "As a coordinator, I want every successful API write to append a record to audit_log (with actor, before/after body) and every project key to be rate-limited, so that I have a full change history for revert and a guardrail against a runaway agent hammering the API.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "After any successful POST or PUT to an entity route, exactly one new row appears in audit_log with entity_type, entity_id, project_id, actor, operation ('INSERT' or 'UPDATE'), and for PUT both before_body and after_body populated. `psql $NEON_DATABASE_URL -c \"select entity_type, operation, before_body is not null, after_body is not null from audit_log order by recorded_at desc limit 1\"` shows a complete row after a write."
+    },
+    {
+      "id": "AC2",
+      "text": "The actor column in audit_log is populated from the X-BMAD-Actor request header if present, or defaults to 'api-key:<project_id>' when the header is absent. `psql $NEON_DATABASE_URL -c \"select actor from audit_log order by recorded_at desc limit 1\"` is NOT NULL."
+    },
+    {
+      "id": "AC3",
+      "text": "A per-project-key rate limit of 60 requests per minute is enforced. After sending 61 requests within 60 seconds to a write endpoint using the same key, at least one response is HTTP 429. The 429 body contains `{\"error\":\"Too Many Requests\"}`."
+    },
+    {
+      "id": "AC4",
+      "text": "The API audit-log write and the entity write are in the same DB transaction: if the audit_log INSERT were to fail, the entity write is also rolled back. `grep -rn 'transaction\\|BEGIN\\|COMMIT' cockpit/src/lib/audit.ts` returns ≥ 1 match confirming transaction wrapping."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §6 (audit trail) and costCapacity (rate limiting). Wrap the entity upsert and audit INSERT in a single transaction using the @neondatabase/serverless `sql.transaction()` helper or explicit BEGIN/COMMIT in a raw SQL string. Rate limiting can be in-process (a per-key sliding-window counter in a module-level Map — acceptable for Vercel Functions since each instance handles one request at a time) or via an edge-compatible library. The X-BMAD-Actor header is the convention agents use (populated by the CLI in story 041). Files likely touched: cockpit/src/lib/audit.ts (new — transaction-wrapped entity+audit write), cockpit/src/lib/rate-limit.ts (new), cockpit/src/routes/api/*.ts (call the audit helper).",
+  "dependencies": ["036", "037"],
+  "outOfScope": "The DB-level trigger on entity tables that also writes audit_log (story 034 — that is defense-in-depth). The revert mechanism (future; audit_log rows are the input). Retention/rollup of audit_log (noted as future in ADR-AH-002 costCapacity).",
+  "verificationPlan": [
+    {
+      "command": "psql $NEON_DATABASE_URL -c \"select actor, operation, after_body is not null as has_after from audit_log order by recorded_at desc limit 1\"",
+      "checks": "actor is not null; operation is 'INSERT' or 'UPDATE'; has_after is true."
+    },
+    {
+      "command": "grep -rn 'transaction\\|BEGIN\\|COMMIT' cockpit/src/lib/audit.ts",
+      "checks": "Returns ≥ 1 match — the audit write is wrapped in the same transaction as the entity write."
+    }
+  ],
+  "revisionLog": []
+}

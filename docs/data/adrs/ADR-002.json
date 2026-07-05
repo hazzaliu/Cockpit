@@ -1,7 +1,8 @@
 {
   "id": "ADR-002",
   "title": "Tracker source of truth: client-side SPA + repo data files",
-  "status": "Accepted",
+  "status": "Superseded",
+  "supersededBy": "ADR-AH-002",
   "date": "2026-06-28",
   "phase": "Cockpit Foundation",
   "context": "Three hand-authored HTML trackers + a markdown ADR folder are being unified. We need one cockpit that agents can read/write while keeping the no-backend, file-based, agent-editable spirit.",

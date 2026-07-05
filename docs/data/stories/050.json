@@ -1,0 +1,44 @@
+{
+  "id": "050",
+  "featureId": "f-contract-cutover",
+  "title": "Agent write-contract rewrite — support agents (qa, release, code) + bmad-workflow.md data-plane note",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 consequences follow-on (ii) + (iv)",
+  "userStory": "As a coordinator, I want the remaining agents' write contracts updated to the CLI path and a data-plane note added to bmad-workflow.md, so that the full BMAD team is on the new write path and the workflow document reflects that PM data no longer flows through git.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "agents/qa.md, agents/release.md, and agents/code.md are updated: any entity-write sections reference the CLI/curl path. (If OQ-006 resolves that any of these agents has no entity-write section, that agent is documented as 'no entity writes — contract unchanged' in the story impl block.) `grep -rn 'Edit/Write docs/data\\|Write docs/data' agents/qa.md agents/release.md agents/code.md` returns no matches."
+    },
+    {
+      "id": "AC2",
+      "text": "Where entity-write sections exist in agents/qa.md, agents/release.md, or agents/code.md, the Hard Rule 'must not fall back to writing entity JSON files' is present. `grep -rn 'never.*fall back\\|must not.*entity.*file' agents/qa.md agents/release.md agents/code.md | wc -l` returns the count of agents with active write contracts (≥ 0)."
+    },
+    {
+      "id": "AC3",
+      "text": "bmad-workflow.md contains a data-plane note stating: (a) PM data no longer flows through git, (b) agents write entity data via the CLI/curl (see docs/specs/cli-usage.md), (c) the 'ask before every remote main push' rule applies to code merges only and is unaffected. `grep -n 'data.*plane\\|CLI.*write\\|PM data' bmad-workflow.md | wc -l` returns ≥ 3."
+    },
+    {
+      "id": "AC4",
+      "text": "bmad-workflow.md does NOT contain active instructions to commit PM entity JSON files (the Edit/Write + commit pattern for entity files). `grep -n 'commit.*docs/data\\|docs/data.*commit' bmad-workflow.md` returns no matches."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 consequences follow-on (ii) and (iv). Read the OQ-006 resolution before editing — it determines which of qa/release/code have entity-write sections. Read each file in full before editing; match its voice. bmad-workflow.md is in the repo root. The data-plane note in bmad-workflow.md should be placed at the relevant workflow gate (e.g., SessionStart or near the PM data-write instructions). Files touched: agents/qa.md, agents/release.md, agents/code.md, bmad-workflow.md.",
+  "dependencies": ["049"],
+  "outOfScope": "pm, architect, developer, dba, ui-dev agents (story 049). CLAUDE.template.md (story 051). ask, debug, review agents (see OQ-006).",
+  "verificationPlan": [
+    {
+      "command": "grep -rn 'Edit/Write docs/data\\|Write docs/data' agents/qa.md agents/release.md agents/code.md bmad-workflow.md",
+      "checks": "Returns no matches."
+    },
+    {
+      "command": "grep -n 'data.*plane\\|CLI.*write\\|PM data' bmad-workflow.md | wc -l",
+      "checks": "Returns ≥ 3."
+    }
+  ],
+  "revisionLog": []
+}

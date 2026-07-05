@@ -1,0 +1,52 @@
+{
+  "id": "048",
+  "featureId": "f-cockpit-rewrite",
+  "title": "Display-only project-slug-prefixed entity ids in multi-project cockpit views",
+  "owner": "ui-dev",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §12",
+  "userStory": "As a coordinator, I want entity ids displayed with a project-slug prefix wherever entities from multiple projects appear together, so that I can instantly identify which project an entity belongs to without needing a separate Project column.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "In the Stories list, each story's rendered id is prefixed with its project slug (e.g., CA-001 for a claude-agents story, FH-001 for a family-hub story). The rendered HTML contains slug-prefixed id strings. `curl -s -H 'x-vercel-protection-bypass: <secret>' https://<production-url>/stories | grep -E '[A-Z]{2,4}-[0-9]{3}'` returns ≥ 1 match."
+    },
+    {
+      "id": "AC2",
+      "text": "In the ADR list, each ADR's rendered id is prefixed with the project slug (e.g., CA-ADR-AH-002). `curl -s -H 'x-vercel-protection-bypass: <secret>' https://<production-url>/decisions | grep -E '[A-Z]{2,4}-ADR'` returns ≥ 1 match."
+    },
+    {
+      "id": "AC3",
+      "text": "The prefix is DISPLAY-ONLY and is NOT stored in the DB or the entity body. `psql $NEON_DATABASE_URL -c \"select id from stories where project_id=(select id from projects where slug='ca') limit 1\"` returns a raw id (e.g., '001') with no slug prefix."
+    },
+    {
+      "id": "AC4",
+      "text": "A shared displayId helper exists at cockpit/src/lib/display-id.ts. `ls cockpit/src/lib/display-id.ts` exits 0; `grep -n 'export.*displayId\\|export function' cockpit/src/lib/display-id.ts` returns ≥ 1 match."
+    },
+    {
+      "id": "AC5",
+      "text": "Route params and API calls continue to use raw ids. Clicking a story in the list navigates to `/stories/<raw-id>` (not `/stories/CA-<raw-id>`). `grep -rn 'params\\|navigate\\|Link' cockpit/src/routes/stories.tsx | grep -v 'displayId\\|slug'` shows raw-id usage in navigation."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §12. The project slug is already on the project record (projects.slug spine column from story 033). The displayId helper takes (slug: string, rawId: string) and returns `${slug.toUpperCase()}-${rawId}` or similar. Apply the helper in render-only locations: the cell/span that shows the id in the list view. Do NOT apply to href values, route params, or API query strings. The project list is already fetched by the cockpit (from the projects API route) — make it available in the render context via React Context or TanStack Query. Files likely touched: cockpit/src/lib/display-id.ts (new), cockpit/src/routes/stories.tsx, cockpit/src/routes/decisions.tsx, cockpit/src/routes/questions.tsx.",
+  "dependencies": ["046"],
+  "outOfScope": "Storing the prefix in the DB or on the entity. The git-state view (git state is a singleton per project, not a multi-project list). The overview/index page overview counts (counts are fine without prefixes).",
+  "verificationPlan": [
+    {
+      "command": "psql $NEON_DATABASE_URL -c \"select id from stories where project_id=(select id from projects where slug='ca') limit 1\"",
+      "checks": "Returns a raw id like '001' — no slug prefix in the stored value."
+    },
+    {
+      "command": "ls cockpit/src/lib/display-id.ts",
+      "checks": "File exists."
+    },
+    {
+      "command": "grep -rn 'displayId' cockpit/src/routes/stories.tsx cockpit/src/routes/decisions.tsx cockpit/src/routes/questions.tsx | wc -l",
+      "checks": "Returns ≥ 3 — the helper is used in at least 3 route files."
+    }
+  ],
+  "revisionLog": []
+}

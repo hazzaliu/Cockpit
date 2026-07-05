@@ -1,0 +1,66 @@
+{
+  "id": "040",
+  "featureId": "f-cli-transport",
+  "title": "Audited CLI script scaffold + allow-list entry (bmad-data.sh)",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §3 + Option B pros",
+  "userStory": "As an agent, I want an audited shell script shipped in this repo and symlinked via ~/.claude/bmad that I can invoke to write PM data to the API, so that there is zero per-machine registration and the write transport cannot silently not-appear.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "A shell script exists at cli/bmad-data.sh and is executable. `test -x cli/bmad-data.sh && echo PASS` prints PASS."
+    },
+    {
+      "id": "AC2",
+      "text": "The script reads BMAD_API_BASE_URL and BMAD_PROJECT_API_KEY from the environment and exits 1 with a clear error if either is absent. `BMAD_API_BASE_URL='' BMAD_PROJECT_API_KEY='' bash cli/bmad-data.sh create-story; echo \"exit:$?\"` prints a message naming the missing var and exits 1."
+    },
+    {
+      "id": "AC3",
+      "text": "install.sh creates a symlink (or copies) bmad-data.sh to ~/.claude/bmad/cli/bmad-data.sh and is idempotent — running install.sh twice leaves exactly one file at that path. `install.sh && install.sh && ls ~/.claude/bmad/cli/bmad-data.sh` exits 0."
+    },
+    {
+      "id": "AC4",
+      "text": "The allow-list entry is documented in agents/release.md (or CLAUDE.md) following the gh-prune-artifacts.sh pattern. `grep -n 'bmad-data' agents/release.md` returns ≥ 1 match."
+    },
+    {
+      "id": "AC5",
+      "text": "The project API key is NEVER passed as a shell argument (it must not appear in process listings). The key is always read from the BMAD_PROJECT_API_KEY env var inside the script and injected into curl's Authorization header. `grep -n 'BMAD_PROJECT_API_KEY' cli/bmad-data.sh | grep -v 'curl.*Authorization\\|env\\|export'` returns no matches showing the key used as a positional argument."
+    },
+    {
+      "id": "AC6",
+      "text": "SECRET HANDLING — hard rule: the BMAD_PROJECT_API_KEY value must never appear in stdout, any log output, or any committed file. See story 029 AC6 for the full rule. `bash -c 'BMAD_API_BASE_URL=https://example.com BMAD_PROJECT_API_KEY=supersecretvalue bash cli/bmad-data.sh --help 2>&1' | grep supersecretvalue` returns no matches — the key value does not leak into diagnostic output. An implementation that surfaces the key value fails this story."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §3 and Option B pros. Model the allow-list entry on gh-prune-artifacts.sh in the release agent. The script in this story scaffolds the pattern: env-var validation, help/usage text, and dispatch on $1 (the subcommand name). The actual typed commands are stubs in this story — fully implemented in story 041. The API key is always read from env and injected via `-H \"Authorization: Bearer $BMAD_PROJECT_API_KEY\"` inside the script body — never in $@. Files likely touched: cli/bmad-data.sh (new), install.sh (add symlink step), agents/release.md (allow-list note), CLAUDE.md (add allowed-scripts note if the release.md pattern needs it).",
+  "dependencies": ["036"],
+  "outOfScope": "Implementing the typed entity commands (story 041). Curl equivalents documentation (story 041).",
+  "verificationPlan": [
+    {
+      "command": "test -x cli/bmad-data.sh && echo PASS",
+      "checks": "Prints PASS."
+    },
+    {
+      "command": "BMAD_API_BASE_URL='' BMAD_PROJECT_API_KEY='' bash cli/bmad-data.sh create-story 2>&1; echo \"exit:$?\"",
+      "checks": "Exits 1 and prints an error message naming a missing env var."
+    },
+    {
+      "command": "grep -n 'bmad-data' agents/release.md",
+      "checks": "Returns ≥ 1 match — the allow-list entry is present."
+    },
+    {
+      "command": "bash -c 'BMAD_API_BASE_URL=https://example.com BMAD_PROJECT_API_KEY=supersecretvalue bash cli/bmad-data.sh --help 2>&1' | grep supersecretvalue",
+      "checks": "Returns no matches — the key value does not leak into diagnostic output."
+    }
+  ],
+  "revisionLog": [
+    {
+      "date": "2026-07-05",
+      "change": "Added AC6: SECRET HANDLING hard rule (references story 029 AC6 for full rule). Added verificationPlan command for AC6.",
+      "reason": "Coordinator revision: secret-handling rule must appear as a hard AC on every story that handles secrets. Story 040 reads and uses the project API key."
+    }
+  ]
+}

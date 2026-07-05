@@ -1,0 +1,56 @@
+{
+  "id": "042",
+  "featureId": "f-migration",
+  "title": "One-time idempotent migration script — docs/data JSON to Neon",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §8",
+  "userStory": "As a dba, I want a migration script that walks all docs/data JSON files across the 4 repos, Zod-validates each, and upserts them into the correct Neon table — with dry-run support and a clear per-file report — so that the initial DB population is safe, repeatable, and produces a transparent audit of what was migrated.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "`ls scripts/migrate-to-db.mjs` exits 0 and `node scripts/migrate-to-db.mjs --help` prints usage including the --dry-run and --repos flags."
+    },
+    {
+      "id": "AC2",
+      "text": "`node scripts/migrate-to-db.mjs --dry-run` walks all docs/data/**/*.json across the configured repo paths, prints a per-file WOULD UPSERT / WOULD SKIP line, and exits without writing to the DB. Running the script twice in dry-run produces identical output."
+    },
+    {
+      "id": "AC3",
+      "text": "`node scripts/migrate-to-db.mjs` upserts every valid JSON file into the matching entity table using ON CONFLICT (project_id, id) DO UPDATE. Running the script twice produces the same DB state (idempotent). `psql $NEON_DATABASE_URL -c \"select count(*) from stories\"` returns the same value on both runs."
+    },
+    {
+      "id": "AC4",
+      "text": "A file failing Zod validation is logged as 'SKIP <filepath>: <failing-field(s)>' — the script does NOT abort. All other files continue. The final line reports: 'Migrated: N, Skipped: M'. `node scripts/migrate-to-db.mjs 2>&1 | tail -1 | grep -E 'Migrated|Skipped'` returns a matching line."
+    },
+    {
+      "id": "AC5",
+      "text": "Repo paths are configurable: `node scripts/migrate-to-db.mjs --repos /path/to/repo1,/path/to/repo2` overrides the defaults, and `node scripts/migrate-to-db.mjs --help` shows the --repos option. (See OQ-007 for the default discovery mechanism.)"
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §8. Use Node.js fs/promises glob or the 'glob' package to walk docs/data/**/*.json. Entity type is derived from directory name (stories/, features/, adrs/, questions/, test-plans/; git-state.json is a special singleton). Use the Zod schemas from cockpit/src/data/schemas.ts for validation (import as ESM). The project_id for each entity is derived from the repo's docs/data/project.json slug field (load once per repo). Upsert pattern: INSERT INTO <table> (...) VALUES (...) ON CONFLICT (project_id, id) DO UPDATE SET body=EXCLUDED.body, version=<table>.version+1, updated_at=now(). Use @neondatabase/serverless for the DB connection. See OQ-007 resolution for how defaults discover the 3 downstream repo paths. Files touched: scripts/migrate-to-db.mjs (new), optionally a root package.json 'migrate' script entry.",
+  "dependencies": ["037", "038"],
+  "outOfScope": "Deleting the original JSON files (they remain as the authoritative fallback until 'proven' per ADR-AH-002 §8). The migration-parity CI test (story 043). The immutability-trigger CI test (story 044).",
+  "verificationPlan": [
+    {
+      "command": "node scripts/migrate-to-db.mjs --dry-run 2>&1 | tail -3",
+      "checks": "Summary shows 'Migrated: 0' (no writes) and 'Would migrate: N' with N > 0."
+    },
+    {
+      "command": "node scripts/migrate-to-db.mjs 2>&1 | tail -1",
+      "checks": "Final line matches 'Migrated: N, Skipped: M' with N > 0."
+    },
+    {
+      "command": "node scripts/migrate-to-db.mjs 2>&1 | tail -1",
+      "checks": "Running a second time produces the same N (idempotent — ON CONFLICT updates in place, no duplicates)."
+    },
+    {
+      "command": "node scripts/migrate-to-db.mjs --help | grep -E '\\-\\-repos|\\-\\-dry-run'",
+      "checks": "Both flags are described in the help output."
+    }
+  ],
+  "revisionLog": []
+}

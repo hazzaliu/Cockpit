@@ -1,0 +1,52 @@
+{
+  "id": "047",
+  "featureId": "f-cockpit-rewrite",
+  "title": "Stale-cache offline mode + \"data as of <timestamp>\" banner",
+  "owner": "ui-dev",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §7",
+  "userStory": "As a coordinator, I want the cockpit to display my last-loaded data with a clear 'Offline — data as of <timestamp>' banner when the API is unreachable, so that a dropped connection never blanks the board or shows a crash.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "When the API is unreachable (simulated by pointing BMAD_API_BASE_URL at a non-existent host in a local dev session), the cockpit renders the last-cached dataset and shows a banner containing 'Offline' and a human-readable timestamp. The board is NOT blank."
+    },
+    {
+      "id": "AC2",
+      "text": "The banner component exists at cockpit/src/components/offline-banner.tsx. `ls cockpit/src/components/offline-banner.tsx` exits 0."
+    },
+    {
+      "id": "AC3",
+      "text": "Caching is configured on the data-fetch layer (TanStack Query staleTime / gcTime or equivalent). `grep -rn 'staleTime\\|gcTime\\|cacheTime' cockpit/src/lib/api-client.ts cockpit/src/routes/` returns ≥ 1 match."
+    },
+    {
+      "id": "AC4",
+      "text": "The offline banner uses a neutral/informational tone — NOT status-red. `grep -n 'status-red' cockpit/src/components/offline-banner.tsx` returns no matches."
+    },
+    {
+      "id": "AC5",
+      "text": "When the API becomes reachable again, the banner disappears automatically (without a manual page reload) and fresh data is displayed. Evidence: a local dev session shows the banner disappearing when the API server is restarted."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §7. TanStack Query (@tanstack/react-query, already in cockpit/package.json) supports stale-while-revalidate with staleTime and gcTime options. When a query refetch fails, TanStack Query returns the cached data with `query.isStale=true` — use this flag (or `query.fetchStatus === 'fetching'` with error state) to show the banner. Store the last successful fetch timestamp as metadata alongside the cache. The offline-banner component is rendered in cockpit/src/routes/__root.tsx (the global layout). ADR-010 tone rules apply: status-amber is the informational/non-blocking tone to use for the banner. Files likely touched: cockpit/src/components/offline-banner.tsx (new), cockpit/src/routes/__root.tsx (add banner to layout), cockpit/src/lib/api-client.ts (add caching config).",
+  "dependencies": ["046"],
+  "outOfScope": "Neon Local / fully-offline dev path (noted in ADR-AH-002 §7 as optional, not in v1 scope). Slug-prefixed ids (story 048).",
+  "verificationPlan": [
+    {
+      "command": "ls cockpit/src/components/offline-banner.tsx",
+      "checks": "File exists."
+    },
+    {
+      "command": "grep -rn 'staleTime\\|gcTime\\|cacheTime' cockpit/src/lib/api-client.ts cockpit/src/routes/",
+      "checks": "Returns ≥ 1 match — caching is configured."
+    },
+    {
+      "command": "grep -n 'status-red' cockpit/src/components/offline-banner.tsx",
+      "checks": "Returns no matches — the banner does not use the halt/error tone."
+    }
+  ],
+  "revisionLog": []
+}

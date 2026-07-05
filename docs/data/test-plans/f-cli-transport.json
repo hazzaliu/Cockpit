@@ -1,0 +1,32 @@
+{
+  "id": "tp-f-cli-transport",
+  "featureId": "f-cli-transport",
+  "title": "Manual Test Plan — Audited CLI Transport",
+  "steps": [
+    {
+      "label": "Missing env var fails loudly",
+      "instruction": "Run `BMAD_API_BASE_URL='' BMAD_PROJECT_API_KEY='' bash cli/bmad-data.sh create-story`. Expect exit code 1 and a printed error message naming the missing environment variable.",
+      "result": null
+    },
+    {
+      "label": "Valid create command succeeds",
+      "instruction": "With BMAD_API_BASE_URL and BMAD_PROJECT_API_KEY set to real values, run `bash cli/bmad-data.sh create-story '<valid-story-json>'`. Expect exit 0 and the created entity id printed to stdout. Confirm the row appears in the DB via psql.",
+      "result": null
+    },
+    {
+      "label": "Invalid payload error surfaced",
+      "instruction": "Run `bash cli/bmad-data.sh create-story '{}'` with valid env vars. Expect exit 1 and the full API error body (including the Zod `issues` array) printed to stdout — not a generic curl error.",
+      "result": null
+    },
+    {
+      "label": "Help lists all subcommands",
+      "instruction": "Run `bash cli/bmad-data.sh --help`. Expect output listing at minimum: create-story, update-story, create-feature, update-feature, create-adr, update-adr-status, create-question, update-question-status, record-test-result.",
+      "result": null
+    },
+    {
+      "label": "Curl equivalents documented",
+      "instruction": "Open docs/specs/cli-usage.md. Confirm it documents at least one curl equivalent for each subcommand with --header and --data flags spelled out.",
+      "result": null
+    }
+  ]
+}

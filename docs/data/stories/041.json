@@ -1,0 +1,52 @@
+{
+  "id": "041",
+  "featureId": "f-cli-transport",
+  "title": "Typed CLI commands + documented curl equivalents (all entity write operations)",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 §3",
+  "userStory": "As an agent, I want to call `bmad-data create-story '{...}'` (or the equivalent curl) and get either a success confirmation with the entity id or a loud, actionable error from the API, so that I never silently store a malformed record.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "`bash cli/bmad-data.sh --help` lists all supported subcommands. At minimum: create-story, update-story, create-feature, update-feature, create-adr, update-adr-status, create-question, update-question-status, record-test-result. `bash cli/bmad-data.sh --help | grep -c 'create\\|update\\|record'` returns ≥ 9."
+    },
+    {
+      "id": "AC2",
+      "text": "A valid payload succeeds: `BMAD_API_BASE_URL=<url> BMAD_PROJECT_API_KEY=<key> bash cli/bmad-data.sh create-story '<valid-story-json>'` exits 0 and prints the created entity id (or the full response body)."
+    },
+    {
+      "id": "AC3",
+      "text": "A malformed payload exits non-zero AND prints the full API error body including the Zod `issues` array. `BMAD_API_BASE_URL=<url> BMAD_PROJECT_API_KEY=<key> bash cli/bmad-data.sh create-story '{}'; echo \"exit:$?\"` exits 1 and the output contains 'Validation failed' or 'issues'."
+    },
+    {
+      "id": "AC4",
+      "text": "A file docs/specs/cli-usage.md exists documenting every supported subcommand with its required JSON fields and the equivalent curl command. `ls docs/specs/cli-usage.md` exits 0; `grep -c 'curl' docs/specs/cli-usage.md` returns ≥ 9."
+    },
+    {
+      "id": "AC5",
+      "text": "The script sends the X-BMAD-Actor header when BMAD_ACTOR env var is set. `grep -n 'BMAD_ACTOR\\|X-BMAD-Actor' cli/bmad-data.sh` returns ≥ 1 match."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 §3. The JSON payload is the first positional argument after the subcommand. The script constructs the curl call internally — the API key is injected as `-H \"Authorization: Bearer $BMAD_PROJECT_API_KEY\"` inside the script body and never exposed as a shell argument. The update-* commands must include the `version` field in the payload for optimistic concurrency (agents must read the current version before updating — document this requirement in cli-usage.md). The update-adr-status command covers the allowlisted status transition (Accepted→Superseded) and supersededBy fields. Files touched: cli/bmad-data.sh (implement all commands), docs/specs/cli-usage.md (new).",
+  "dependencies": ["040"],
+  "outOfScope": "MCP typed tools (explicitly deferred in ADR-AH-002). Entity read commands (agents do not need CLI reads in v1 — the cockpit provides the read surface). The migration script (story 042 is separate).",
+  "verificationPlan": [
+    {
+      "command": "bash cli/bmad-data.sh --help | grep -c 'create\\|update\\|record'",
+      "checks": "Returns ≥ 9 — all subcommands listed."
+    },
+    {
+      "command": "BMAD_API_BASE_URL=<url> BMAD_PROJECT_API_KEY=<key> bash cli/bmad-data.sh create-story '{}' 2>&1; echo \"exit:$?\"",
+      "checks": "Exits 1 and output contains 'Validation failed' or 'issues' — API error is surfaced."
+    },
+    {
+      "command": "ls docs/specs/cli-usage.md && grep -c 'curl' docs/specs/cli-usage.md",
+      "checks": "File exists and contains ≥ 9 curl examples."
+    }
+  ],
+  "revisionLog": []
+}

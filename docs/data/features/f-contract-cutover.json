@@ -1,0 +1,9 @@
+{
+  "id": "f-contract-cutover",
+  "name": "Agent Contract & Template Cutover",
+  "branch": "feat/contract-cutover",
+  "phase": "Scoping",
+  "goal": "Rewrite every BMAD agent write contract from file-edits to CLI invocation, add a bmad-workflow.md data-plane note, and document the new data-plane setup in CLAUDE.template.md — the final gate that switches every agent to the live system.",
+  "adrRefs": ["ADR-AH-002"],
+  "order": 12
+}

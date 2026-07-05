@@ -1,7 +1,8 @@
 {
   "id": "ADR-003",
   "title": "Data format: one JSON file per entity",
-  "status": "Accepted",
+  "status": "Superseded",
+  "supersededBy": "ADR-AH-002",
   "date": "2026-06-28",
   "phase": "Cockpit Foundation",
   "context": "The cockpit's data must be agent-authored, diff-reviewable, and validate cleanly. Options range from prose-friendly to machine-friendly.",

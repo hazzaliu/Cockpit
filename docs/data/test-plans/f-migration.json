@@ -1,0 +1,32 @@
+{
+  "id": "tp-f-migration",
+  "featureId": "f-migration",
+  "title": "Manual Test Plan — One-Time Data Migration & Proven Soak",
+  "steps": [
+    {
+      "label": "Dry run shows correct file count",
+      "instruction": "Run `node scripts/migrate-to-db.mjs --dry-run`. Confirm the output lists every docs/data JSON file across all 4 repos and the final summary shows 'Migrated: 0, Would migrate: N' with N matching the actual file count. No DB rows are written.",
+      "result": null
+    },
+    {
+      "label": "Live migration count matches source files",
+      "instruction": "Run `node scripts/migrate-to-db.mjs` (live run against the test Neon branch). Confirm the final summary 'Migrated: N, Skipped: M' where N matches the file count from the dry run and M is the count of known-invalid files (if any). Run it a second time — N must be the same (idempotent).",
+      "result": null
+    },
+    {
+      "label": "All three CI tests pass against live DB",
+      "instruction": "Run `npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'PASS|FAIL'`. Expect zero FAIL lines across the tenant-isolation, migration-parity, and adr-immutability test suites.",
+      "result": null
+    },
+    {
+      "label": "Audit-log revert works end-to-end",
+      "instruction": "Mutate a test story via the CLI (e.g., update its title). Locate the audit_log row for that mutation via psql and note the before_body. Issue a PUT back to the API with the before_body as the payload. Confirm the story's title is restored to the pre-mutation value.",
+      "result": null
+    },
+    {
+      "label": "Proven checklist signed off",
+      "instruction": "Open docs/specs/proven-checklist.md. Confirm all four conditions (a)–(d) are documented with evidence and the coordinator sign-off line ('Coordinator sign-off: approved on <date>') is present.",
+      "result": null
+    }
+  ]
+}

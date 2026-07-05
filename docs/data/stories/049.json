@@ -1,0 +1,52 @@
+{
+  "id": "049",
+  "featureId": "f-contract-cutover",
+  "title": "Agent write-contract rewrite — core writing agents (pm, architect, developer, dba, ui-dev)",
+  "owner": "pm",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 consequences follow-on (ii) + (iii)",
+  "userStory": "As a coordinator, I want the five core data-writing agents' contracts updated from 'Edit/Write docs/data/<entity>/<id>.json' to 'invoke the audited CLI (curl as documented equivalent)', so that these agents write to the live data plane and never fall back to direct file writes.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "agents/pm.md, agents/architect.md, agents/developer.md, agents/dba.md, and agents/ui-dev.md each contain the CLI write path referencing bmad-data. `grep -l 'bmad-data\\|audited CLI' agents/pm.md agents/architect.md agents/developer.md agents/dba.md agents/ui-dev.md | wc -l` returns 5."
+    },
+    {
+      "id": "AC2",
+      "text": "Each updated file contains a Hard Rule: agents must use the CLI/curl and must never fall back to writing entity JSON files directly. `grep -rn 'never.*fall back\\|must not.*entity.*file\\|must not.*write.*json' agents/pm.md agents/architect.md agents/developer.md agents/dba.md agents/ui-dev.md | wc -l` returns ≥ 5."
+    },
+    {
+      "id": "AC3",
+      "text": "The old write-contract language ('Edit/Write docs/data/<entity>/<id>.json + commit') does NOT appear as an active instruction in any of the 5 files. `grep -rn 'Edit/Write docs/data\\|Write docs/data' agents/pm.md agents/architect.md agents/developer.md agents/dba.md agents/ui-dev.md` returns no matches."
+    },
+    {
+      "id": "AC4",
+      "text": "agents/dba.md reflects the expanded dba role from ADR-AH-002 consequences (iii): owns Neon schema, versioned migrations, immutability/audit triggers. `grep -n 'Neon\\|migration\\|immutability\\|audit trigger' agents/dba.md | wc -l` returns ≥ 3."
+    },
+    {
+      "id": "AC5",
+      "text": "Each of the 5 agent files references docs/specs/cli-usage.md for the command reference. `grep -l 'cli-usage' agents/pm.md agents/architect.md agents/developer.md agents/dba.md agents/ui-dev.md | wc -l` returns 5."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 consequences follow-on (ii) and (iii). Read each agent file in full before editing — match its voice, format, and existing section structure. The write-contract change is narrow: in the section that describes how the agent writes entity data, replace the 'Edit/Write docs/data/...' instruction with 'invoke bmad-data <command> (see docs/specs/cli-usage.md; the documented curl equivalent works if the CLI is unavailable).' Add the Hard Rule at the agent level (not buried in a footnote). The dba role expansion is additive. PM agent: this story is authored by the pm agent updating its own contract — the revision must not create a logical contradiction. Files touched: agents/pm.md, agents/architect.md, agents/developer.md, agents/dba.md, agents/ui-dev.md.",
+  "dependencies": ["045", "046", "041"],
+  "outOfScope": "qa, release, code agents (story 050). bmad-workflow.md (story 050). CLAUDE.template.md (story 051). ask, debug, review agents (see OQ-006 for whether they have write contracts).",
+  "verificationPlan": [
+    {
+      "command": "grep -l 'bmad-data\\|audited CLI' agents/pm.md agents/architect.md agents/developer.md agents/dba.md agents/ui-dev.md | wc -l",
+      "checks": "Returns 5."
+    },
+    {
+      "command": "grep -rn 'Edit/Write docs/data\\|Write docs/data' agents/pm.md agents/architect.md agents/developer.md agents/dba.md agents/ui-dev.md",
+      "checks": "Returns no matches — old write-contract language is gone."
+    },
+    {
+      "command": "grep -l 'cli-usage' agents/pm.md agents/architect.md agents/developer.md agents/dba.md agents/ui-dev.md | wc -l",
+      "checks": "Returns 5."
+    }
+  ],
+  "revisionLog": []
+}

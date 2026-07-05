@@ -1,0 +1,48 @@
+{
+  "id": "032",
+  "featureId": "f-db-schema",
+  "title": "SPIKE: choose JSONB validation approach — pg_jsonschema CHECK or API-layer Zod only",
+  "owner": "dba",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-002"],
+  "epicSource": "ADR-AH-002 consequences follow-on (vi)",
+  "userStory": "As a dba, I want a written decision on whether to enforce JSONB shape at the DB layer via a pg_jsonschema CHECK constraint or to rely on API-layer Zod validation alone, so that the entity table migrations (story 033) implement the correct approach with no ambiguity.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "`ls docs/specs/jsonb-validation-approach.md` exits 0 — the spike deliverable exists."
+    },
+    {
+      "id": "AC2",
+      "text": "The file documents the result of running `select name, default_version from pg_available_extensions where name = 'pg_jsonschema'` against the provisioned Neon DB, stating whether pg_jsonschema is available on the plan in use."
+    },
+    {
+      "id": "AC3",
+      "text": "The file states a single chosen approach for story 033 and a one-sentence rationale. `grep -i 'chosen\\|decision\\|approach' docs/specs/jsonb-validation-approach.md` returns ≥ 1 match."
+    },
+    {
+      "id": "AC4",
+      "text": "The chosen approach is explicitly confirmed compatible with the @neondatabase/serverless HTTP driver (no session-state dependency). The word 'stateless' or 'HTTP driver' appears in the compatibility statement. `grep -i 'stateless\\|HTTP driver\\|serverless' docs/specs/jsonb-validation-approach.md` returns ≥ 1 match."
+    }
+  ],
+  "technicalNotes": "See ADR-AH-002 consequences follow-on (vi). The API already Zod-validates every payload from cockpit/src/data/schemas.ts — DB-layer JSON-Schema is defense-in-depth. Run the extension availability query via the Neon SQL editor or `psql $NEON_DATABASE_URL`. If pg_jsonschema is available, weigh the complexity of maintaining JSON Schema definitions alongside the existing Zod schemas. Deliverable: docs/specs/jsonb-validation-approach.md (Markdown, no app code changed).",
+  "dependencies": ["030"],
+  "outOfScope": "Implementing the chosen approach — that is story 033. Any migration or application code.",
+  "verificationPlan": [
+    {
+      "command": "ls docs/specs/jsonb-validation-approach.md",
+      "checks": "File exists."
+    },
+    {
+      "command": "grep -i 'chosen\\|decision\\|approach' docs/specs/jsonb-validation-approach.md",
+      "checks": "Returns ≥ 1 match — the chosen approach is named."
+    },
+    {
+      "command": "grep -i 'pg_jsonschema\\|zod only\\|trigger' docs/specs/jsonb-validation-approach.md",
+      "checks": "Returns ≥ 1 match — the mechanism is identified."
+    }
+  ],
+  "revisionLog": []
+}

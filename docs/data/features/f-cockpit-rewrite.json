@@ -1,0 +1,9 @@
+{
+  "id": "f-cockpit-rewrite",
+  "name": "Cockpit API-Backed Rewrite",
+  "branch": "feat/cockpit-rewrite",
+  "phase": "Scoping",
+  "goal": "Refactor all six cockpit routes off static seed.ts imports to live API reads, add a stale-cache offline mode with a clear 'data as of' banner, and render display-only project-slug-prefixed entity ids wherever cross-project entities appear.",
+  "adrRefs": ["ADR-AH-002"],
+  "order": 11
+}

@@ -1,7 +1,8 @@
 {
   "id": "ADR-005",
   "title": "Multi-project: per-project data dirs + a registry; loader injects projectId",
-  "status": "Accepted",
+  "status": "Superseded",
+  "supersededBy": "ADR-AH-002",
   "date": "2026-06-28",
   "phase": "Multi-Project Extension",
   "context": "One cockpit must host multiple concurrent projects across repos. Lovable added a Project entity + projectId FK on a single mock store; our data lives per-project in each repo.",
@@ -66,10 +67,16 @@
         "designed": "Overview panels fed per-project from real git-state.json.",
         "asBuilt": "PENDING. cockpit/src/routes/index.tsx still uses hardcoded mock arrays (localBranches at ~line 18, worktreeIssues at ~line 53); docs/data/git-state.json exists and is the intended source. Story 022 wires the panels to it.",
         "resolution": "Open story in F4. Straightforward data-flow wiring of an already-decided source; no architectural choice outstanding."
+      },
+      {
+        "aspect": "Cross-repo FS loading — correction on acceptance of ADR-AH-002 (2026-07-05)",
+        "designed": "The drift item above recorded cross-repo aggregation as 'DEFERRED, not built'.",
+        "asBuilt": "That record became inaccurate: cross-repo FS-based loading WAS subsequently built after this reconciliation was written. cockpit/src/data/seed.ts gained hardcoded build-time import.meta.glob blocks reading sibling repos off the local filesystem (budget-master-kilo and family-hub, at ../../../../<repo>/docs/data/...), with vite.config.ts opening server.fs.allow ['../..'] to reach them. As of today a FOURTH project is being hand-added the same way — each new project requires hand-editing seed.ts, proving the per-project hand-edit chore the deferred design warned about.",
+        "resolution": "Superseded wholesale by ADR-AH-002. The entire file-based cross-repo loader (build-time globs + per-project hand-edits + sibling-fs coupling) is replaced by ADR-AH-002's hosted Neon data-plane: projectId becomes a project_id column, aggregation becomes a DB query behind the API, and adding a project becomes a registry/key entry rather than a seed.ts edit. This drift entry is appended per the one-permitted-content-edit rule to keep the architecture record honest; the rest of ADR-005 is left immutable."
       }
     ],
     "masterSpecEdits": "No master-spec file in this template repo; the ADR set is the architecture record. ADR-005 consequences remain accurate — the as-built note above records that the cross-repo half is deferred.",
-    "supersededBy": null
+    "supersededBy": "ADR-AH-002"
   },
   "relatedStoryIds": [
     "011",
