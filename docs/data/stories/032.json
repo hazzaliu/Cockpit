@@ -3,7 +3,7 @@
   "featureId": "f-db-schema",
   "title": "SPIKE: choose JSONB validation approach — pg_jsonschema CHECK or API-layer Zod only",
   "owner": "dba",
-  "status": "Draft",
+  "status": "In Progress",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-AH-002"],
