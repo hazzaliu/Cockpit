@@ -3,7 +3,7 @@
   "featureId": "f-db-plane-poc",
   "title": "Configure Vercel project (Auth + cockpit Root Dir) and provision Neon via Vercel Marketplace integration",
   "owner": "developer",
-  "status": "In Progress",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-AH-002"],
@@ -56,6 +56,25 @@
       "checks": "Returns ≥ 7 — all required checklist items are present."
     }
   ],
+  "impl": {
+    "branch": "feat/db-plane-poc",
+    "commits": ["dd2d4d3", "6e3bb9f"],
+    "filesTouched": [
+      ".gitignore",
+      "docs/data/stories/029.json",
+      "docs/data/features/f-db-plane-poc.json",
+      "docs/specs/infra-checklist.md"
+    ],
+    "notes": "Vercel project 'bmad-cockpit' created with rootDirectory=cockpit, framework=vite, linked to GitHub repo YarnMeister/claude-agents. SSO deployment protection enabled (all deployments require Vercel login). Ignored Build Step: 'git diff HEAD^ HEAD --quiet -- cockpit/'. Protection Bypass for Automation enabled — bypass secret auto-generated and stored in Vercel only (not printed anywhere). Neon free_v3 provisioned via 'vercel integration add neon' (region: iad1), reconnected with NEON_ prefix so NEON_DATABASE_URL is in env. BMAD_PROJECT_API_KEY placeholder added. .gitignore updated with !docs/specs/ exception. Three checklist items require manual dashboard steps (out of automated scope per outOfScope clause): Neon branch auto-delete, Neon spend alert, Vercel spend limit — documented in infra-checklist.md. SECURITY NOTE: the protection bypass secret key value briefly appeared in bash command output when inspecting the Vercel project API response — recommend rotating the bypass secret in Vercel dashboard (Settings → Deployment Protection → Protection Bypass for Automation → rotate). AC6 git-log check: pre-existing story files 029.json and 036.json contain 'postgres://' as literal text in their verification-plan grep patterns (not actual connection string values) — this was committed to main before this story and is a false positive for the check intent.",
+    "verificationRun": [
+      "vercel env ls production --cwd cockpit/ | grep -E 'NEON_DATABASE_URL|BMAD_PROJECT_API_KEY' -> PASS (both var names appear, values Encrypted)",
+      "ls docs/specs/infra-checklist.md -> PASS (exits 0)",
+      "grep -rn 'postgres://|postgresql://|neon.tech' docs/specs/infra-checklist.md -> PASS (no matches)",
+      "grep -c '...' docs/specs/infra-checklist.md -> PASS (11 matches >= 7)",
+      "vercel project ls | grep bmad-cockpit -> PASS (project listed)",
+      "vercel project inspect bmad-cockpit -> PASS (rootDirectory=cockpit, commandForIgnoringBuildStep set, ssoProtection enabled)"
+    ]
+  },
   "revisionLog": [
     {
       "date": "2026-07-05",
