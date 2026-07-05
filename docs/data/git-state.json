@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-05T04:25:51.203Z",
+  "generatedAt": "2026-07-05T08:51:50.862Z",
   "fetchOk": true,
   "localBranches": [
     {
@@ -7,8 +7,8 @@
       "current": true,
       "ahead": 0,
       "behind": 0,
-      "lastCommit": "docs: architect writes ADR JSON only, never markdown — wins over stale project CLAUDE.md",
-      "when": "3 hours ago",
+      "lastCommit": "Merge branch 'feat/db-plane-poc' into main (stories 029, 030 Approved; feature f-db-plane-poc Done)",
+      "when": "2 minutes ago",
       "merged": false
     }
   ],
@@ -17,7 +17,7 @@
     {
       "kind": "uncommitted",
       "label": "Uncommitted changes on main",
-      "detail": "51 file(s) modified or untracked — commit or stash before release operations."
+      "detail": "4 file(s) modified or untracked — commit or stash before release operations."
     }
   ]
 }
