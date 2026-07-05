@@ -3,7 +3,7 @@
   "featureId": "f-db-plane-poc",
   "title": "Configure Vercel project (Auth + cockpit Root Dir) and provision Neon via Vercel Marketplace integration",
   "owner": "developer",
-  "status": "Draft",
+  "status": "In Progress",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-AH-002"],
