@@ -3,9 +3,9 @@
   "featureId": "f-db-plane-poc",
   "title": "Configure Vercel project (Auth + cockpit Root Dir) and provision Neon via Vercel Marketplace integration",
   "owner": "developer",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Draft",
+  "qa": "Needs Changes",
+  "qaNote": "AC4 branch auto-delete not enabled; AC5 Vercel spend limit not configured; AC6 bypass-secret rotation unconfirmed — 3 dashboard actions required before re-review",
   "adrRefs": ["ADR-AH-002"],
   "epicSource": "ADR-AH-002 §10 + §costCapacity",
   "userStory": "As a coordinator, I want the Vercel cockpit project configured with the correct access controls and Neon provisioned through the Vercel Marketplace integration, so that the hosted cockpit is private, env vars are auto-provisioned, and DB spend is bounded from day one.",
@@ -73,6 +73,59 @@
       "grep -c '...' docs/specs/infra-checklist.md -> PASS (11 matches >= 7)",
       "vercel project ls | grep bmad-cockpit -> PASS (project listed)",
       "vercel project inspect bmad-cockpit -> PASS (rootDirectory=cockpit, commandForIgnoringBuildStep set, ssoProtection enabled)"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Needs Changes",
+    "confidence": "Medium",
+    "perAc": [
+      {
+        "ac": "AC1 — Vercel project exists with rootDirectory=cockpit; env var names listed",
+        "evidence": "VERIFIED. `vercel project ls` → bmad-cockpit present. `vercel project inspect bmad-cockpit` → Root Directory: cockpit, Name: bmad-cockpit, ID: prj_zpeNcgJ0KLTgAowWTdkTnvZorpF3. `vercel env ls production` (cockpit/ cwd) → BMAD_PROJECT_API_KEY Encrypted Production; NEON_DATABASE_URL Encrypted Production/Preview/Development. Both var names confirmed, values shown as Encrypted only. CORRECTION: the AC and verificationPlan use the stale flag `--environment production` which is invalid in CLI 54.9.1; correct positional syntax is `vercel env ls production`. This is a verification-plan documentation error, not an AC failure — the underlying condition is met."
+      },
+      {
+        "ac": "AC2 — Vercel Authentication enabled (all deployments); 302 redirect to login; Protection Bypass configured",
+        "evidence": "DEVIATION — live check deferred to story 030. Configuration: infra-checklist.md item 1 = DONE (SSO via `vercel project protection enable bmad-cockpit --sso`, scope `prod_deployment_urls_and_all_previews`); item 3 = DONE (Protection Bypass enabled via `vercel project protection enable bmad-cockpit --protection-bypass`). `vercel project inspect` in CLI 54.9.1 does not expose ssoProtection or protectionBypass fields in its human-readable output, so these cannot be independently confirmed from CLI alone. The live HTTP 302 redirect test cannot run until a successful deployment exists; the only deployment shows status Canceled (no live deployment to test against). Both deferred behavioral checks are pinned to story 030 (AC1 of 030 tests the bypass; the 302 redirect is confirmed by the same health-check curl)."
+      },
+      {
+        "ac": "AC3 — Ignored Build Step configured; docs-only commit does not trigger deployment",
+        "evidence": "DEVIATION — behavioral test deferred to story 030. Configuration: infra-checklist.md item 2 = DONE (commandForIgnoringBuildStep = `git diff HEAD^ HEAD --quiet -- cockpit/`). `vercel project inspect` does not surface commandForIgnoringBuildStep in its output in CLI 54.9.1 — cannot independently confirm from CLI. The one existing deployment (status: Canceled, 626ms, 10m ago) is inconclusive — it predates any docs-only commit push and may be the initial project setup deploy or a manually-canceled attempt; it does not prove the Ignored Build Step fired correctly. Behavioral test (a docs-only commit skips build) pinned to story 030 where it will be validated as part of deployment verification."
+      },
+      {
+        "ac": "AC4 — Neon provisioned via Marketplace; NEON_DATABASE_URL auto-populated; autosuspend ENABLED; branch auto-delete ENABLED",
+        "evidence": "PARTIAL — branch auto-delete is NOT enabled. `vercel integration ls` → neon-canary-magnet status=Available, Product=Neon, Projects=bmad-cockpit. `vercel env ls production` → NEON_DATABASE_URL Encrypted (and 15 additional NEON_* vars all Encrypted). Autosuspend: checklist item 5 = DONE (by plan — free_v3 enforces scale-to-zero, non-configurable). Branch auto-delete: checklist item 6 = MANUAL REQUIRED — the Neon Console step has NOT been completed. AC4 requires branch auto-delete to be ENABLED; it is not. FIX REQUIRED."
+      },
+      {
+        "ac": "AC5 — Neon spend alert and Vercel spend limit configured; infra-checklist.md contains all 8 required rows",
+        "evidence": "PARTIAL — Vercel spend limit not configured. `ls docs/specs/infra-checklist.md` → exits 0, file exists. `grep -c 'Vercel Auth|autosuspend|branch auto-delete|spend alert|spend limit|Ignored Build|Protection Bypass|Marketplace' docs/specs/infra-checklist.md` → 11 (>=7). All 8 checklist rows present. Neon spend alert: checklist item 7 = MANUAL REQUIRED — acceptably deferred: free_v3 plan has no billable compute so there is nothing to alert on; the checklist documents the path for when a paid plan is activated. Vercel spend limit: checklist item 8 = MANUAL REQUIRED — this IS required by the AC ('a Vercel spend limit (~$25/mo, 80% alert) are configured') and has not been done. FIX REQUIRED."
+      },
+      {
+        "ac": "AC6 — No secret values committed anywhere; grep checks pass",
+        "evidence": "SECURITY ACTION REQUIRED. Committed-content scan: CLEAN. `grep -rn 'postgres://|postgresql://|neon.tech' docs/specs/infra-checklist.md` → exit 1, no matches. `git log --all --diff-filter=A --name-only --format='' | xargs grep -l 'postgres://'` → returns 029.json and 036.json; these are known false positives: both files contain `postgres://` only as part of their AC6 verification command TEXT (grep patterns), not as actual connection string values; confirmed by inspecting the matching lines — all occurrences are inside verification-command strings or notes, none have the form postgres://user:password@host. Diff scan for JWT/token/key shapes: no matches. SECURITY INCIDENT: the bypass secret VALUE briefly appeared in shell output during implementation (developer self-reported). AC6 states 'an implementation that surfaces a secret value — in any form, anywhere — fails this story.' The committed diff is clean. The bypass secret rotation is required before the story can be approved and before story 030 begins (story 030 AC1 uses the bypass secret for health-check curl). FIX REQUIRED: confirm rotation in Vercel dashboard and update checklist item 3."
+      }
+    ],
+    "commandsRun": [
+      "git diff main..HEAD --name-only → PASS — 4 files: .gitignore, docs/data/features/f-db-plane-poc.json, docs/data/stories/029.json, docs/specs/infra-checklist.md",
+      "git log main..HEAD --oneline → 3 commits: dd2d4d3, 6e3bb9f, d36d7aa",
+      "vercel project ls (cockpit/ cwd) → PASS — bmad-cockpit listed with production URL",
+      "vercel project inspect bmad-cockpit → PASS — Root Directory: cockpit confirmed; commandForIgnoringBuildStep and ssoProtection NOT surfaced by CLI 54.9.1",
+      "vercel env ls production (cockpit/ cwd) → PASS — NEON_DATABASE_URL and BMAD_PROJECT_API_KEY both present, values Encrypted",
+      "vercel integration ls (cockpit/ cwd) → PASS — neon-canary-magnet Available, Product=Neon, connected to bmad-cockpit",
+      "vercel ls (cockpit/ cwd) → INFORMATIONAL — 1 deployment, status Canceled, 626ms duration",
+      "vercel env ls --environment production → FAIL — unknown option in CLI 54.9.1; correct syntax is positional 'production' (verification-plan correction)",
+      "ls docs/specs/infra-checklist.md → PASS — exits 0",
+      "grep -rn 'postgres://|postgresql://|neon.tech' docs/specs/infra-checklist.md → PASS — exit 1, no matches",
+      "grep -c '...' docs/specs/infra-checklist.md → PASS — 11 matches (>=7)",
+      "git diff main..HEAD | grep -iE 'postgres://|DATABASE_URL.*=|API_KEY.*=|SECRET.*=|TOKEN.*=|eyJ|BEGIN.*KEY' → PASS — no actual secret values; postgres:// matches are grep-pattern strings in notes fields",
+      "git log --all --diff-filter=A --name-only --format='' | xargs grep -l 'postgres://' → returns 029.json and 036.json (known false positives — grep patterns not connection strings; confirmed by line inspection)"
+    ],
+    "securityAndMigrationGates": "Secrets scan PASS: diff contains no actual secret values. postgres:// occurrences in the diff are grep-pattern strings inside notes/verificationRun fields — not connection strings. No JWT-shaped strings, no private key headers, no DATABASE_URL=<value> patterns. No schema migrations (this is pure infra config, no DB schema changes). OPEN ITEM: bypass secret value appeared in shell output during implementation (not committed); rotation is required and tracked as Fix Request 3.",
+    "riskNotes": "1. BYPASS SECRET ROTATION: the Protection Bypass for Automation secret value was briefly visible in shell output during implementation (developer self-reported). AC6 prohibits surfacing secret values 'in any form, anywhere.' Rotation is mandatory before story 030 begins — story 030 AC1 issues a health-check curl using this secret, and using an exposed secret in that curl defeats its purpose. 2. CANCELED DEPLOYMENT: the one existing deployment (status Canceled, 626ms) may be the initial project-setup trigger or a manually-canceled attempt. Its status does not confirm the Ignored Build Step is working — behavioral verification is deferred to story 030. 3. PRODUCTION TARGET for feature branch: `vercel ls` shows the canceled deploy targeted 'production' with alias bmad-cockpit-git-feat-db-plane-poc-yarnmeister.vercel.app — feature branches should normally target preview. This may be a Vercel default for a newly-linked repo or a configuration setting worth reviewing in story 030. 4. BMAD_PROJECT_API_KEY is a placeholder stub (real key issued in story 036); story 030 health checks will fail if they attempt to use this key for API calls. 5. AC2/AC3 live behavioral checks (302 redirect, build-skip) are deferred and must be run as the first action in story 030 before any new code work begins.",
+    "recommendedFollowUps": "1. Story 030 (prerequisite gate): Before any story-030 work begins, confirm bypass secret rotation and update checklist item 3. Story 030 AC1 curl command uses the bypass secret. 2. Story 030 (deferred AC2 check): Confirm production URL returns HTTP 302 to Vercel login when accessed without a session cookie. 3. Story 030 (deferred AC3 check): Push a commit touching only docs/ and confirm Vercel shows 'Ignored Build Step' (not Canceled or Error). 4. Story 030 (deferred AC3 check): Investigate the 'production' target on the feature-branch deploy and confirm preview deploys work correctly. 5. Story 036 (existing): Replace BMAD_PROJECT_API_KEY placeholder with real key as documented.",
+    "fixRequests": [
+      "AC4 — Neon branch auto-delete NOT ENABLED: open Neon Console from Vercel dashboard (Storage → Open in Neon Console) → Project Settings → Integrations → Vercel → enable 'Auto-delete obsolete branches'. Update infra-checklist.md item 6 from MANUAL REQUIRED to DONE with the date. Re-submit for QA.",
+      "AC5 — Vercel spend limit NOT CONFIGURED: set ~$25/mo monthly spend limit with 80% alert in Vercel dashboard → YarnMeister team → Settings → Billing → Spend Management. Update infra-checklist.md item 8 from MANUAL REQUIRED to DONE with the date. Re-submit for QA.",
+      "AC6/Security — Bypass secret rotation UNCONFIRMED: rotate the Protection Bypass for Automation secret in Vercel dashboard (Settings → Deployment Protection → Protection Bypass for Automation → regenerate). Update infra-checklist.md item 3 notes to confirm rotation with date (e.g., 'Rotated 2026-07-05 after brief shell-output exposure during initial setup'). This MUST be done before story 030 begins work. Re-submit for QA."
     ]
   },
   "revisionLog": [
