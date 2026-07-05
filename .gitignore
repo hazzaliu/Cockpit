@@ -10,6 +10,10 @@ docs/*
 # this companion repo itself — these are tracked, not per-project scratch.
 !docs/design/
 
+# EXCEPTION: docs/specs/ holds infrastructure and configuration checklists committed
+# as infra audit evidence (story 029 and forward).
+!docs/specs/
+
 # …but raw human input the cockpit writes locally (draft answers, test results) is
 # working scratch — local-only, never committed (ADR-008). Only the coordinator's
 # formalised resolution/qaReport gets committed.
@@ -22,3 +26,4 @@ dist/
 .nitro/
 .vinxi/
 .DS_Store
+.vercel

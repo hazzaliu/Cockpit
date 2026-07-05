@@ -15,6 +15,7 @@ import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as DecisionsRouteImport } from './routes/decisions'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DecisionsAdrIdRouteImport } from './routes/decisions.$adrId'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 
 const TestsRoute = TestsRouteImport.update({
   id: '/tests',
@@ -46,6 +47,11 @@ const DecisionsAdrIdRoute = DecisionsAdrIdRouteImport.update({
   path: '/$adrId',
   getParentRoute: () => DecisionsRoute,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/questions': typeof QuestionsRoute
   '/stories': typeof StoriesRoute
   '/tests': typeof TestsRoute
+  '/api/health': typeof ApiHealthRoute
   '/decisions/$adrId': typeof DecisionsAdrIdRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/questions': typeof QuestionsRoute
   '/stories': typeof StoriesRoute
   '/tests': typeof TestsRoute
+  '/api/health': typeof ApiHealthRoute
   '/decisions/$adrId': typeof DecisionsAdrIdRoute
 }
 export interface FileRoutesById {
@@ -70,6 +78,7 @@ export interface FileRoutesById {
   '/questions': typeof QuestionsRoute
   '/stories': typeof StoriesRoute
   '/tests': typeof TestsRoute
+  '/api/health': typeof ApiHealthRoute
   '/decisions/$adrId': typeof DecisionsAdrIdRoute
 }
 export interface FileRouteTypes {
@@ -80,6 +89,7 @@ export interface FileRouteTypes {
     | '/questions'
     | '/stories'
     | '/tests'
+    | '/api/health'
     | '/decisions/$adrId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/questions'
     | '/stories'
     | '/tests'
+    | '/api/health'
     | '/decisions/$adrId'
   id:
     | '__root__'
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/questions'
     | '/stories'
     | '/tests'
+    | '/api/health'
     | '/decisions/$adrId'
   fileRoutesById: FileRoutesById
 }
@@ -105,6 +117,7 @@ export interface RootRouteChildren {
   QuestionsRoute: typeof QuestionsRoute
   StoriesRoute: typeof StoriesRoute
   TestsRoute: typeof TestsRoute
+  ApiHealthRoute: typeof ApiHealthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DecisionsAdrIdRouteImport
       parentRoute: typeof DecisionsRoute
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -172,6 +192,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuestionsRoute: QuestionsRoute,
   StoriesRoute: StoriesRoute,
   TestsRoute: TestsRoute,
+  ApiHealthRoute: ApiHealthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

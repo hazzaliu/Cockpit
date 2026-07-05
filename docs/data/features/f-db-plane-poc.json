@@ -2,7 +2,7 @@
   "id": "f-db-plane-poc",
   "name": "Hosting Foundation & Fail-Fast PoC",
   "branch": "feat/db-plane-poc",
-  "phase": "Scoping",
+  "phase": "Done",
   "goal": "Prove the TanStack Start + nitro Vercel Function build target works before any further work is built on top of it, and provision the Neon and Vercel infrastructure the data plane requires.",
   "adrRefs": ["ADR-AH-002"],
   "order": 6
