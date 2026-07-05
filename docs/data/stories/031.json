@@ -3,7 +3,7 @@
   "featureId": "f-db-schema",
   "title": "SPIKE: produce the complete ADR-immutability allowlist (reconcile two supersededBy locations)",
   "owner": "dba",
-  "status": "In Progress",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-AH-002"],
@@ -48,5 +48,22 @@
       "checks": "Returns ≥ 1 match — the deny-all rule is stated."
     }
   ],
+  "impl": {
+    "branch": "feat/db-schema",
+    "commit": "3773c40",
+    "filesTouched": [
+      "docs/specs/adr-immutability-allowlist.md",
+      "docs/data/stories/031.json",
+      "docs/data/features/f-db-schema.json"
+    ],
+    "notes": "Pure documentation spike — zero app code or schema changes. Reconciled the two supersededBy locations (top-level spine column is authoritative; reconciliation.supersededBy is the contextual JSONB copy). Enumerated 9 permitted mutation rows covering status, supersededBy (both locations), reconciliation.refinedBy (append-only), reconciliation.drift (append-only), reconciliation.date, reconciliation.summary, reconciliation.masterSpecEdits, and the reconciliation block as a whole. Deny-all statement in §5. Trigger/API responsibility split in §6. CI test contract in §7.",
+    "verificationRun": {
+      "AC1": "ls docs/specs/adr-immutability-allowlist.md → exit 0 (file exists)",
+      "AC2": "grep -c '|' docs/specs/adr-immutability-allowlist.md → 35 (>= 4 required)",
+      "AC3": "grep -c 'supersededBy' docs/specs/adr-immutability-allowlist.md → 31 (>= 2 required)",
+      "AC4": "grep -i 'denied|everything else|all other' docs/specs/adr-immutability-allowlist.md → multiple matches (>= 1 required)",
+      "AC5": "grep -c 'refinedBy\\|masterSpecEdits\\|drift' docs/specs/adr-immutability-allowlist.md → 13 (>= 3 required)"
+    }
+  },
   "revisionLog": []
 }
