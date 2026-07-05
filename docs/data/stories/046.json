@@ -31,8 +31,8 @@
       "text": "A shared API client helper exists at cockpit/src/lib/api-client.ts. `ls cockpit/src/lib/api-client.ts` exits 0."
     }
   ],
-  "technicalNotes": "See ADR-AH-002 §10. The current cockpit uses `import.meta.glob` (static/eager, bundled at build time) in seed.ts, imported by route files. After this refactor, routes use TanStack Start server functions (`createServerFn` from '@tanstack/react-start') or TanStack Router loaders that call the GET /api/entities/:type endpoints added in story 037. The read routes do not require per-request auth (the cockpit as a whole is behind Vercel Authentication). A shared cockpit/src/lib/api-client.ts can house the fetch wrapper. The cockpit can deploy against an empty DB and show empty lists — migration completion (story 042) is not a code dependency here. cockpit/src/data/seed.test.ts must also be updated or removed. Files likely touched: cockpit/src/routes/index.tsx, stories.tsx, decisions.tsx, decisions.$adrId.tsx, questions.tsx, tests.tsx, cockpit/src/data/seed.ts (remove), cockpit/src/lib/api-client.ts (new).",
-  "dependencies": ["037", "038"],
+  "technicalNotes": "See ADR-AH-002 §10. The current cockpit uses `import.meta.glob` (static/eager, bundled at build time) in seed.ts, imported by route files. After this refactor, routes use TanStack Start server functions (`createServerFn` from '@tanstack/react-start') or TanStack Router loaders that call the GET /api/entities/:type endpoints added in story 037. NOTE: the production cockpit alias is now protected by app-level auth middleware (story 053, ADR-AH-003) — NOT Vercel Authentication. The read routes are shielded by that middleware; no additional per-request auth is needed for cockpit route loaders specifically. A shared cockpit/src/lib/api-client.ts can house the fetch wrapper. The cockpit can deploy against an empty DB and show empty lists — migration completion (story 042) is not a code dependency here. cockpit/src/data/seed.test.ts must also be updated or removed. Files likely touched: cockpit/src/routes/index.tsx, stories.tsx, decisions.tsx, decisions.$adrId.tsx, questions.tsx, tests.tsx, cockpit/src/data/seed.ts (remove), cockpit/src/lib/api-client.ts (new). SEQUENCING CONSTRAINT (ADR-AH-003 hard rule): this story must not transition to In Progress until story 053 (production auth middleware) is Done on the production alias.",
+  "dependencies": ["037", "038", "053"],
   "outOfScope": "Stale-cache offline mode (story 047). Slug-prefixed ids (story 048). The seed.ts unit tests (remove them alongside seed.ts or update to test the API client).",
   "verificationPlan": [
     {
@@ -48,5 +48,11 @@
       "checks": "File exists."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [
+    {
+      "date": "2026-07-05",
+      "change": "Added story 053 to dependencies array; updated technicalNotes to correct stale statement ('behind Vercel Authentication') — production alias is now protected by app-level auth middleware (story 053 / ADR-AH-003); added ADR-AH-003 sequencing constraint warning to technicalNotes.",
+      "reason": "ADR-AH-003 accepted: Vercel Advanced Deployment Protection ($150/mo) declined in favour of app-level middleware. Hard sequencing rule in ADR-AH-003 requires middleware (053) to ship before this story makes multi-project data visible on the public production alias."
+    }
+  ]
 }

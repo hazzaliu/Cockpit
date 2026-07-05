@@ -32,6 +32,11 @@
       "label": "Tenant isolation CI test passes",
       "instruction": "Run `npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'tenant-isolation|PASS|FAIL'`. Expect all tenant-isolation test cases to show PASS.",
       "result": null
+    },
+    {
+      "label": "Production alias protected for human users",
+      "instruction": "Visit the production cockpit URL in a browser without logging in. Expect a 302 redirect to a login page or a 401/browser auth prompt — the dashboard must not render. Then authenticate with the shared COCKPIT_PASSWORD. Expect to reach the dashboard normally. Also confirm `curl -s -o /dev/null -w '%{http_code}' https://<production-url>/api/health` returns 200 without any credentials.",
+      "result": null
     }
   ]
 }

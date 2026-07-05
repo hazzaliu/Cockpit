@@ -1,14 +1,23 @@
 {
-  "generatedAt": "2026-07-05T08:51:50.862Z",
+  "generatedAt": "2026-07-05T11:55:46.787Z",
   "fetchOk": true,
   "localBranches": [
+    {
+      "name": "feat/db-schema",
+      "current": false,
+      "ahead": 0,
+      "behind": 0,
+      "lastCommit": "docs(story-032): mark In Review with impl block",
+      "when": "2 minutes ago",
+      "merged": false
+    },
     {
       "name": "main",
       "current": true,
       "ahead": 0,
       "behind": 0,
-      "lastCommit": "Merge branch 'feat/db-plane-poc' into main (stories 029, 030 Approved; feature f-db-plane-poc Done)",
-      "when": "2 minutes ago",
+      "lastCommit": "docs: refresh git-state.json after merge + feat/db-plane-poc deletion (cycle boundary)",
+      "when": "3 hours ago",
       "merged": false
     }
   ],
@@ -17,7 +26,7 @@
     {
       "kind": "uncommitted",
       "label": "Uncommitted changes on main",
-      "detail": "4 file(s) modified or untracked — commit or stash before release operations."
+      "detail": "10 file(s) modified or untracked — commit or stash before release operations."
     }
   ]
 }

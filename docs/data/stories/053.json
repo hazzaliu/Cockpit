@@ -1,0 +1,60 @@
+{
+  "id": "053",
+  "featureId": "f-api-gateway",
+  "title": "Production auth middleware — gate the hosted cockpit's public alias",
+  "owner": "developer",
+  "status": "Draft",
+  "qa": "none",
+  "qaNote": "—",
+  "adrRefs": ["ADR-AH-003"],
+  "epicSource": "ADR-AH-003 §decision — refines ADR-AH-002 decision point 10; shared server-layer enforcement point for human UI auth and agent API-key auth",
+  "userStory": "As a coordinator, I want the hosted cockpit's production alias protected by an app-level auth middleware before any multi-project data is deployed, so that cross-project business data is never reachable unauthenticated on the public URL — at $0/mo additional cost and without requiring the $150/mo Vercel Advanced Deployment Protection add-on.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "A server-layer middleware in cockpit/src/server.ts (or the appropriate nitro entry point) gates ALL UI and API routes with a credential check before routing. Without a valid session, UI routes return HTTP 302 to a login page or HTTP 401 with a WWW-Authenticate header (HTTP basic-auth over HTTPS is an acceptable v1). The shared password is read from the Vercel env var COCKPIT_PASSWORD (never hardcoded). The session cookie (if used) is HTTP-only, Secure, SameSite=Strict, signed using COCKPIT_AUTH_SECRET from Vercel env. Credential comparison is constant-time. `grep -rn 'COCKPIT_PASSWORD\\|COCKPIT_AUTH_SECRET' cockpit/src/ | grep -v '\\.env'` returns matches ONLY where the env var NAME is read — no hardcoded values."
+    },
+    {
+      "id": "AC2",
+      "text": "GET /api/health is explicitly EXEMPTED from the middleware by name in the middleware code. It returns HTTP 200 without any auth header or cookie. Its response body contains ONLY liveness and build/version fields — NO entity data (no `stories`, `features`, `adrs`, `id`, `title`, `status` fields from PM entities). A test asserts the health response body is free of PM data. `curl -s https://<production-url>/api/health` returns 200 and a body containing `\"status\"` but NOT containing entity field names."
+    },
+    {
+      "id": "AC3",
+      "text": "No app-level bypass token is minted for automation. The existing Vercel Protection Bypass path (for preview and per-deployment URLs) is unaffected. The agent API-key auth (story 036, Authorization: Bearer <project-key>) is NOT blocked by this middleware — write routes authenticated by a valid project key pass through to the API-key auth layer. `curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer <valid-project-key>' https://<api-url>/api/entities/stories` returns 200, not 302 or 401."
+    },
+    {
+      "id": "AC4",
+      "text": "SECRET HANDLING — hard rule: COCKPIT_PASSWORD and COCKPIT_AUTH_SECRET values must never appear in committed code, logs, reports, or any output. See story 029 AC6 for the full standing rule. `grep -rn 'COCKPIT_PASSWORD\\|COCKPIT_AUTH_SECRET' cockpit/src/` returns matches ONLY where the var name is read from process.env — never a literal value string. An implementation that surfaces either secret value fails this story."
+    },
+    {
+      "id": "AC5",
+      "text": "A test file exists proving the middleware enforces auth correctly. At minimum three test cases: (a) GET / without a valid session/credential returns HTTP 302 or 401; (b) GET / WITH a valid session/credential returns HTTP 200; (c) GET /api/health without any credential returns HTTP 200 (exempt). `npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'production-auth|cockpit-auth|PASS|FAIL'` shows PASS for all auth middleware test cases."
+    }
+  ],
+  "technicalNotes": "HARD SEQUENCING RULE (verbatim from ADR-AH-003 decision): 'App-level production auth (this ADR's middleware) MUST be live on the production alias BEFORE the f-cockpit-rewrite feature makes any downstream / multi-project data visible in production. f-cockpit-rewrite MUST NOT deploy multi-project data to the public alias until that middleware is shipped and verified.' This is mechanically enforced by story 046 (cockpit route rewrite) listing story 053 as a dependency — 046 MUST NOT transition to In Progress until this story is Done.\n\nSee ADR-AH-003 §decision. The middleware lives in cockpit/src/server.ts (the TanStack Start / nitro server entry point — the same file where story 036 adds agent project-key auth). The two credential schemes (human session/password + agent API-key) share ONE middleware with explicit branching: if the request carries an Authorization: Bearer header → agent-key path (036); if it is a browser request → session/password path (this story); /api/health → unconditional pass-through. COCKPIT_PASSWORD and COCKPIT_AUTH_SECRET live ONLY in Vercel encrypted env vars — never in the client bundle, never in source, never in output. HTTP basic-auth over HTTPS is the simplest v1; a proper login page is deferred. For constant-time compare use Node's `crypto.timingSafeEqual` or a library wrapper. Test file path suggestion: cockpit/src/tests/production-auth.test.ts. Files likely touched: cockpit/src/server.ts (add middleware), cockpit/src/routes/api/health.ts (verify data-free response shape), cockpit/src/tests/production-auth.test.ts (new).",
+  "dependencies": ["036"],
+  "outOfScope": "Per-user identity or accounts — a single shared credential is the accepted v1 per ADR-AH-003's stated risk. Per-user sessions with login/logout UI (can be added later without re-architecting). The agent project-key auth logic itself (story 036). Vercel Advanced Deployment Protection add-on ($150/mo — explicitly declined by the user).",
+  "verificationPlan": [
+    {
+      "command": "curl -s -o /dev/null -w '%{http_code}' https://<production-url>/",
+      "checks": "Returns 302 or 401 — the root route is not accessible unauthenticated."
+    },
+    {
+      "command": "curl -s -o /dev/null -w '%{http_code}' https://<production-url>/api/health",
+      "checks": "Returns 200 — the health endpoint is exempt from the middleware."
+    },
+    {
+      "command": "curl -s https://<production-url>/api/health | python3 -c \"import sys,json; d=json.load(sys.stdin); assert 'stories' not in d and 'title' not in d and 'adrs' not in d, 'PM data leaked'; print('PASS — no PM data in health response')\"",
+      "checks": "Prints 'PASS — no PM data in health response' — the health endpoint body is data-free."
+    },
+    {
+      "command": "npm test --prefix cockpit -- --reporter=verbose 2>&1 | grep -E 'production-auth|cockpit-auth|PASS|FAIL'",
+      "checks": "All production-auth test cases show PASS."
+    },
+    {
+      "command": "grep -rn 'COCKPIT_PASSWORD\\|COCKPIT_AUTH_SECRET' cockpit/src/ | grep -v '\\.env'",
+      "checks": "All matches show the var NAME being read from process.env (e.g., process.env.COCKPIT_PASSWORD) — no hardcoded value strings."
+    }
+  ],
+  "revisionLog": []
+}

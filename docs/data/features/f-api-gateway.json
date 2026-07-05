@@ -3,7 +3,7 @@
   "name": "Vercel API Gateway",
   "branch": "feat/api-gateway",
   "phase": "Scoping",
-  "goal": "Implement the single validating API gateway (TanStack Start server routes) that is the sole DB client: project-key auth, application-layer project_id scoping, Zod-validated entity writes, optimistic concurrency, audit log, and rate limiting — including the required tenant-isolation CI test.",
-  "adrRefs": ["ADR-AH-002"],
+  "goal": "Implement the single validating API gateway (TanStack Start server routes) that is the sole DB client: project-key auth, application-layer project_id scoping, Zod-validated entity writes, optimistic concurrency, audit log, and rate limiting — plus the app-level auth middleware that gates the production cockpit alias for human users — including the required tenant-isolation CI test.",
+  "adrRefs": ["ADR-AH-002", "ADR-AH-003"],
   "order": 8
 }
