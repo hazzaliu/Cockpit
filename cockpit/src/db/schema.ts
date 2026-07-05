@@ -10,7 +10,7 @@
  * Table creation order respects: projects first (foundational), then all referencing tables.
  */
 
-import { integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { bigserial, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 // ─── Shared column factories ────────────────────────────────────────────────
 
@@ -103,3 +103,22 @@ export const git_states = pgTable(
   },
   (table) => [primaryKey({ columns: [table.project_id, table.id] })],
 );
+
+// ─── audit_log ───────────────────────────────────────────────────────────────
+// Append-only. Populated exclusively by the record_entity_audit() trigger on
+// each of the 7 entity tables (ADR-AH-002 §6). No FK to entity tables — rows
+// must survive entity deletion. No triggers on this table (AC4).
+
+export const audit_log = pgTable("audit_log", {
+  id: bigserial("id", { mode: "bigint" }).primaryKey(),
+  entity_type: text("entity_type").notNull(),
+  entity_id: text("entity_id").notNull(),
+  project_id: text("project_id").notNull(),
+  actor: text("actor"),
+  operation: text("operation").notNull(),
+  before_body: jsonb("before_body"),
+  after_body: jsonb("after_body"),
+  recorded_at: timestamp("recorded_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
