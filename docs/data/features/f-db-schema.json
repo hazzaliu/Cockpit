@@ -2,7 +2,7 @@
   "id": "f-db-schema",
   "name": "Neon Schema & DB Guarantees",
   "branch": "feat/db-schema",
-  "phase": "In Progress",
+  "phase": "Done",
   "goal": "Establish the Neon Postgres schema — per-entity spine+JSONB tables, versioned Drizzle migrations, an append-only audit_log trigger, and a DB-enforced ADR-immutability trigger — so every downstream feature builds on a reliable, validated data foundation.",
   "adrRefs": ["ADR-AH-002"],
   "order": 7

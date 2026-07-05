@@ -3,9 +3,9 @@
   "featureId": "f-db-schema",
   "title": "ADR-immutability BEFORE UPDATE trigger on adrs table",
   "owner": "dba",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 5 ACs verified including independent re-test of 2 permitted + 4 forbidden mutations; body.title and body.options changes correctly blocked; trigger has no SECURITY DEFINER bypass.",
   "adrRefs": ["ADR-AH-002"],
   "epicSource": "ADR-AH-002 §5 + Risk 6",
   "userStory": "As a coordinator, I want the DB to hard-enforce immutability on Accepted ADR rows — permitting only the explicitly allowlisted changes and denying everything else with a clear exception — so that convention-only immutability is replaced by a guarantee that holds even if an agent bypasses the API.",
@@ -85,5 +85,54 @@
       "test": "PASS — vitest run → 3 test files, 19 tests, all PASS"
     }
   },
-  "revisionLog": []
+  "revisionLog": [],
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "perAc": [
+      {
+        "ac": "AC1 — enforce_adr_immutability BEFORE UPDATE trigger exists on adrs",
+        "evidence": "ran information_schema.triggers query for event_object_table='adrs' and trigger_name='enforce_adr_immutability' → 1 row: enforce_adr_immutability BEFORE UPDATE. Confirmed via pg_trigger join to pg_proc as well."
+      },
+      {
+        "ac": "AC2 — updating body.decision on an Accepted ADR raises exception",
+        "evidence": "ran UPDATE adrs set body = body || '{\"decision\":\"tampered\"}' where project_id='_qa_test' id='ADR-QA-035' status='Accepted' → exception: 'ADR immutability violation: only the reconciliation key may change in body on an Accepted ADR row; all other body paths are immutable (docs/specs/adr-immutability-allowlist.md §4 items #3–#9, §5)'"
+      },
+      {
+        "ac": "AC3 — each permitted change from allowlist succeeds: (a) status Accepted→Superseded, (b) set top-level supersededBy, (c) set reconciliation.supersededBy, (d) append reconciliation.drift",
+        "evidence": "(a) UPDATE set status='Superseded' → status confirmed Superseded. (b) UPDATE set superseded_by='ADR-QA-SUPER' (NULL→non-null) → superseded_by confirmed 'ADR-QA-SUPER'. (c) jsonb_set body '{reconciliation,supersededBy}' → reconciliation.supersededBy confirmed 'ADR-QA-SUPER'. (d) append drift entry → drift array length confirmed 2 (original + appended). All four permitted operations succeeded without exception."
+      },
+      {
+        "ac": "AC4 — trigger SQL contains allowlist source comment and lists all 9 items explicitly",
+        "evidence": "ran `grep -n 'adr-immutability-allowlist' cockpit/drizzle/*.sql` → 11 matches in 0002_serious_the_renegades.sql; trigger SQL read: comment '-- allowlist source: docs/specs/adr-immutability-allowlist.md' at line 9; all 9 allowlist items enumerated in comments (Items #1–#9) with full descriptions, not paraphrase"
+      },
+      {
+        "ac": "AC5 — delivered via numbered migration file",
+        "evidence": "`ls cockpit/drizzle/*.sql | sort | tail -1` → cockpit/drizzle/0002_serious_the_renegades.sql; migration read: ALTER TABLE adrs ADD COLUMN superseded_by text + CREATE OR REPLACE FUNCTION enforce_adr_immutability() + CREATE TRIGGER enforce_adr_immutability BEFORE UPDATE ON adrs"
+      }
+    ],
+    "commandsRun": [
+      "information_schema.triggers query for enforce_adr_immutability on adrs → PASS — 1 row BEFORE UPDATE",
+      "UPDATE body.decision on Accepted ADR → PASS — exception raised",
+      "UPDATE body.title on Accepted ADR → PASS — exception raised (adversarial: not just body.decision)",
+      "UPDATE body.options on Accepted ADR → PASS — exception raised (adversarial: options array change caught)",
+      "UPDATE status Accepted→Proposed → PASS — exception raised (item #1 violation)",
+      "UPDATE status Accepted→Superseded → PASS — permitted",
+      "UPDATE superseded_by NULL→'ADR-QA-SUPER' → PASS — permitted",
+      "UPDATE superseded_by overwrite (set-once violation) → PASS — exception raised",
+      "UPDATE reconciliation.supersededBy set → PASS — permitted",
+      "UPDATE reconciliation.drift append → PASS — drift length=2",
+      "UPDATE reconciliation.drift remove (empty array) → PASS — exception raised",
+      "UPDATE reconciliation.refinedBy append → PASS — refinedBy length=2",
+      "grep -n 'adr-immutability-allowlist' cockpit/drizzle/*.sql → PASS — 11 matches",
+      "pg_trigger security_definer check → PASS — prosecdef=false",
+      "adrs.superseded_by FK constraint check → PASS — no FK (infrastructure ahead of use)",
+      "Cleanup: remaining _qa_test adrs rows=0 → PASS",
+      "vitest run → PASS — 19/19 tests"
+    ],
+    "securityAndMigrationGates": "Secrets scan: PASS — no credentials, tokens, or hardcoded connection strings in any committed file. drizzle.config.ts reads NEON_DATABASE_URL from process.env. Migration check: PASS — schema changes in versioned migration 0002_serious_the_renegades.sql; trigger SQL hand-authored. DB credentials pulled via vercel env pull into scratchpad temp file (gitignored), deleted immediately after verification; no secret values appear in any output or this report.",
+    "riskNotes": "(Security Auditor) enforce_adr_immutability trigger function has prosecdef=false — it runs as the invoking user, not as a privileged definer. This is correct behavior: the trigger fires for ALL sessions regardless of which role issues the UPDATE, with no role-based bypass path. (Integration Skeptic) adrs.superseded_by spine column has no FK constraint to adrs.id — correctly infrastructure-ahead-of-use. No consumer exists until stories 036–038 (API gateway). (Test Auditor) No automated CI test coverage exists for this trigger. Story 044 is the planned test story and has NOT yet been executed. This is the expected state per story sequence, but the trigger currently ships with only manual verification. Any future regression requires re-running the manual test matrix or implementing story 044.",
+    "recommendedFollowUps": "Story 044 (CI test for immutability trigger) is the planned owner of automated regression coverage. When 044 is authored, verify that the test matrix covers body.title and body.options forbidden mutations (not just body.decision), as those are the cases most likely to be omitted. The Superseded-row bypass path (trigger early-exits for OLD.status != 'Accepted') should also have a negative test case in 044: confirm a Superseded row CAN be reset to Accepted via direct DB write (trigger skips), and consider whether that backdoor is acceptable or if an API-layer control is needed.",
+    "fixRequests": []
+  }
 }

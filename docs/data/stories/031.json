@@ -3,9 +3,9 @@
   "featureId": "f-db-schema",
   "title": "SPIKE: produce the complete ADR-immutability allowlist (reconcile two supersededBy locations)",
   "owner": "dba",
-  "status": "In Review",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 5 ACs verified; spec file present with 35 table rows, 31 supersededBy mentions, explicit deny-all, and all reconciliation sub-fields enumerated.",
   "adrRefs": ["ADR-AH-002"],
   "epicSource": "ADR-AH-002 §5 + consequences follow-on (viii)",
   "userStory": "As a dba, I want a complete, authoritative list of every permitted update type on an Accepted ADR row — with the two supersededBy locations explicitly reconciled — so that the immutability trigger (story 035) and its CI test (story 044) are authored against a precise spec rather than a two-item paraphrase.",
@@ -65,5 +65,42 @@
       "AC5": "grep -c 'refinedBy\\|masterSpecEdits\\|drift' docs/specs/adr-immutability-allowlist.md → 13 (>= 3 required)"
     }
   },
-  "revisionLog": []
+  "revisionLog": [],
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "perAc": [
+      {
+        "ac": "AC1 — spec file exists",
+        "evidence": "ran `ls docs/specs/adr-immutability-allowlist.md` → exit 0; file confirmed at that path"
+      },
+      {
+        "ac": "AC2 — ≥4 table rows with pipe separators",
+        "evidence": "ran `grep -c '|' docs/specs/adr-immutability-allowlist.md` → 35 (≥4 required); file read: §4 contains 9 allowlist table rows plus §2 schema tables and §3 reconciliation tables"
+      },
+      {
+        "ac": "AC3 — ≥2 supersededBy mentions (both locations reconciled)",
+        "evidence": "ran `grep -c 'supersededBy' docs/specs/adr-immutability-allowlist.md` → 31 (≥2 required); §3 explicitly reconciles top-level spine column vs reconciliation.supersededBy with authoritative assignment to spine column"
+      },
+      {
+        "ac": "AC4 — deny-all statement present",
+        "evidence": "ran `grep -i 'denied|everything else|all other' docs/specs/adr-immutability-allowlist.md` → multiple matches; §5 contains 'Everything not listed in §4 is denied. All other updates to an Accepted ADR row are refused by the trigger.'"
+      },
+      {
+        "ac": "AC5 — every reconciliation sub-field (refinedBy, masterSpecEdits, drift) explicitly addressed",
+        "evidence": "ran `grep -c 'refinedBy|masterSpecEdits|drift' docs/specs/adr-immutability-allowlist.md` → 13 (≥3 required); file read: §4 items #4, #5, #8 explicitly enumerate these fields with permitted/denied operations"
+      }
+    ],
+    "commandsRun": [
+      "ls docs/specs/adr-immutability-allowlist.md → PASS — exit 0",
+      "grep -c '|' docs/specs/adr-immutability-allowlist.md → PASS — 35",
+      "grep -c 'supersededBy' docs/specs/adr-immutability-allowlist.md → PASS — 31",
+      "grep -i 'denied|everything else|all other' docs/specs/adr-immutability-allowlist.md → PASS — multiple matches",
+      "grep -c 'refinedBy|masterSpecEdits|drift' docs/specs/adr-immutability-allowlist.md → PASS — 13"
+    ],
+    "securityAndMigrationGates": "Secrets scan: PASS — no credentials in diff. Migration check: N/A (pure documentation spike, no schema changes).",
+    "riskNotes": "None. Pure markdown deliverable; no app code or schema changes.",
+    "recommendedFollowUps": "None beyond the already-planned story 044 (CI test authored from this spec's §7).",
+    "fixRequests": []
+  }
 }
