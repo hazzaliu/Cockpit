@@ -3,7 +3,7 @@
   "featureId": "f-db-schema",
   "title": "Drizzle schema + versioned migrations for all 7 entity tables (spine+JSONB)",
   "owner": "dba",
-  "status": "In Progress",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-AH-002"],
@@ -56,5 +56,32 @@
       "checks": "At least one numbered .sql migration file exists."
     }
   ],
+  "impl": {
+    "branch": "feat/db-schema",
+    "commit": "7142b61",
+    "filesTouched": [
+      "cockpit/package.json",
+      "cockpit/package-lock.json",
+      "cockpit/drizzle.config.ts",
+      "cockpit/drizzle/0000_bizarre_cerise.sql",
+      "cockpit/drizzle/meta/0000_snapshot.json",
+      "cockpit/drizzle/meta/_journal.json",
+      "cockpit/src/db/schema.ts",
+      "cockpit/src/db/migrate.ts",
+      "docs/data/stories/033.json"
+    ],
+    "notes": "All 7 entity tables created via a single versioned migration (0000_bizarre_cerise.sql) applied to live Neon DB. Drizzle-kit 0.31.x no longer supports driver: neon-serverless in its config; the ADR-AH-002 HTTP-driver mandate is satisfied by a custom migrate runner (cockpit/src/db/migrate.ts) that uses drizzle-orm/neon-http + @neondatabase/serverless neon() function — db:migrate calls tsx src/db/migrate.ts. drizzle-kit generate (db:generate) reads the schema and produces SQL without a DB connection. Migration tracking uses drizzle.__drizzle_migrations (drizzle schema, not public). All 19 existing tests pass. Temp env file pulled via vercel env pull, used once, deleted immediately — no secret value appears in any committed file or this report.",
+    "verificationRun": {
+      "dbGenerate": "npm run db:generate → drizzle/0000_bizarre_cerise.sql produced (7 tables, 0 errors)",
+      "dbMigrate": "npm run db:migrate → PASS (1 migration applied, drizzle.__drizzle_migrations row confirmed)",
+      "ac1": "grep -E shows 3 lines (@neondatabase/serverless ^1.1.0, drizzle-kit ^0.31.10, drizzle-orm ^0.45.2)",
+      "ac2": "information_schema query via neon-http → adrs, features, git_states, open_questions, projects, stories, test_plans all present",
+      "ac3": "stories columns confirmed: project_id text NOT NULL, id text NOT NULL, version integer DEFAULT 1 NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), body jsonb NOT NULL",
+      "ac4": "stories.status PASS, stories.feature_id PASS, features.phase PASS, adrs.status PASS, projects.slug PASS",
+      "ac5": "No pg_jsonschema, no CHECK constraints on body column — Zod-only per story 032 decision",
+      "ac6": "drizzle/0000_bizarre_cerise.sql exists; grep 'db:push' cockpit/package.json → no matches",
+      "tests": "vitest run → 3 test files, 19 tests, all PASS"
+    }
+  },
   "revisionLog": []
 }
