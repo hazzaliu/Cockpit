@@ -3,7 +3,7 @@
   "featureId": "f-db-schema",
   "title": "SPIKE: choose JSONB validation approach — pg_jsonschema CHECK or API-layer Zod only",
   "owner": "dba",
-  "status": "In Progress",
+  "status": "In Review",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-AH-002"],
@@ -44,5 +44,15 @@
       "checks": "Returns ≥ 1 match — the mechanism is identified."
     }
   ],
+  "impl": {
+    "branch": "feat/db-schema",
+    "commit": "d0d8a99",
+    "filesTouched": [
+      "docs/specs/jsonb-validation-approach.md",
+      "docs/data/stories/032.json"
+    ],
+    "notes": "pg_jsonschema confirmed available on the Neon free plan (version 0.3.3) via live DB query through the Neon HTTP SQL API. Decision: API-layer Zod validation only — no pg_jsonschema CHECK constraint in story 033 migrations. DB access path: vercel env pull → Neon serverless HTTP API; temp env file deleted after query; no secrets appear anywhere. Both options are compatible with the @neondatabase/serverless HTTP driver.",
+    "verificationRun": "ls docs/specs/jsonb-validation-approach.md → PASS; grep -i 'chosen|decision|approach' → 7 matches; grep -i 'stateless|HTTP driver|serverless' → 9 matches; grep -i 'pg_jsonschema|zod only|trigger' → 13 matches"
+  },
   "revisionLog": []
 }
