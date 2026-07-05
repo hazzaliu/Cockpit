@@ -17,12 +17,12 @@ VALUES are never OK.
 |---|------|--------|-------|
 | 1 | Vercel Auth enabled | DONE | SSO deployment protection enabled via `vercel project protection enable bmad-cockpit --sso`. Setting: `prod_deployment_urls_and_all_previews`. All deployments (production + previews) require an active Vercel session. Unauthenticated requests receive HTTP 302 to Vercel login. |
 | 2 | Ignored Build Step value | DONE | Configured via Vercel API PATCH: `commandForIgnoringBuildStep = "git diff HEAD^ HEAD --quiet -- cockpit/"`. Exits 0 to skip build when no cockpit/ files changed; exits 1 to trigger build when cockpit/ files changed. Visible in Vercel dashboard → bmad-cockpit → Settings → Git. |
-| 3 | Protection Bypass for Automation secret set | DONE | Enabled via `vercel project protection enable bmad-cockpit --protection-bypass`. A bypass secret was auto-generated and stored in the Vercel project's `protectionBypass` settings. The secret VALUE is stored in Vercel — verify the bypass key name in the dashboard under Settings → Deployment Protection → Protection Bypass for Automation. Do NOT print the secret value here or anywhere. |
+| 3 | Protection Bypass for Automation secret set | DONE + ROTATED | Enabled via `vercel project protection enable bmad-cockpit --protection-bypass`. A bypass secret was auto-generated in Vercel's `protectionBypass` settings. **Rotation confirmed 2026-07-05** by the user in Vercel dashboard (Settings → Deployment Protection → Protection Bypass for Automation → generate new secret) after the initial value was briefly visible in shell output during setup. The current secret VALUE is held in Vercel only — do NOT print it here or anywhere. Use the rotated value for health-check curl calls in story 030. |
 | 4 | Neon Marketplace integration installed | DONE | Provisioned via `vercel integration add neon --plan free_v3 --no-env-pull -m region=iad1 -m auth=false`. Resource `neon-canary-magnet` connected to `bmad-cockpit`. Integration installation: `icfg_LHYIl3bpPqLoqTazlvuW0iiJ`. Env vars auto-provisioned with `NEON_` prefix. |
 | 5 | Neon autosuspend enabled | DONE (by plan) | The free_v3 Neon plan enforces scale-to-zero (autosuspend) after 5 minutes of idle. This is non-configurable on the free plan and is active by default. Cold start ~500ms–1.2s per ADR-AH-002 costCapacity. Manual verification: Neon Console → Project → Compute → check "Scale to zero" is active. |
-| 6 | Neon branch auto-delete enabled | MANUAL REQUIRED | The Neon "auto-delete obsolete preview branches" setting must be enabled in the Neon Console: open the Neon Console from Vercel dashboard (Storage tab → Open in Neon Console) → Project Settings → Integrations → Vercel → enable "Auto-delete obsolete branches". Per ADR-AH-002 costCapacity: branches do NOT auto-prune on PR close unless this is on. |
-| 7 | Neon spend alert set | MANUAL REQUIRED | Neon free_v3 plan has no billable compute (it is free). If/when upgraded to a paid plan, set a spend alert in the Neon Console (Project → Usage → Billing alerts). The `vercel integration resource create-threshold neon-canary-magnet` CLI command can also set a threshold once a billable plan is active. |
-| 8 | Vercel spend limit set | MANUAL REQUIRED | Vercel Pro account (already active). Set a monthly spend limit of ~$25 with an 80% alert in the Vercel dashboard: Settings → Billing → Spend Management. This is a team-level billing setting (out of automated scope per story 029 outOfScope). The dashboard path is: vercel.com → YarnMeister team → Settings → Billing → Spend Management. |
+| 6 | Neon preview-deployment DB branching | DISABLED (correct v1 state) | **The legacy "Auto-delete obsolete branches" setting does NOT exist for Marketplace-native Neon resources** — it is a legacy Vercel-Neon integration UI path only and must not be searched for. For Marketplace-native resources, preview-deployment DB branching is opt-in and is currently DISABLED (the default). This is the correct v1 state: each Vercel preview deploy shares the main Neon branch rather than getting its own DB branch. Human-verifiable: Vercel dashboard → Storage → neon-canary-magnet → Connect Project → Advanced Options → Deployments Configuration → confirm preview branching is not enabled. **Rule**: if preview branch DB branching is ever enabled in a future change, an explicit cleanup mechanism (Vercel deployment retention policy or API-based PR-close branch deletion) MUST ship in that same change — not deferred. |
+| 7 | Neon spend alert set | N/A (free_v3 plan) | The free_v3 Neon plan enforces a **hard quota stop** — no overage billing is possible because compute simply pauses when the free allotment is exhausted. No configurable spend alert exists for this plan tier, and none is needed: the plan's hard stop IS the cost guardrail. Recorded rationale: if/when upgraded to a paid plan, configure a spend alert in Neon Console (Project → Usage → Billing alerts) or via `vercel integration resource create-threshold neon-canary-magnet`. |
+| 8 | Vercel Spend Management | DONE (notifications-only, $50) | **User-confirmed 2026-07-05.** Vercel Spend Management is set to notifications-only at $50: alerts fire at 50%, 75%, and 100% of the $50 threshold; nothing pauses automatically. This is a user-owned billing toggle in YarnMeister team Settings → Billing → Spend Management and cannot be verified via CLI — user confirmation is accepted as evidence per revised AC5. |
 
 ---
 
@@ -41,12 +41,12 @@ contains no secret values. See story 029 AC6 for the exact command.
 
 ---
 
-## Items Requiring Manual Dashboard Steps
+## Human-Verifiable Items (Dashboard Only)
 
-The following items cannot be fully automated via CLI and require manual steps:
+The following items cannot be confirmed via CLI and require dashboard verification:
 
-- **Item 6 — Neon branch auto-delete**: Enable in Neon Console → Project Settings → Integrations → Vercel.
-- **Item 7 — Neon spend alert**: Not applicable on the free plan; configure if/when upgraded.
-- **Item 8 — Vercel spend limit**: Configure in Vercel dashboard → Settings → Billing → Spend Management.
+- **Item 6 — Neon preview-deployment DB branching DISABLED**: Verify in Vercel dashboard → Storage → neon-canary-magnet → Connect Project → Advanced Options → Deployments Configuration → confirm preview branching is not enabled.
+- **Item 7 — Neon spend alert N/A**: Confirmed by plan — free_v3 hard quota stop is the guardrail. No action required on free_v3; revisit on paid plan upgrade.
+- **Item 8 — Vercel Spend Management**: User-confirmed at $50 notifications-only. No further action required.
 
-These three items are tracked in story 029 and should be verified by the coordinator before the feature is marked Done.
+All eight checklist items are now resolved per revised AC5 (story 029 revision 2, 2026-07-05).
