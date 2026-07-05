@@ -15,6 +15,13 @@
       "when": 1783255708055,
       "tag": "0001_safe_pepper_potts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783292144506,
+      "tag": "0002_serious_the_renegades",
+      "breakpoints": true
     }
   ]
 }

@@ -3,7 +3,7 @@
   "featureId": "f-db-schema",
   "title": "ADR-immutability BEFORE UPDATE trigger on adrs table",
   "owner": "dba",
-  "status": "Draft",
+  "status": "In Progress",
   "qa": "none",
   "qaNote": "—",
   "adrRefs": ["ADR-AH-002"],

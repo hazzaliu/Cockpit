@@ -70,6 +70,13 @@ export const adrs = pgTable(
     ...spineBase,
     /** Filter/join target: Proposed | Accepted | Superseded. */
     status: text("status"),
+    /**
+     * Authoritative forward pointer to the superseding ADR id (story 035).
+     * Set-once: NULL until supersession, then set to the superseding ADR id.
+     * Relational spine column per adr-immutability-allowlist.md §2 (allowlist item #2).
+     * Mirrors body.supersededBy (JSONB) but queryable without extraction.
+     */
+    superseded_by: text("superseded_by"),
   },
   (table) => [primaryKey({ columns: [table.project_id, table.id] })],
 );
