@@ -3,9 +3,9 @@
   "featureId": "f-db-schema",
   "title": "SPIKE: choose JSONB validation approach — pg_jsonschema CHECK or API-layer Zod only",
   "owner": "dba",
-  "status": "Draft",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 4 ACs verified; pg_jsonschema availability documented, Zod-only decision stated with one-sentence rationale, HTTP driver compatibility confirmed.",
   "adrRefs": ["ADR-AH-002"],
   "epicSource": "ADR-AH-002 consequences follow-on (vi)",
   "userStory": "As a dba, I want a written decision on whether to enforce JSONB shape at the DB layer via a pg_jsonschema CHECK constraint or to rely on API-layer Zod validation alone, so that the entity table migrations (story 033) implement the correct approach with no ambiguity.",
@@ -44,5 +44,47 @@
       "checks": "Returns ≥ 1 match — the mechanism is identified."
     }
   ],
-  "revisionLog": []
+  "impl": {
+    "branch": "feat/db-schema",
+    "commit": "d0d8a99",
+    "filesTouched": [
+      "docs/specs/jsonb-validation-approach.md",
+      "docs/data/stories/032.json"
+    ],
+    "notes": "pg_jsonschema confirmed available on the Neon free plan (version 0.3.3) via live DB query through the Neon HTTP SQL API. Decision: API-layer Zod validation only — no pg_jsonschema CHECK constraint in story 033 migrations. DB access path: vercel env pull → Neon serverless HTTP API; temp env file deleted after query; no secrets appear anywhere. Both options are compatible with the @neondatabase/serverless HTTP driver.",
+    "verificationRun": "ls docs/specs/jsonb-validation-approach.md → PASS; grep -i 'chosen|decision|approach' → 7 matches; grep -i 'stateless|HTTP driver|serverless' → 9 matches; grep -i 'pg_jsonschema|zod only|trigger' → 13 matches"
+  },
+  "revisionLog": [],
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "perAc": [
+      {
+        "ac": "AC1 — spec file exists",
+        "evidence": "ran `ls docs/specs/jsonb-validation-approach.md` → exit 0; file confirmed at that path"
+      },
+      {
+        "ac": "AC2 — pg_jsonschema availability query result documented",
+        "evidence": "file read: §2 documents `select name, default_version from pg_available_extensions where name = 'pg_jsonschema'` result showing pg_jsonschema version 0.3.3 available; states rowCount:1 and plan (free_v3)"
+      },
+      {
+        "ac": "AC3 — single chosen approach with one-sentence rationale",
+        "evidence": "ran `grep -i 'chosen|decision|approach' docs/specs/jsonb-validation-approach.md` → 7 matches; §4 states 'Chosen approach: API-layer Zod validation only (Option B)' with explicit one-sentence rationale"
+      },
+      {
+        "ac": "AC4 — compatible with @neondatabase/serverless HTTP driver; 'stateless' or 'HTTP driver' or 'serverless' appears",
+        "evidence": "ran `grep -i 'stateless|HTTP driver|serverless' docs/specs/jsonb-validation-approach.md` → 9 matches; §5 explicitly confirms the Zod-only approach is 'fully compatible with the @neondatabase/serverless HTTP driver' and 'stateless and connection-independent'"
+      }
+    ],
+    "commandsRun": [
+      "ls docs/specs/jsonb-validation-approach.md → PASS — exit 0",
+      "grep -i 'chosen|decision|approach' docs/specs/jsonb-validation-approach.md → PASS — 7 matches",
+      "grep -i 'stateless|HTTP driver|serverless' docs/specs/jsonb-validation-approach.md → PASS — 9 matches",
+      "grep -i 'pg_jsonschema|zod only|trigger' docs/specs/jsonb-validation-approach.md → PASS — 13 matches"
+    ],
+    "securityAndMigrationGates": "Secrets scan: PASS — spec file documents that DB credentials were pulled via vercel env pull into a gitignored temp file deleted after query; no secret values in committed files. Migration check: N/A (pure documentation spike, no schema changes).",
+    "riskNotes": "None. Pure markdown deliverable. The decision not to use pg_jsonschema is explicitly noted as reversible if the writer surface expands.",
+    "recommendedFollowUps": "None for this story. The decision feeds story 033 directly.",
+    "fixRequests": []
+  }
 }

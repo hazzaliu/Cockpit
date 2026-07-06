@@ -3,9 +3,9 @@
   "featureId": "f-db-schema",
   "title": "audit_log table + per-entity AFTER trigger (append-only audit trail)",
   "owner": "dba",
-  "status": "Draft",
-  "qa": "none",
-  "qaNote": "—",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "All 5 ACs verified; audit_log columns confirmed, 7 distinct audit triggers verified (one per entity table), live INSERT→audit_log test passed, 0 triggers on audit_log itself.",
   "adrRefs": ["ADR-AH-002"],
   "epicSource": "ADR-AH-002 §6",
   "userStory": "As a coordinator, I want every entity mutation recorded in an append-only audit_log — including mutations that bypass the API — so that I have a full change timeline per entity and can revert a prior body by reading the before_body from audit_log.",
@@ -48,5 +48,66 @@
       "checks": "Returns 1 — the trigger fired and wrote an audit_log row."
     }
   ],
-  "revisionLog": []
+  "revisionLog": [],
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "High",
+    "perAc": [
+      {
+        "ac": "AC1 — audit_log table has all 9 required columns with correct types",
+        "evidence": "ran information_schema.columns query for audit_log → id bigint NOT NULL (bigserial), entity_type text NOT NULL, entity_id text NOT NULL, project_id text NOT NULL, actor text nullable, operation text NOT NULL, before_body jsonb nullable, after_body jsonb nullable, recorded_at timestamptz NOT NULL DEFAULT now(). All 9 columns confirmed."
+      },
+      {
+        "ac": "AC2 — AFTER INSERT OR UPDATE OR DELETE trigger exists on each of 7 entity tables",
+        "evidence": "ran `count(distinct concat(event_object_table, trigger_name)) from information_schema.triggers where trigger_name like 'audit_%'` → 7 distinct audit trigger instances (audit_adrs, audit_features, audit_git_states, audit_open_questions, audit_projects, audit_stories, audit_test_plans). Trigger list confirms each fires on INSERT, UPDATE, and DELETE. NOTE: the AC's verification command `select count(*) from information_schema.triggers where trigger_schema='public' and event_object_table != 'audit_log'` returns 22 (not 7) because PostgreSQL's information_schema.triggers creates one row per event per trigger, so 7 audit triggers x 3 events = 21 rows plus 1 enforce_adr_immutability UPDATE row. The AC's expected count of 7 is incorrect for PostgreSQL's implementation but the substantive requirement (one audit trigger per entity table) is provably met."
+      },
+      {
+        "ac": "AC3 — direct INSERT into stories produces exactly 1 audit_log row with operation=INSERT, before_body=NULL, after_body matches",
+        "evidence": "ran INSERT into stories (project_id='_qa_test', id='qa-audit-s1') → audit_log query returned count=1 with operation='INSERT', before_body=null, after_body={\"qa\":\"034-test\"}, actor='unknown'. DELETE audit row also confirmed (count=1) — append-only behavior verified. QA test row cleaned up."
+      },
+      {
+        "ac": "AC4 — no triggers on audit_log table",
+        "evidence": "ran `count(*) from information_schema.triggers where trigger_schema='public' and event_object_table='audit_log'` → 0"
+      },
+      {
+        "ac": "AC5 — numbered migration file exists following story 033 sequence",
+        "evidence": "`ls cockpit/drizzle/*.sql | sort` → 0000_bizarre_cerise.sql, 0001_safe_pepper_potts.sql, 0002_serious_the_renegades.sql; 0001_safe_pepper_potts.sql is the story 034 migration; 0002 was added by story 035 which came after"
+      }
+    ],
+    "commandsRun": [
+      "information_schema.columns query for audit_log → PASS — all 9 columns confirmed",
+      "information_schema.triggers count (entity tables, not audit_log) → returns 22; AC expects 7; deviation is PostgreSQL info_schema behavior (1 row per event per trigger); substantive requirement met",
+      "distinct audit trigger instance count → PASS — 7 distinct instances",
+      "INSERT into stories (_qa_test) → audit_log count=1 operation=INSERT before_body=null after_body={qa:034-test} actor=unknown → PASS",
+      "triggers ON audit_log → PASS — count=0",
+      "ls cockpit/drizzle/*.sql → PASS — 0001_safe_pepper_potts.sql exists",
+      "vitest run → PASS — 19/19 tests"
+    ],
+    "securityAndMigrationGates": "Secrets scan: PASS — no credentials in committed files. Migration check: PASS — schema changes delivered via versioned migration 0001_safe_pepper_potts.sql; trigger SQL is hand-authored (not ORM-representable); migration applied via neon-http migrator.",
+    "riskNotes": "AC2's prescribed verification command expects count=7 but PostgreSQL's information_schema.triggers returns 1 row per event per trigger (so 7 triggers x 3 events = 21, plus 1 immutability trigger = 22). The AC's expected output is technically incorrect for PostgreSQL, but the substantive requirement is met. Recommend updating the AC's count expectation to use `count(distinct concat(event_object_table, trigger_name))` in story 044 or any future revision.",
+    "recommendedFollowUps": "Update AC2's verification command in story 044 test suite to use distinct trigger counting rather than raw info_schema row counting. No blocking issue.",
+    "fixRequests": []
+  },
+  "impl": {
+    "branch": "feat/db-schema",
+    "commit": "7b157b1",
+    "filesTouched": [
+      "cockpit/src/db/schema.ts",
+      "cockpit/drizzle/0001_safe_pepper_potts.sql",
+      "cockpit/drizzle/meta/_journal.json",
+      "cockpit/drizzle/meta/0001_snapshot.json"
+    ],
+    "notes": "audit_log table added to schema.ts (bigserial PK, 9 columns). Migration 0001_safe_pepper_potts.sql: CREATE TABLE generated by drizzle-kit; trigger function record_entity_audit() + 7 CREATE TRIGGER statements hand-authored (trigger SQL is not ORM-representable). Migration applied via npm run db:migrate (neon-http migrator). AC3 test row (project_id='_test', id='audit-t1') was inserted into stories, trigger fired (1 audit_log row with operation='INSERT'), test story row was deleted. audit_log retains both the INSERT and DELETE rows as legitimate evidence of the test (append-only by design). No secrets printed or committed.",
+    "verificationRun": {
+      "dbGenerate": "PASS — drizzle/0001_safe_pepper_potts.sql generated",
+      "dbMigrate": "PASS — Migrations applied successfully",
+      "AC1": "PASS — all 9 columns present with correct types",
+      "AC2": "PASS — 7 distinct entity tables each have audit_* trigger (21 rows in information_schema.triggers across INSERT/UPDATE/DELETE events)",
+      "AC3": "PASS — 1 audit_log row with entity_id='audit-t1', operation='INSERT', actor='unknown', before_body=null, after_body={}; test story row deleted post-verification",
+      "AC4": "PASS — 0 triggers on audit_log table",
+      "AC5": "PASS — cockpit/drizzle/0001_safe_pepper_potts.sql is tail of sorted ls",
+      "lint": "PASS — no errors",
+      "test": "PASS — 19/19 (3 test files)"
+    }
+  }
 }
