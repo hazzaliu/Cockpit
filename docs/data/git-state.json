@@ -1,32 +1,48 @@
 {
-  "generatedAt": "2026-07-05T11:55:46.787Z",
+  "generatedAt": "2026-07-06T21:49:53.177Z",
   "fetchOk": true,
   "localBranches": [
     {
-      "name": "feat/db-schema",
+      "name": "feat/api-gateway",
       "current": false,
       "ahead": 0,
       "behind": 0,
-      "lastCommit": "docs(story-032): mark In Review with impl block",
+      "lastCommit": "docs: refresh git-state.json after merge + feat/db-schema deployment (cycle boundary)",
       "when": "2 minutes ago",
       "merged": false
+    },
+    {
+      "name": "feat/db-schema",
+      "current": false,
+      "ahead": 1,
+      "behind": 0,
+      "lastCommit": "test(qa): approve all 5 f-db-schema stories; mark feature Done",
+      "when": "23 hours ago",
+      "merged": true
     },
     {
       "name": "main",
       "current": true,
       "ahead": 0,
       "behind": 0,
-      "lastCommit": "docs: refresh git-state.json after merge + feat/db-plane-poc deletion (cycle boundary)",
-      "when": "3 hours ago",
+      "lastCommit": "Merge branch 'feat/db-schema' into main (stories 031-035 Approved; feature f-db-schema Done)",
+      "when": "7 minutes ago",
       "merged": false
     }
   ],
-  "remoteBranches": [],
+  "remoteBranches": [
+    {
+      "name": "origin/feat/db-schema",
+      "lastCommit": "docs(story-035): mark In Review with full impl block",
+      "when": "23 hours ago",
+      "merged": true
+    }
+  ],
   "worktreeIssues": [
     {
       "kind": "uncommitted",
       "label": "Uncommitted changes on main",
-      "detail": "10 file(s) modified or untracked — commit or stash before release operations."
+      "detail": "9 file(s) modified or untracked — commit or stash before release operations."
     }
   ]
 }
