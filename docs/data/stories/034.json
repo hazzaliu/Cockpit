@@ -1,0 +1,90 @@
+{
+  "id": "034",
+  "featureId": "f-cockpit-portability",
+  "title": "Per-project git state: snapshot per repo, live compare per registered root",
+  "owner": "developer",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Per-project snapshots + live compare verified with a second real git repo",
+  "adrRefs": [
+    "ADR-013",
+    "ADR-005"
+  ],
+  "epicSource": "ADR-013",
+  "userStory": "As a user viewing any project in the cockpit, I want the Overview's branches, worktree issues, and staleness banner to describe THAT project's repo, so git health is trustworthy across all projects, not just the companion.",
+  "acceptanceCriteria": [
+    {
+      "text": "The loader reads docs/data/git-state.json from each registered root; loaded data carries git state per project (existing GitStateSchema per file, no migration of the companion's snapshot)."
+    },
+    {
+      "text": "Live git metadata is computed per registered root that is a git checkout; non-checkouts contribute null and produce no false staleness."
+    },
+    {
+      "text": "Overview branch panels, the stale banner, and the Needs-attention git flag are scoped to the selected project."
+    },
+    {
+      "text": "Preflight's git-fresh check accepts --project <id> (default: companion) and compares that project's snapshot to its own live repo."
+    },
+    {
+      "text": "cockpit-git-state SKILL.md and release.md Hard Rule 11c say the snapshot is written in the repo being released; the 'No git snapshot' flag (not an error) shows for projects that haven't written one yet."
+    }
+  ],
+  "technicalNotes": "CockpitData.gitState becomes Record<projectId, GitState | null> with live metadata alongside (same keying); keep a companion-compat accessor during the change to limit diff size. liveGitMeta already takes a root path — loop the registry. Resolves the ADR-005 phase-2 deferral; note that in ADR-005's reconciliation at phase end.",
+  "dependencies": [],
+  "outOfScope": "Remote/CI git state; cross-repo branch comparison; changing GitStateSchema itself.",
+  "verificationPlan": [
+    {
+      "command": "Temp second project as a real git checkout with its own git-state.json; switch projects in the cockpit",
+      "checks": "Each project shows its own branches; staleness computed per repo; preflight --project targets the right root."
+    }
+  ],
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-hardening",
+    "commit": "cfa1954",
+    "filesTouched": [
+      "cockpit/src/data/load-fs.ts (gitStates per project, companionProjectId, registeredRoots())",
+      "cockpit/src/server/load-data.ts (liveByProject per registered root)",
+      "cockpit/src/data/data-context.tsx (+gitStates, liveByProject)",
+      "cockpit/src/routes/index.tsx (panels/banner scoped to selected project)",
+      "cockpit/scripts/preflight.ts (git-fresh reads the target repo's own snapshot)",
+      "agents/release.md HR11c + skills/cockpit-git-state (per-repo wording)"
+    ],
+    "notes": [
+      "gitState (companion) kept as compat accessor = gitStates[companionProjectId].",
+      "Non-checkout roots contribute null live meta — no false staleness.",
+      "Schema/refs preflight checks always run over the full multi-project dataset from the companion base; ownership/git-fresh target the release repo."
+    ],
+    "verificationRun": [
+      "demo-x as a real git repo with its own snapshot: preflight --project demo-x → all four checks PASS while the companion's git-fresh correctly FAILs mid-cycle",
+      "Overview SSR: companion stale banner from its own snapshot"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "Loader reads git-state.json per registered root",
+        "evidence": "loadAllData returns gitStates keyed by projectId (demo-x's own snapshot loaded from its repo); companion compat accessor equals gitStates[companionProjectId]."
+      },
+      {
+        "ac": "Live git per root; non-checkouts contribute null",
+        "evidence": "loadCockpitData builds liveByProject via registeredRoots(); pre-git demo-x produced null (no false staleness), post-git-init produced real branch data."
+      },
+      {
+        "ac": "Overview panels/banner/git flag scoped to selected project",
+        "evidence": "index.tsx derives gitState/live from gitStates[projectId]/liveByProject[projectId]; SSR shows the companion's stale banner from its own snapshot."
+      },
+      {
+        "ac": "preflight --project targets that repo's snapshot vs its live git",
+        "evidence": "--project demo-x: git-fresh PASS against demo-x's own HEAD while the companion's run correctly FAILs mid-cycle."
+      },
+      {
+        "ac": "Docs updated; absent snapshot is a flag not an error",
+        "evidence": "HR11c 'in the repo you are releasing'; cockpit-git-state ADR-013 callout; gitStateStale(null) returns the 'No git snapshot' flag."
+      }
+    ],
+    "fixRequests": []
+  }
+}

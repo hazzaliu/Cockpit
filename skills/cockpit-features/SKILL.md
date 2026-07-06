@@ -27,6 +27,13 @@ sharding; the `phase` field then transitions as work progresses.
 
 ## Field & phase ownership
 
+> **Canonical ownership source:** `cockpit/src/data/ownership.ts` (the machine-readable
+> manifest, ADR-010). The table below is a human-readable mirror — when they disagree, the
+> manifest wins. After editing entity files, self-run the validator from `cockpit/`:
+> `npm run validate:ownership -- --base main --agent <your-role> --project <project-id>` (omit `--project` for the companion repo) — a nonzero exit means you
+> wrote outside your region; fix before handing off. Release re-runs the same check inside
+> `npm run preflight` as the merge gate.
+
 | Field | Owner | When |
 |---|---|---|
 | `id`, `name`, `branch`, `goal`, `adrRefs`, `order`, `phase` = `Scoping` | **pm** | Feature created at sharding |

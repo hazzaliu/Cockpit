@@ -1,0 +1,56 @@
+{
+  "id": "ADR-010",
+  "title": "Region ownership is enforced mechanically: manifest + validator, advisory and as a release hard gate",
+  "status": "Accepted",
+  "date": "2026-07-06",
+  "phase": "Workflow Hardening",
+  "context": "Region ownership (pm owns spec, implementing agent owns impl+status, qa owns verdict) and legal status transitions exist only as prose in the cockpit-* skills and agent Hard Rules. Nothing mechanical stops an agent from writing outside its region or performing an illegal transition; violations surface only if qa happens to eyeball the file. The workflow's biggest bet is on discipline, and discipline rots. This ADR decides where a mechanical check should live and where it should bite.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Advisory only — a validator script agents self-run after editing entity files; no gate",
+      "pros": [
+        "Lowest friction",
+        "Catches errors closest to where they happen",
+        "No workflow change for release"
+      ],
+      "cons": [
+        "Relies on the same discipline it is meant to replace",
+        "A skipped run means a silent violation reaches main"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Hard gate only — release runs the validator over the branch diff before every merge/push; nonzero = STOP",
+      "pros": [
+        "Guaranteed catch before main",
+        "Single enforcement point, simple to reason about"
+      ],
+      "cons": [
+        "Violations surface late, after dev and qa already built on bad data",
+        "Rework cost concentrated at the worst moment (merge time)"
+      ]
+    },
+    {
+      "label": "C",
+      "summary": "Both — agents self-run advisory after edits; release re-runs the same validator over the whole branch diff as the hard gate",
+      "pros": [
+        "Defense in depth: early feedback plus guaranteed catch",
+        "One manifest, one script, two call sites — no duplication",
+        "Turns Hard Rules into exit codes"
+      ],
+      "cons": [
+        "Two workflow touchpoints to document",
+        "Marginally slower release cycle"
+      ]
+    }
+  ],
+  "chosen": "C",
+  "decision": "Ownership and legal status transitions move into a machine-readable manifest colocated with the Zod schemas (cockpit/src/data/ownership.ts), kept drift-free by a test that checks manifest field names against the schemas. One validator script consumes it: agents self-run it after editing entity files (advisory), and release runs it over the full branch-vs-base diff inside the preflight gate before every merge or push — nonzero exit is a STOP with no override. Skills' prose ownership tables are demoted to mirrors that point at the manifest.",
+  "consequences": "The schema-wins convention extends to ownership: skills and agent contracts reference the manifest instead of restating rules. release.md and bmad-workflow.md gain the preflight Hard Rule. The free-form impl block remains unenforced internally (only its ownership as a region is checked). Adding an entity type now requires a manifest entry alongside the schema. Stories 028 and 029 implement this decision.",
+  "relatedStoryIds": [
+    "028",
+    "029"
+  ],
+  "relatedOqIds": []
+}

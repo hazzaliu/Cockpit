@@ -1,0 +1,12 @@
+{
+  "id": "f-cockpit-portability",
+  "name": "Cross-Project Portability",
+  "branch": "feat/cockpit-hardening",
+  "phase": "In Progress",
+  "goal": "Make adopting and running the BMAD process on any project mechanical: scaffolded onboarding, project-scoped identity, per-project git state, project-aware tooling, and a blast-radius gate on template changes.",
+  "adrRefs": [
+    "ADR-012",
+    "ADR-013"
+  ],
+  "order": 7
+}

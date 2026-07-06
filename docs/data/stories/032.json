@@ -1,0 +1,84 @@
+{
+  "id": "032",
+  "featureId": "f-cockpit-portability",
+  "title": "Project scaffolder — one command onboards a new project",
+  "owner": "developer",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Scaffolder verified: full skeleton, idempotency, cockpit load, README updated",
+  "adrRefs": [],
+  "epicSource": "f-cockpit-portability",
+  "userStory": "As the coordinator starting a new project, I want one command that wires the project into the BMAD process, so onboarding is mechanical and project N is structurally identical to project 1.",
+  "acceptanceCriteria": [
+    {
+      "text": "npm run init-project -- --id <id> --name <name> --root <path> (from cockpit/) creates the project's docs/data skeleton (features/, stories/, adrs/, questions/, test-plans/, local/ gitignore entry), a valid project.json, and appends the project to docs/data/projects-registry.json."
+    },
+    {
+      "text": "The command copies CLAUDE.template.md to the project root as CLAUDE.md when none exists, leaving the placeholders clearly marked for pm to fill."
+    },
+    {
+      "text": "Running it twice is safe: existing files are never overwritten; the registry entry is not duplicated; a clear report says what was created vs skipped."
+    },
+    {
+      "text": "The scaffolded project immediately loads in the cockpit (appears in the project switcher) and passes npm test's schema suite with zero entities."
+    },
+    {
+      "text": "README.md's manual-steps section is updated to lead with the scaffolder, keeping the manual path as fallback."
+    }
+  ],
+  "technicalNotes": "Plain tsx script beside the other two in cockpit/scripts/, reusing readRegistry/companionRoot from load-fs. Validate the generated project.json with ProjectSchema before writing the registry entry. Refuse (with message) when --root escapes the parent directory convention unless --force is passed.",
+  "dependencies": [],
+  "outOfScope": "Symlink setup for ~/.claude (stays a documented one-time machine step). Git repo initialization in the target project.",
+  "verificationPlan": [
+    {
+      "command": "Run init-project against a temp dir, then npm test and load the cockpit",
+      "checks": "Skeleton + project.json + registry entry exist; project appears in switcher; suite green; second run reports all-skipped."
+    }
+  ],
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-hardening",
+    "commit": "cfa1954",
+    "filesTouched": [
+      "cockpit/scripts/init-project.ts (new)",
+      "cockpit/package.json (script: init-project)",
+      "README.md (scaffolder-first onboarding; manual steps as fallback)"
+    ],
+    "notes": [
+      "Idempotent: every item reported created/skipped; existing files never overwritten; registry deduped.",
+      "project.json validated with ProjectSchema before the registry is touched.",
+      "Refuses roots outside the projects parent dir without --force."
+    ],
+    "verificationRun": [
+      "Scaffolded demo-x: 6 dirs + project.json + .gitignore entry + CLAUDE.md + registry entry; appeared in loadAllData projects; schema suite green with zero entities",
+      "Second run: all skipped, 'nothing to do'"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "One command creates skeleton + project.json + registry entry",
+        "evidence": "ran init-project for demo-x: created features/stories/adrs/questions/test-plans/local dirs, valid project.json (ProjectSchema-checked pre-write), registry entry appended; loadAllData listed demo-x."
+      },
+      {
+        "ac": "CLAUDE.md copied from template when absent",
+        "evidence": "created 'CLAUDE.md (from CLAUDE.template.md — fill the placeholders via pm)'; second run skipped it."
+      },
+      {
+        "ac": "Idempotent with created-vs-skipped report",
+        "evidence": "second run: all items 'skipped (already exists)', 'nothing to do'; no file overwritten (mtimes unchanged)."
+      },
+      {
+        "ac": "Scaffolded project loads and passes schema suite with zero entities",
+        "evidence": "projects: claude-agents, demo-x in loadAllData; seed.test.ts 9/9 green with the empty project registered."
+      },
+      {
+        "ac": "README leads with the scaffolder",
+        "evidence": "README 'Enabling BMAD in a project' now opens with npm run init-project; manual steps preserved in a <details> fallback."
+      }
+    ],
+    "fixRequests": []
+  }
+}

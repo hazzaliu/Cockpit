@@ -29,6 +29,7 @@ export interface Feature {
 
 export interface Story {
   id: string;
+  projectId: string;
   featureId: string;
   title: string;
   owner: Agent;

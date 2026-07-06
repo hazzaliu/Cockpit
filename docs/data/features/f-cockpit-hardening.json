@@ -1,0 +1,12 @@
+{
+  "id": "f-cockpit-hardening",
+  "name": "Workflow Hardening",
+  "branch": "feat/cockpit-hardening",
+  "phase": "In Progress",
+  "goal": "Replace prose-discipline with mechanical enforcement: machine-checkable region ownership, a release preflight gate, staleness surfaced in the UI, and registry-driven live data loading.",
+  "adrRefs": [
+    "ADR-010",
+    "ADR-011"
+  ],
+  "order": 6
+}

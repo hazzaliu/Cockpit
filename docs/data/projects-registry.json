@@ -1,0 +1,12 @@
+{
+  "projects": [
+    {
+      "id": "claude-agents",
+      "root": "."
+    },
+    {
+      "id": "budget-master",
+      "root": "../budget-master-kilo"
+    }
+  ]
+}

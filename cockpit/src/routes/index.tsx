@@ -1,12 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  featureIdsForProject,
-  features,
-  gitState,
-  openQuestions,
-  stories,
-  testPlans,
-} from "@/data/seed";
+import { useCockpitData } from "@/data/data-context";
+import { collectFlags, effectiveQuestionStatus } from "@/data/flags";
 import { StatusBadge } from "@/components/status-badge";
 import { useFeatureFilter } from "@/components/filter-context";
 import { cn } from "@/lib/utils";
@@ -31,12 +25,25 @@ export const Route = createFileRoute("/")({
 });
 
 function Overview() {
+  const {
+    featureIdsForProject,
+    features,
+    gitStates,
+    liveByProject,
+    openQuestions,
+    stories,
+    testPlans,
+    adrs,
+  } = useCockpitData();
   const { feature, projectId } = useFeatureFilter();
   const projectFeatures = features.filter((f) => f.projectId === projectId);
   const fs = feature === "all" ? projectFeatures : projectFeatures.filter((f) => f.id === feature);
 
-  // Live git snapshot (docs/data/git-state.json, written by release). Falls back
-  // to empty panels when the file is absent or fails validation.
+  // Git snapshot + live metadata for the SELECTED project (ADR-013): each
+  // project's release writes its own snapshot; panels never show another
+  // project's repo. Absent snapshot → empty panels + a "No git snapshot" flag.
+  const gitState = gitStates[projectId] ?? null;
+  const live = liveByProject[projectId] ?? null;
   const branches = gitState?.localBranches ?? [];
   const issues = gitState?.worktreeIssues ?? [];
 
@@ -45,8 +52,9 @@ function Overview() {
   const projectStories = stories.filter((s) => fids.has(s.featureId));
   const totalStories = projectStories.length;
   const storiesInReview = projectStories.filter((s) => s.status === "In Review").length;
-  const openQuestionCount = openQuestions.filter(
-    (q) => q.projectId === projectId && (q.humanStatus ?? q.status) === "open",
+  const projectQuestions = openQuestions.filter((q) => q.projectId === projectId);
+  const openQuestionCount = projectQuestions.filter(
+    (q) => effectiveQuestionStatus(q) === "open",
   ).length;
   const failingSteps = testPlans
     .filter((tp) => tp.projectId === projectId)
@@ -65,8 +73,34 @@ function Overview() {
     { label: "Failing test steps", value: failingSteps, icon: XCircle, tone: "text-status-red-fg" },
   ];
 
+  // Forgotten-ritual + freshness flags (ADR-011, story 030) — "the dashboard nags".
+  // Scoped to the SELECTED project (story 035) — another project's nagging
+  // never bleeds into this one's Overview.
+  const flags = collectFlags({
+    features: projectFeatures,
+    adrs: adrs.filter((a) => a.projectId === projectId),
+    questions: projectQuestions,
+    stories: projectStories,
+    gitState,
+    live,
+  });
+  const staleFlags = flags.filter((f) => f.kind === "stale-git-state");
+  const ritualFlags = flags.filter((f) => f.kind !== "stale-git-state");
+
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 lg:px-8">
+      {staleFlags.length > 0 && (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-md border border-status-amber-fg/40 bg-status-amber-fg/10 px-4 py-3"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-amber-fg" />
+          <div className="text-sm">
+            <span className="font-medium text-status-amber-fg">{staleFlags[0].label}.</span>{" "}
+            <span className="text-muted-foreground">{staleFlags[0].detail}</span>
+          </div>
+        </div>
+      )}
       <header>
         <div className="flex items-baseline gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
@@ -95,6 +129,33 @@ function Overview() {
           </div>
         ))}
       </section>
+
+      {/* Forgotten-ritual flags (story 030) — renders nothing when clean */}
+      {ritualFlags.length > 0 && (
+        <section aria-label="Workflow flags" className="space-y-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Needs attention
+          </h2>
+          <div className="grid gap-2">
+            {ritualFlags.map((f, i) => (
+              <Link
+                key={`${f.kind}-${i}`}
+                to={f.href}
+                className="panel group flex items-start gap-3 p-3 transition-colors hover:bg-panel-2/60"
+              >
+                <AlertTriangle
+                  className="mt-0.5 size-4 shrink-0 text-status-amber-fg"
+                  aria-hidden
+                />
+                <div className="min-w-0 text-sm">
+                  <span className="font-medium group-hover:text-primary-glow">{f.label}</span>{" "}
+                  <span className="text-muted-foreground">{f.detail}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Feature phases */}
       <section className="space-y-3">

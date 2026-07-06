@@ -30,6 +30,13 @@ disagree, the schema wins.
 
 ## Region ownership — write only yours
 
+> **Canonical ownership source:** `cockpit/src/data/ownership.ts` (the machine-readable
+> manifest, ADR-010). The table below is a human-readable mirror — when they disagree, the
+> manifest wins. After editing entity files, self-run the validator from `cockpit/`:
+> `npm run validate:ownership -- --base main --agent <your-role> --project <project-id>` (omit `--project` for the companion repo) — a nonzero exit means you
+> wrote outside your region; fix before handing off. Release re-runs the same check inside
+> `npm run preflight` as the merge gate.
+
 | Region / fields | Owner | When |
 |---|---|---|
 | `title`, `owner`, `epicSource`, `userStory`, `acceptanceCriteria`, `technicalNotes`, `dependencies`, `outOfScope`, `verificationPlan`, `adrRefs` | **pm** | Sharding / revision |
@@ -42,6 +49,11 @@ Never edit a region you don't own. An implementing agent never rewrites the spec
 `impl`; pm never writes `qaReport`.
 
 ## Field shape
+
+> **Cross-links are intra-project by definition (ADR-012):** `adrRefs`, `dependencies`, and
+> `relatedStoryIds` must reference entities in the SAME project — the cockpit resolves every
+> lookup within the active project, and preflight's `refs` check fails the merge on a dangling
+> or cross-project reference.
 
 Enums (exact strings): `status` ∈ Draft · Approved · In Progress · In Review · Done · Blocked.
 `qa` ∈ none · Approved · Needs Changes · Blocked. `owner` ∈ pm · architect · developer · ui-dev ·

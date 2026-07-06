@@ -1,0 +1,19 @@
+{
+  "id": "OQ-006",
+  "title": "Both features shipped on one branch — merge together or split before the ceremony?",
+  "description": "Process deviation caught by self-audit: f-cockpit-portability's stories (032–036, all Done/QA-approved) were implemented on feat/cockpit-hardening, but the feature JSON declares branch feat/cockpit-portability. Release's Hard Rule 11b (branch must match the feature JSON) will correctly STOP at the merge ceremony. Two clean resolutions: (A) consolidate — update f-cockpit-portability's branch field to feat/cockpit-hardening and merge both features in one ceremony (one review surface, honest record of what actually happened); or (B) split — cherry-pick the portability commits onto a real feat/cockpit-portability branch and run two ceremonies (preserves 1-feature-1-branch, more git surgery on an unpushed branch). Both features' preflight checks pass either way. Which do you want?",
+  "status": "resolved",
+  "raisedBy": "coordinator",
+  "relatedTo": [
+    {
+      "label": "f-cockpit-hardening"
+    },
+    {
+      "label": "f-cockpit-portability"
+    },
+    {
+      "label": "release.md Hard Rule 11b"
+    }
+  ],
+  "resolution": "User chose option A (consolidate): f-cockpit-portability's branch field updated to feat/cockpit-hardening to match where the work actually landed. Both features (f-cockpit-hardening + f-cockpit-portability) merge to main in a single release ceremony. No git surgery. Release's Hard Rule 11b mapping check now passes for both features. Lesson noted for reflect-and-learn: the coordinator must create the feature branch BEFORE delegating implementation of a newly scoped feature."
+}

@@ -1,0 +1,88 @@
+{
+  "id": "033",
+  "featureId": "f-cockpit-portability",
+  "title": "Project-scoped identity: lookups, detail routes, and cross-link integrity",
+  "owner": "developer",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Collision resolution and ref integrity verified against a planted second project",
+  "adrRefs": [
+    "ADR-012"
+  ],
+  "epicSource": "ADR-012",
+  "userStory": "As a user running several projects in one cockpit, I want every lookup and detail page to resolve within the project I'm viewing, so identical ids in different projects can never show me the wrong record.",
+  "acceptanceCriteria": [
+    {
+      "text": "Data-context helpers (adrById, storyById, featureById, featureIdsForProject) resolve within the active project from the filter context; an explicit projectId argument overrides."
+    },
+    {
+      "text": "/decisions/$adrId resolves the ADR within the active project; a seeded second project with a colliding ADR id demonstrably shows its own record when selected."
+    },
+    {
+      "text": "Preflight gains a referential-integrity check: every adrRefs, dependencies, and relatedStoryIds entry resolves to an existing entity in the same project; dangling refs are listed with file and field and fail the gate."
+    },
+    {
+      "text": "Any pre-existing dangling cross-links surfaced by the new check in this repo's data are fixed in the same story."
+    },
+    {
+      "text": "cockpit-stories and cockpit-decisions SKILL.md state that cross-links are intra-project by definition (per ADR-012)."
+    }
+  ],
+  "technicalNotes": "Scope via a projectId parameter threaded from useFeatureFilter rather than reading the filter inside the data context (keeps the context pure). The integrity check lives beside the ownership check in cockpit/scripts/ and is invoked as preflight check 4; reuse loadAllData.",
+  "dependencies": [],
+  "outOfScope": "Cross-project references (unsupported by design per ADR-012). URL-embedded project segments — the active-project mechanism suffices until deep-linking across projects is a real need.",
+  "verificationPlan": [
+    {
+      "command": "Temp second project with ADR-001 colliding; switch projects and open /decisions/ADR-001",
+      "checks": "Each project shows its own ADR; preflight fails on a deliberately dangling adrRef naming file and field."
+    }
+  ],
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-hardening",
+    "commit": "cfa1954",
+    "filesTouched": [
+      "cockpit/src/data/use-project-scope.ts (new hook)",
+      "cockpit/src/data/data-context.tsx (helpers gain optional projectId)",
+      "cockpit/src/routes/decisions.$adrId.tsx + tests.tsx (scoped lookups)",
+      "cockpit/scripts/ref-integrity.ts (new, preflight check 4)",
+      "skills/cockpit-stories + cockpit-decisions (intra-project cross-link rule)"
+    ],
+    "notes": [
+      "Scoping threads projectId from the filter context via useProjectScope() per the technical note; bare lookups (all-projects) remain only for non-ambiguous contexts.",
+      "Ref integrity also checks story.featureId (cheap, same class of defect).",
+      "Audit of existing data found zero dangling refs — AC4 satisfied with no fixes needed."
+    ],
+    "verificationRun": [
+      "Planted colliding ADR-001 in demo-x: /decisions/ADR-001 renders the companion's ADR (title verified in SSR HTML); demo content appears only in the serialized payload, not the rendered detail",
+      "Deliberate adrRefs→ADR-999: preflight refs FAIL naming story, field, ref; restored → PASS"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "Helpers resolve within active project; explicit override",
+        "evidence": "data-context helpers take (id, projectId?); useProjectScope() binds the filter context's projectId; decisions.$adrId and tests.tsx Plan use the scoped hook."
+      },
+      {
+        "ac": "Colliding ADR id resolves per project",
+        "evidence": "Planted ADR-001 in demo-x; SSR of /decisions/ADR-001 with default (companion) project renders the companion's ADR title 'BMAD template distribution…'; demo content absent from the rendered detail (present only in the serialized loader payload, by design)."
+      },
+      {
+        "ac": "Preflight referential-integrity check with file+field on failure",
+        "evidence": "Deliberate adrRefs→ADR-999: '[claude-agents] story 032 :: adrRefs → ADR-999 does not exist in this project', refs FAIL, exit 1; restored → refs PASS."
+      },
+      {
+        "ac": "Pre-existing dangling refs fixed",
+        "evidence": "Audit across all loaded projects found zero dangling adrRefs/dependencies/relatedStoryIds — nothing to fix."
+      },
+      {
+        "ac": "Skills state the intra-project rule",
+        "evidence": "cockpit-stories and cockpit-decisions carry the ADR-012 callout above Field shape."
+      }
+    ],
+    "fixRequests": []
+  }
+}

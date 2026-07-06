@@ -19,6 +19,12 @@ allowed-tools:
 
 ## Purpose
 
+> **Per-project human input (story 035):** the app saves answers to
+> `docs/data/local/answers.<projectId>.json` (and test results to
+> `test-results.<projectId>.json`) in the COMPANION repo, with the projectId inside the
+> payload. The trigger phrase names the project when it isn't the companion
+> ("parse answers (project: my-app)") — parse the matching file.
+
 Each blocking unknown the human must decide is one file: `docs/data/questions/<id>.json`. This is
 the home of the **"log, don't guess"** rule — when you hit a decision that's the user's to make,
 you create an open question with `status: "open"` and **stop**, rather than guessing.

@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render } from "@testing-library/react";
 import React from "react";
 import { FilterProvider } from "@/components/filter-context";
+import { DataProvider } from "@/data/data-context";
+import { loadAllData } from "@/data/load-fs";
 
 // ─── Mock TanStack Router ────────────────────────────────────────────────────
 // Route components call createFileRoute at module load time. We mock the router
@@ -27,12 +29,21 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("@tanstack/react-start", () => ({
-  createServerFn: () => () => ({ validator: () => ({ handler: () => vi.fn() }) }),
+  createServerFn: () => {
+    const chain: { validator: () => unknown; handler: (fn?: unknown) => unknown } = {
+      validator: () => chain,
+      handler: () => vi.fn(),
+    };
+    return chain;
+  },
 }));
 
-// Mock the server function to avoid fs calls in tests
+// Mock the server functions to avoid fs calls in tests
 vi.mock("@/server/save-human-input", () => ({
   saveHumanInput: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("@/server/load-data", () => ({
+  loadCockpitData: vi.fn(),
 }));
 
 // ─── Import route modules AFTER mocks ────────────────────────────────────────
@@ -42,9 +53,16 @@ import { Route as DecisionsRoute } from "./decisions";
 import { Route as QuestionsRoute } from "./questions";
 import { Route as TestsRoute } from "./tests";
 
-// Helper: wrap a component in FilterProvider
+// Helper: wrap a component in DataProvider (real data from disk) + FilterProvider
+const cockpitData = loadAllData();
 function renderWithProviders(Component: React.ComponentType) {
-  return render(React.createElement(FilterProvider, null, React.createElement(Component)));
+  return render(
+    React.createElement(
+      DataProvider,
+      { data: cockpitData, live: null, children: null } as never,
+      React.createElement(FilterProvider, null, React.createElement(Component)),
+    ),
+  );
 }
 
 // Helper: get the component from a route (TanStack Router stores it in options.component)

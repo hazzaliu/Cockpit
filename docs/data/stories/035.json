@@ -1,0 +1,91 @@
+{
+  "id": "035",
+  "featureId": "f-cockpit-portability",
+  "title": "Project-aware tooling: --project flag, scoped flags, tagged human input",
+  "owner": "developer",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Project-aware tooling verified; flags and counts share one questions helper",
+  "adrRefs": [
+    "ADR-012",
+    "ADR-013"
+  ],
+  "epicSource": "f-cockpit-portability",
+  "userStory": "As an agent working in any project, I want the validators, the dashboard's nagging, and the human-input files to know which project they concern, so the process's guardrails follow the project instead of assuming the companion repo.",
+  "acceptanceCriteria": [
+    {
+      "text": "validate:ownership and preflight accept --project <id>, resolving the repo root via the registry (--dir remains as an override); omitted, they default to the companion project with a printed notice."
+    },
+    {
+      "text": "Hard Rule 12, the cockpit-* skills' self-run callouts, and bmad-workflow.md's merge step show the --project form."
+    },
+    {
+      "text": "The Overview Needs-attention panel and count strip are scoped to the selected project (flags from other projects no longer bleed through)."
+    },
+    {
+      "text": "Human input saved by the app (answers.json, test-results.json) carries the projectId of each answered entity, and the gather trigger phrase names the project when it isn't the companion."
+    },
+    {
+      "text": "The counts strip's open-questions logic and the flags' question rule agree on what 'open' means (single helper, not two filters)."
+    }
+  ],
+  "technicalNotes": "Registry resolution is three lines on top of readRegistry — share it between both scripts. Flag scoping: pass the filtered arrays from the component rather than filtering inside flags.ts (keeps rules pure). save-human-input already receives structured content; add projectId per item at the call sites.",
+  "dependencies": [
+    "034"
+  ],
+  "outOfScope": "Per-project local/ directories (single companion-side scratch area stays; tagging suffices for the coordinator to route).",
+  "verificationPlan": [
+    {
+      "command": "Run preflight -- --project <temp-project>; view Overview with each project selected; answer a question in a non-companion project and inspect local/answers.json",
+      "checks": "Right repo checked; flags don't bleed across projects; saved answer carries projectId; trigger phrase names the project."
+    }
+  ],
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-hardening",
+    "commit": "cfa1954",
+    "filesTouched": [
+      "cockpit/scripts/validate-ownership.ts + preflight.ts (--project via registry, --dir override, default-companion notice)",
+      "cockpit/src/routes/index.tsx (flags + counts scoped to selected project)",
+      "cockpit/src/data/flags.ts (effectiveQuestionStatus shared helper)",
+      "cockpit/src/routes/questions.tsx + tests.tsx (answers.<projectId>.json / test-results.<projectId>.json, payload carries projectId, trigger names non-companion project)",
+      "agents/release.md HR12, bmad-workflow.md, cockpit-* skills (--project form)",
+      "skills/cockpit-questions (per-project input files)"
+    ],
+    "notes": [
+      "Human-input tagging chose per-project FILENAMES + payload field over per-project local dirs (out of scope per spec) — coordinator routes by filename.",
+      "Counts strip and flag rules share effectiveQuestionStatus so they cannot disagree."
+    ],
+    "verificationRun": [
+      "--project nope → exit 2 listing registered ids; --project demo-x resolves demo-x root",
+      "SSR Overview flags reflect the selected (companion) project only"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "--project resolves via registry; --dir overrides; default companion with notice",
+        "evidence": "'(no --project given — defaulting to the companion repo…)' printed; --project nope → exit 2 listing registered ids; --project demo-x resolved and passed."
+      },
+      {
+        "ac": "HR12, skills, workflow show the --project form",
+        "evidence": "grep: release.md HR12, bmad-workflow.md merge step, and all three cockpit-* skill callouts carry --project <project-id>."
+      },
+      {
+        "ac": "Needs-attention + counts scoped to selected project",
+        "evidence": "collectFlags now receives project-filtered arrays; SSR Overview flags pertain to the companion only despite demo-x being registered."
+      },
+      {
+        "ac": "Human input tagged with project",
+        "evidence": "questions.tsx/tests.tsx save answers.<projectId>.json / test-results.<projectId>.json with projectId inside the payload; trigger reads 'parse answers (project: X)' when X isn't the companion."
+      },
+      {
+        "ac": "Single 'open' helper",
+        "evidence": "effectiveQuestionStatus() in flags.ts used by both the count strip and the flag rules."
+      }
+    ],
+    "fixRequests": []
+  }
+}

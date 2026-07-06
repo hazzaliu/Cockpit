@@ -27,6 +27,11 @@ architect is the sole author. This reference pins the shape; the schema is the c
 
 ## Immutability — the load-bearing rule
 
+> **Canonical ownership source:** `cockpit/src/data/ownership.ts` (ADR-010) — `architect`
+> owns every ADR region; status moves only Proposed → Accepted → Superseded. After editing,
+> self-run `npm run validate:ownership -- --base main --agent architect --project <project-id>` (omit `--project` for the companion repo) from `cockpit/`.
+> Release re-runs the same check inside `npm run preflight` at merge time.
+
 An **Accepted ADR is never edited.** A changed decision spawns a **new** ADR that supersedes the
 old one. The only edits ever made to an Accepted ADR are:
 - setting `supersededBy` when a successor replaces it (and `status` → `Superseded`), and
@@ -36,6 +41,11 @@ Both ends of a supersede chain are written deliberately: the new ADR gets `super
 gets `supersededBy`.
 
 ## Field shape
+
+> **Cross-links are intra-project by definition (ADR-012):** `adrRefs`, `dependencies`, and
+> `relatedStoryIds` must reference entities in the SAME project — the cockpit resolves every
+> lookup within the active project, and preflight's `refs` check fails the merge on a dangling
+> or cross-project reference.
 
 Enums: `status` ∈ Proposed · Accepted · Superseded. `chosen` ∈ "A" · "B" · "C".
 

@@ -19,6 +19,16 @@ allowed-tools:
 
 ## Purpose
 
+> **Git state is per-project (ADR-013):** write the snapshot in the repo you are releasing —
+> each project's `docs/data/git-state.json` lives in that project's own repo, and the cockpit
+> Overview shows the selected project's snapshot only. A project that hasn't written one yet
+> shows a "No git snapshot" flag, not an error.
+
+> **Freshness is now checked mechanically (ADR-011):** the cockpit Overview compares this
+> snapshot against the live repo and shows a stale banner on divergence, and `npm run
+> preflight` fails its `git-fresh` check when the snapshot lags. Write the snapshot at every
+> cycle boundary as before — the checks make a skipped write visible, they don't replace it.
+
 `docs/data/git-state.json` feeds the cockpit Overview's two panels — **Local feature branches** and
 **Worktree status**. It is written **only by release**, at cycle boundaries (Hard Rule 11c): Mode A
 (first push), Mode B (merge), and Mode D (status). No other agent ever creates, overwrites, or

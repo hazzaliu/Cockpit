@@ -1,0 +1,80 @@
+{
+  "id": "036",
+  "featureId": "f-cockpit-portability",
+  "title": "Blast-radius gate: template changes must pass preflight across every registered project",
+  "owner": "developer",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Blast-radius gate verified with a deliberate schema break",
+  "adrRefs": [],
+  "epicSource": "f-cockpit-portability",
+  "userStory": "As the owner of many projects consuming this template via live symlinks, I want schema, ownership, or agent-contract changes gated on every registered project still validating, so an edit for one project can't silently break the others mid-cycle.",
+  "acceptanceCriteria": [
+    {
+      "text": "npm run preflight-all runs, for every registered project root that exists: the schema suite, the referential-integrity check (story 033), and git-state freshness (best effort where snapshots exist) — reporting a per-project PASS/FAIL table and exiting nonzero on any failure."
+    },
+    {
+      "text": "release.md Mode G (push template changes to the companion repo) requires preflight-all before any push that touches cockpit/src/data/, cockpit/scripts/, agents/, skills/, or bmad-workflow.md — nonzero = STOP."
+    },
+    {
+      "text": "The cockpit test suite (vitest) is part of the gate for changes under cockpit/ — 'edit once, every project picks it up' explicitly includes 'and proves it broke nothing first'."
+    },
+    {
+      "text": "README.md documents the propagation policy in one short section: live symlinks mean instant propagation; the gate is what makes that safe."
+    }
+  ],
+  "technicalNotes": "preflight-all is a thin loop over the registry reusing the existing check functions with per-project roots — no new logic, only aggregation and reporting. Ownership diff checks are per-repo and stay out of preflight-all (each project's release runs its own).",
+  "dependencies": [
+    "033",
+    "034"
+  ],
+  "outOfScope": "CI enforcement (local-first process by design); versioned template releases — revisit only if the gate proves insufficient in practice.",
+  "verificationPlan": [
+    {
+      "command": "Break a schema field, run preflight-all",
+      "checks": "Every registered project's table row fails with the file named; restore, table all-PASS, exit 0."
+    }
+  ],
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-hardening",
+    "commit": "cfa1954",
+    "filesTouched": [
+      "cockpit/scripts/preflight-all.ts (new)",
+      "cockpit/package.json (script: preflight-all)",
+      "agents/release.md Mode G step 3a (gate + vitest for cockpit/ changes)",
+      "README.md (propagation policy section)"
+    ],
+    "notes": [
+      "Thin aggregation over registered roots reusing loadAllData/checkRefIntegrity/gitStateStale — no new validation logic.",
+      "git-fresh is best-effort: no snapshot → informational, not fatal; non-checkout → skipped."
+    ],
+    "verificationRun": [
+      "Deleted a required story field: per-project table shows FAIL naming the file, other project 'not reached'; exit 1; restored → table PASS/PASS",
+      "Run with stale companion snapshot correctly fails the companion row only"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "preflight-all validates every existing registered root with a per-project table",
+        "evidence": "Table rendered for claude-agents + demo-x: schema/refs/git-fresh per project; git-fresh best-effort ('no snapshot yet' informational, non-checkout skipped)."
+      },
+      {
+        "ac": "Mode G requires the gate for template-touching pushes",
+        "evidence": "release.md Mode G step 3a: preflight-all for cockpit/src/data, cockpit/scripts, agents/, skills/, bmad-workflow.md; nonzero = STOP."
+      },
+      {
+        "ac": "vitest part of the gate for cockpit/ changes",
+        "evidence": "Mode G step 3a includes npm test for changes under cockpit/; suite green (51/51) at gate time."
+      },
+      {
+        "ac": "README documents the propagation policy",
+        "evidence": "'Propagation policy — why the blast-radius gate exists' section added above Pushing template improvements."
+      }
+    ],
+    "fixRequests": []
+  }
+}

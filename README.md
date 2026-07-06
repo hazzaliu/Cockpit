@@ -101,6 +101,16 @@ Add a `SessionStart` hook to `~/.claude/settings.json` so the companion repo aut
 
 Because the symlinks point directly into the live clone, a pull instantly propagates new agents, skills, and workflow changes to every project — no reinstall, no restart.
 
+## Propagation policy — why the blast-radius gate exists
+
+The symlinks point into the live clone, so a template change propagates to **every** project the
+moment it lands — including a breaking one, mid-cycle. That immediacy is the point, and the gate is
+what makes it safe: before any push that touches `cockpit/src/data/`, `cockpit/scripts/`,
+`agents/`, `skills/`, or `bmad-workflow.md`, release runs `npm run preflight-all` (every registered
+project must still validate — schemas, cross-links, git freshness) plus the cockpit test suite for
+`cockpit/` changes. A failure anywhere is a STOP: fix the incompatibility before it ships to all
+projects at once.
+
 ## Pushing template improvements
 
 If you identify an improvement to an agent, skill, or workflow that should be shared across all
@@ -144,7 +154,19 @@ The cockpit is hardwired to read `../docs/data/` relative to its own location �
 
 ## Enabling BMAD in a project
 
-**New project:** copy the template, fill it in, and create the data scaffold.
+**New project — use the scaffolder (story 032):** one idempotent command creates the docs/data
+skeleton, a valid `project.json`, the `local/` gitignore entry, a `CLAUDE.md` from the template,
+and the registry entry:
+
+```bash
+cd ~/Documents/Projects/claude-agents/cockpit
+npm run init-project -- --id my-project --name "My Project" --root ../my-project
+# then edit the CLAUDE.md placeholders and start the cockpit: npm run dev
+```
+
+Running it twice is safe — existing files are never overwritten, and it reports created vs skipped.
+
+<details><summary>Manual fallback (what the scaffolder automates)</summary>
 
 ```bash
 # 1. Copy the template
@@ -172,6 +194,8 @@ echo "docs/data/local/" >> .gitignore
 # 5. Start the cockpit
 cd ~/Documents/Projects/claude-agents/cockpit && npm run dev
 ```
+
+</details>
 
 **Existing project** that already has a `CLAUDE.md`: add a Companion repo section and the import
 line at the end:

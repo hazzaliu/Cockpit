@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
 import {
   ProjectSchema,
   FeatureSchema,
@@ -8,116 +10,70 @@ import {
   OpenQuestionSchema,
   TestPlanSchema,
 } from "./schemas";
+import { loadAllData, readRegistry, companionRoot } from "./load-fs";
 
-// Use import.meta.glob to load raw JSON files directly, matching seed.ts's approach.
-// Each map key is the file path; value is the raw module (default export = the JSON object).
-// Two glob blocks per entity: one for claude-agents (in-repo) and one for budget-master-kilo
-// (sibling repo). Keys are full paths so they are distinct across repos — safe to spread-merge.
+// Schema validation suite (story 031 preserves this AC): every entity file in
+// every registered project must parse. File-by-file loops give a per-file
+// failure message; loadAllData() asserts the whole pipeline.
 
-// ── claude-agents ────────────────────────────────────────────────────────────
-const ca_projectMods = import.meta.glob("../../../docs/data/project.json", { eager: true });
-const ca_featureMods = import.meta.glob("../../../docs/data/features/*.json", { eager: true });
-const ca_storyMods = import.meta.glob("../../../docs/data/stories/*.json", { eager: true });
-const ca_adrMods = import.meta.glob("../../../docs/data/adrs/*.json", { eager: true });
-const ca_questionMods = import.meta.glob("../../../docs/data/questions/*.json", { eager: true });
-const ca_testPlanMods = import.meta.glob("../../../docs/data/test-plans/*.json", { eager: true });
+const registry = readRegistry();
+const roots = registry
+  .map((e) => join(resolve(companionRoot(), e.root), "docs", "data"))
+  .filter((d) => existsSync(d));
 
-// ── budget-master-kilo (sibling repo) ────────────────────────────────────────
-const bm_projectMods = import.meta.glob("../../../../budget-master-kilo/docs/data/project.json", { eager: true });
-const bm_featureMods = import.meta.glob("../../../../budget-master-kilo/docs/data/features/*.json", { eager: true });
-const bm_storyMods = import.meta.glob("../../../../budget-master-kilo/docs/data/stories/*.json", { eager: true });
-const bm_adrMods = import.meta.glob("../../../../budget-master-kilo/docs/data/adrs/*.json", { eager: true });
-const bm_questionMods = import.meta.glob("../../../../budget-master-kilo/docs/data/questions/*.json", { eager: true });
-const bm_testPlanMods = import.meta.glob("../../../../budget-master-kilo/docs/data/test-plans/*.json", { eager: true });
-
-// Merged maps (file paths are globally unique across repos).
-const projectMods = { ...ca_projectMods, ...bm_projectMods };
-const featureMods = { ...ca_featureMods, ...bm_featureMods };
-const storyMods = { ...ca_storyMods, ...bm_storyMods };
-const adrMods = { ...ca_adrMods, ...bm_adrMods };
-const questionMods = { ...ca_questionMods, ...bm_questionMods };
-const testPlanMods = { ...ca_testPlanMods, ...bm_testPlanMods };
-
-function rawFrom(mod: unknown): unknown {
-  return (mod as { default?: unknown }).default ?? mod;
+function filesIn(sub: string): string[] {
+  return roots.flatMap((root) => {
+    const dir = join(root, sub);
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => join(dir, f));
+  });
 }
 
-describe("seed data schema validation", () => {
-  describe("project", () => {
-    it("project.json is valid", () => {
-      for (const [filePath, mod] of Object.entries(projectMods)) {
-        const raw = rawFrom(mod);
-        const result = ProjectSchema.safeParse(raw);
-        expect(
-          result.success,
-          `Invalid project in ${filePath}: ${!result.success ? result.error.message : ""}`,
-        ).toBe(true);
-      }
-    });
-  });
+function checkAll(
+  sub: string,
+  schema: { safeParse: (v: unknown) => { success: boolean; error?: unknown } },
+) {
+  for (const file of filesIn(sub)) {
+    const raw = JSON.parse(readFileSync(file, "utf8"));
+    const result = schema.safeParse(raw);
+    expect(result.success, `${file}: ${result.success ? "" : String(result.error)}`).toBe(true);
+  }
+}
 
-  describe("features", () => {
-    it("all feature files are valid", () => {
-      for (const [filePath, mod] of Object.entries(featureMods)) {
-        const raw = rawFrom(mod);
-        const result = FeatureSchema.safeParse(raw);
-        expect(
-          result.success,
-          `Invalid Feature in ${filePath}: ${!result.success ? result.error.message : ""}`,
-        ).toBe(true);
-      }
-    });
+describe("entity file schema validation (registry-driven)", () => {
+  it("at least one registered project root exists", () => {
+    expect(roots.length).toBeGreaterThan(0);
   });
-
-  describe("stories", () => {
-    it("all story files are valid", () => {
-      for (const [filePath, mod] of Object.entries(storyMods)) {
-        const raw = rawFrom(mod);
-        const result = StorySchema.safeParse(raw);
-        expect(
-          result.success,
-          `Invalid Story in ${filePath}: ${!result.success ? result.error.message : ""}`,
-        ).toBe(true);
-      }
-    });
+  it("project.json files are valid", () => {
+    for (const root of roots) {
+      const p = join(root, "project.json");
+      if (!existsSync(p)) continue;
+      const result = ProjectSchema.safeParse(JSON.parse(readFileSync(p, "utf8")));
+      expect(result.success, `${p}: ${result.success ? "" : String(result.error)}`).toBe(true);
+    }
   });
+  it("features are valid", () => checkAll("features", FeatureSchema));
+  it("stories are valid", () => checkAll("stories", StorySchema));
+  it("adrs are valid", () => checkAll("adrs", AdrSchema));
+  it("questions are valid", () => checkAll("questions", OpenQuestionSchema));
+  it("test plans are valid", () => checkAll("test-plans", TestPlanSchema));
+});
 
-  describe("adrs", () => {
-    it("all ADR files are valid", () => {
-      for (const [filePath, mod] of Object.entries(adrMods)) {
-        const raw = rawFrom(mod);
-        const result = AdrSchema.safeParse(raw);
-        expect(
-          result.success,
-          `Invalid Adr in ${filePath}: ${!result.success ? result.error.message : ""}`,
-        ).toBe(true);
-      }
-    });
+describe("loadAllData()", () => {
+  it("loads every registered project and injects projectId", () => {
+    const data = loadAllData();
+    expect(data.projects.length).toBeGreaterThan(0);
+    expect(data.stories.length).toBeGreaterThan(0);
+    expect(
+      data.stories.every((s) => typeof s.projectId === "string" && s.projectId.length > 0),
+    ).toBe(true);
+    expect(data.features.every((f) => typeof f.projectId === "string")).toBe(true);
   });
-
-  describe("questions", () => {
-    it("all open question files are valid", () => {
-      for (const [filePath, mod] of Object.entries(questionMods)) {
-        const raw = rawFrom(mod);
-        const result = OpenQuestionSchema.safeParse(raw);
-        expect(
-          result.success,
-          `Invalid OpenQuestion in ${filePath}: ${!result.success ? result.error.message : ""}`,
-        ).toBe(true);
-      }
-    });
-  });
-
-  describe("test-plans", () => {
-    it("all test plan files are valid", () => {
-      for (const [filePath, mod] of Object.entries(testPlanMods)) {
-        const raw = rawFrom(mod);
-        const result = TestPlanSchema.safeParse(raw);
-        expect(
-          result.success,
-          `Invalid TestPlan in ${filePath}: ${!result.success ? result.error.message : ""}`,
-        ).toBe(true);
-      }
-    });
+  it("degrades gracefully for registered-but-absent roots", () => {
+    // The registry lists budget-master-kilo, which is absent in most checkouts —
+    // loading must still succeed regardless.
+    expect(() => loadAllData()).not.toThrow();
   });
 });

@@ -21,6 +21,8 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { TopBar } from "@/components/top-bar";
 import { FilterProvider } from "@/components/filter-context";
+import { DataProvider } from "@/data/data-context";
+import { loadCockpitData, type CockpitPayload } from "@/server/load-data";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -75,6 +77,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // All entity data is loaded server-side at request time (ADR-011, story 031).
+  loader: () => loadCockpitData(),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -115,21 +119,24 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { data, live, liveByProject } = Route.useLoaderData() as unknown as CockpitPayload;
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={150}>
-        <FilterProvider>
-          <SidebarProvider>
-            <AppSidebar />
-            <SidebarInset>
-              <TopBar />
-              <main className="min-h-[calc(100svh-3.5rem)]">
-                <Outlet />
-              </main>
-            </SidebarInset>
-          </SidebarProvider>
-          <Toaster />
-        </FilterProvider>
+        <DataProvider data={data} live={live} liveByProject={liveByProject}>
+          <FilterProvider>
+            <SidebarProvider>
+              <AppSidebar />
+              <SidebarInset>
+                <TopBar />
+                <main className="min-h-[calc(100svh-3.5rem)]">
+                  <Outlet />
+                </main>
+              </SidebarInset>
+            </SidebarProvider>
+            <Toaster />
+          </FilterProvider>
+        </DataProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

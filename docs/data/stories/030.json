@@ -1,0 +1,91 @@
+{
+  "id": "030",
+  "featureId": "f-cockpit-hardening",
+  "title": "Cockpit surfaces staleness — the dashboard nags",
+  "owner": "ui-dev",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Stale banner + Needs-attention panel verified live via SSR; 13 unit tests on the flag rules",
+  "adrRefs": [
+    "ADR-011"
+  ],
+  "epicSource": "ADR-011",
+  "userStory": "As a human reviewing the cockpit, I want stale or incomplete workflow artifacts flagged in the UI, so forgotten rituals (git-state writes, phase-end reconciliation, unresolved answers) are visible instead of silently rotting.",
+  "acceptanceCriteria": [
+    {
+      "text": "A server function returns live git metadata (current HEAD, branch list with last-commit times); Overview shows a stale banner when git-state.json disagrees with or predates it, alongside the snapshot's generatedAt."
+    },
+    {
+      "text": "Features in phase Done whose adrRefs include any Accepted ADR without a reconciliation block are flagged on Overview and Decisions."
+    },
+    {
+      "text": "Questions with a humanAnswer but status still open are flagged on Overview and Questions as awaiting coordinator resolution."
+    },
+    {
+      "text": "Stories sitting In Review with a qa verdict of none are flagged on the Stories board."
+    },
+    {
+      "text": "Each flag links to the entity it concerns; zero flags renders nothing (no empty-state noise)."
+    }
+  ],
+  "technicalNotes": "Live git meta via a TanStack Start server fn shelling to git (same pattern as save-human-input's server boundary). Snapshot stays canonical for history per ADR-011 — the live read only powers freshness comparison. Flag rules are pure functions over loaded entities; unit-test them. Independent of story 031's loader refactor; can land first.",
+  "dependencies": [],
+  "outOfScope": "Auto-writing or repairing git-state.json (release still owns it); nagging via notifications; staleness rules for test plans.",
+  "verificationPlan": [
+    {
+      "command": "Commit on a branch without rewriting git-state.json, load Overview",
+      "checks": "Stale banner appears naming the divergence; disappears after release rewrites the snapshot."
+    },
+    {
+      "command": "npm test",
+      "checks": "Flag-rule unit tests cover each of the four rules, positive and negative."
+    }
+  ],
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-hardening",
+    "commit": "1bf4b26",
+    "filesTouched": [
+      "cockpit/src/data/git-live-core.ts (new — live branch/HEAD metadata via git, node-only)",
+      "cockpit/src/data/flags.ts (new — pure flag rules: stale snapshot, unreconciled Done features, answered-but-open questions, In Review without verdict)",
+      "cockpit/src/data/flags.test.ts (new — 13 unit tests)",
+      "cockpit/src/routes/index.tsx (stale banner + 'Needs attention' panel; renders nothing when clean)",
+      "cockpit/src/server/load-data.ts (live git meta piggybacks on the data payload)"
+    ],
+    "notes": [
+      "git-state.json's lastCommit holds a commit MESSAGE, not a sha, and 'when' is relative text — staleness therefore compares only branch names, checked-out branch, and generatedAt (treated as end-of-day when date-only) against live git.",
+      "Flags are pure functions over loaded entities; every flag links to the page it concerns."
+    ],
+    "verificationRun": [
+      "SSR preview: stale banner rendered ('snapshot has main checked out, repo on feat/cockpit-hardening') + Needs attention panel present",
+      "flags.test.ts: 13 tests covering all four rules positive and negative, incl. same-day tolerance"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "Server fn returns live git metadata; Overview shows stale banner on divergence",
+        "evidence": "Built and served the app (vite preview): Overview HTML contains 'Git snapshot is stale' banner naming main vs feat/cockpit-hardening. src/server/load-data.ts piggybacks liveGitMeta on the data payload; not-a-git-checkout degrades to null (no banner)."
+      },
+      {
+        "ac": "Done features with unreconciled Accepted ADRs flagged",
+        "evidence": "flags.test.ts covers positive, reconciled, and not-Done/not-Accepted cases. Note: snapshot's lastCommit is a commit MESSAGE not a sha, so staleness compares branch names, checked-out branch, and generatedAt (end-of-day for date-only) — implemented and tested."
+      },
+      {
+        "ac": "Answered-but-open questions flagged",
+        "evidence": "unresolvedAnswers tested for humanAnswer-set/open (flags) and resolved/unanswered (clean)."
+      },
+      {
+        "ac": "In Review stories without verdict flagged",
+        "evidence": "SSR self-test during this QA pass: with 028-031 In Review + qa none, Overview rendered 'Story 028/029/030/031 awaits QA' — the feature flagged its own review queue."
+      },
+      {
+        "ac": "Flags link to their page; zero flags renders nothing",
+        "evidence": "Flag.href on every rule; index.tsx renders the section only when ritualFlags.length > 0; awaitingQa clean-path tested."
+      }
+    ],
+    "fixRequests": []
+  }
+}

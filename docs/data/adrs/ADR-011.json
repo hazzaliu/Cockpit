@@ -1,0 +1,58 @@
+{
+  "id": "ADR-011",
+  "title": "Cockpit reads project data and git state live from disk; the release snapshot remains the cycle-boundary record",
+  "status": "Accepted",
+  "date": "2026-07-06",
+  "phase": "Workflow Hardening",
+  "context": "Two freshness problems share one root cause: the cockpit's view of the world is baked rather than read. (1) seed.ts hardcodes import.meta.glob patterns for exactly two repos, so adding a project means editing the shared app's source — contradicting the edit-once template promise and the spirit of ADR-005. (2) git-state.json is only as fresh as the release agent's discipline (Hard Rule 11c); when the ritual is skipped, Overview silently shows stale branch state with no signal. ADR-006 already accepted a local Node server, and ADR-008 already uses server-side fs — the zero-server constraint that motivated build-time globs is gone.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Keep build-time globs; add only a staleness banner comparing git-state.json to live git",
+      "pros": [
+        "Smallest change",
+        "Keeps HMR on data edits and build-time validation"
+      ],
+      "cons": [
+        "New projects still require editing cockpit source",
+        "Data is baked at build; disk edits need a rebuild to appear",
+        "Treats the symptom, not the root cause"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Registry-driven server-side fs loading for all entity data, plus live git metadata computed server-side; the release-written git-state.json snapshot is retained as the historical record at cycle boundaries",
+      "pros": [
+        "Adding a project is one registry entry, no source edit",
+        "UI always reflects disk — stale-by-construction is eliminated for entities",
+        "Live git compare makes a skipped Hard Rule 11c visible instead of silent",
+        "Keeps the cycle-boundary record and release's authorship intact"
+      ],
+      "cons": [
+        "Loses HMR-on-data-change (manual refresh instead)",
+        "Validation moves from build time to request time",
+        "Larger refactor of seed.ts and route data flow"
+      ]
+    },
+    {
+      "label": "C",
+      "summary": "Compute git state live only and delete the snapshot ritual entirely",
+      "pros": [
+        "Removes a ritual outright",
+        "No freshness question left to ask"
+      ],
+      "cons": [
+        "Loses the cycle-boundary historical record (worktree issues as-seen-at-merge)",
+        "release loses its explicit accounting step, weakening the merge ceremony"
+      ]
+    }
+  ],
+  "chosen": "B",
+  "decision": "A projects-registry file in the companion repo's docs/data/ lists consuming project roots; the cockpit loads all entity data server-side from those roots at request time, preserving parseOrThrow validation and loader-injected projectId. Git metadata (HEAD, branches, last-commit times) is computed live by a server function; git-state.json stays release-owned and release-written at cycle boundaries, now serving as the historical record — the Overview compares snapshot to live and flags divergence rather than trusting the snapshot blindly.",
+  "consequences": "seed.ts's hardcoded sibling globs are removed (supersedes that aspect of ADR-005's loader design — record in ADR-005 reconciliation at phase end; ADR-005's projectId-injection and graceful-degrade principles are unchanged). HMR-on-data-edit is given up in favour of request-time reads. Hard Rule 11c remains, but a skipped write now produces a visible stale banner (story 030) and a preflight failure (story 029) instead of silent rot. Stories 030 and 031 implement this decision.",
+  "relatedStoryIds": [
+    "030",
+    "031"
+  ],
+  "relatedOqIds": []
+}

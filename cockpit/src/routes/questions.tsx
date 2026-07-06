@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { openQuestions } from "@/data/seed";
+import { useCockpitData } from "@/data/data-context";
 import { StatusBadge } from "@/components/status-badge";
 import { AgentChip } from "@/components/agent-chip";
 import { useLocalState } from "@/lib/use-local-state";
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/questions")({
 type LocalMap = Record<string, { humanAnswer?: string; humanStatus?: OqStatus }>;
 
 function QuestionsPage() {
+  const { openQuestions, companionProjectId } = useCockpitData();
   const [local, setLocal] = useLocalState<LocalMap>("cockpit:oq", {});
   const [tab, setTab] = useState<OqStatus | "all">("all");
   const gather = useGather();
@@ -37,14 +38,24 @@ function QuestionsPage() {
 
   // Debounced server-side save to docs/data/local/answers.json (ADR-008)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const persistAnswers = useCallback((data: LocalMap) => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
-      saveHumanInput({ data: { filename: "answers.json", content: data } }).catch(() => {
-        /* silent — localStorage is the fallback */
-      });
-    }, 300);
-  }, []);
+  const persistAnswers = useCallback(
+    (data: LocalMap) => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(() => {
+        // Tagged per project (story 035): the filename and payload both carry
+        // the projectId so the coordinator can route answers unambiguously.
+        saveHumanInput({
+          data: {
+            filename: `answers.${projectId}.json`,
+            content: { projectId, answers: data },
+          },
+        }).catch(() => {
+          /* silent — localStorage is the fallback */
+        });
+      }, 300);
+    },
+    [projectId],
+  );
 
   const merged: OpenQuestion[] = useMemo(
     () =>
@@ -55,7 +66,7 @@ function QuestionsPage() {
           humanAnswer: local[q.id]?.humanAnswer,
           humanStatus: local[q.id]?.humanStatus,
         })),
-    [local, projectId],
+    [local, projectId, openQuestions],
   );
 
   // scroll to hash
@@ -92,7 +103,10 @@ function QuestionsPage() {
       title: "Gather answers for chat",
       explainer:
         "Your answers are saved to docs/data/local/. Copy this trigger and paste it in the coordinator chat.",
-      trigger: "parse answers",
+      trigger:
+        projectId === companionProjectId
+          ? "parse answers"
+          : `parse answers (project: ${projectId})`,
       meter: `${answered.length} of ${merged.length} answered`,
     });
 

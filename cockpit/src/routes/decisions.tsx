@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { adrs } from "@/data/seed";
+import { useCockpitData } from "@/data/data-context";
+import type { Adr } from "@/data/types";
 import { StatusBadge } from "@/components/status-badge";
 import { useFeatureFilter } from "@/components/filter-context";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/decisions")({
 });
 
 function DecisionsLayout() {
+  const { adrs } = useCockpitData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { projectId } = useFeatureFilter();
   const projectAdrs = adrs.filter((a) => a.projectId === projectId);
@@ -54,7 +56,7 @@ function DecisionsLayout() {
   );
 }
 
-function IndexRow({ adr, active }: { adr: (typeof adrs)[number]; active: boolean }) {
+function IndexRow({ adr, active }: { adr: Adr; active: boolean }) {
   return (
     <Link
       to="/decisions/$adrId"

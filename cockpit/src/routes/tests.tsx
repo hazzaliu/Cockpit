@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { featureById, testPlans } from "@/data/seed";
+import { useCockpitData } from "@/data/data-context";
+import { useProjectScope } from "@/data/use-project-scope";
 import { useLocalState } from "@/lib/use-local-state";
 import { useFeatureFilter } from "@/components/filter-context";
 import { StatusBadge } from "@/components/status-badge";
@@ -24,20 +25,30 @@ export const Route = createFileRoute("/tests")({
 type LocalMap = Record<string, Record<number, { result: StepResult; comment?: string }>>;
 
 function TestsPage() {
+  const { testPlans, companionProjectId } = useCockpitData();
   const [local, setLocal] = useLocalState<LocalMap>("cockpit:tests", {});
   const { feature, projectId } = useFeatureFilter();
   const gather = useGather();
 
   // Debounced server-side save to docs/data/local/test-results.json (ADR-008)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const persistResults = useCallback((data: LocalMap) => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
-      saveHumanInput({ data: { filename: "test-results.json", content: data } }).catch(() => {
-        /* silent — localStorage is the fallback */
-      });
-    }, 300);
-  }, []);
+  const persistResults = useCallback(
+    (data: LocalMap) => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(() => {
+        // Tagged per project (story 035).
+        saveHumanInput({
+          data: {
+            filename: `test-results.${projectId}.json`,
+            content: { projectId, results: data },
+          },
+        }).catch(() => {
+          /* silent — localStorage is the fallback */
+        });
+      }, 300);
+    },
+    [projectId],
+  );
 
   useEffect(() => {
     const hash = window.location.hash.slice(1);
@@ -62,7 +73,7 @@ function TestsPage() {
           return o ? { ...s, ...o } : s;
         }),
       }));
-  }, [local, projectId]);
+  }, [local, projectId, testPlans]);
 
   const visible = feature === "all" ? merged : merged.filter((p) => p.featureId === feature);
 
@@ -88,7 +99,10 @@ function TestsPage() {
       title: "Gather test results for chat",
       explainer:
         "Your results are saved to docs/data/local/. Copy this trigger and paste it in the coordinator chat.",
-      trigger: "process test results",
+      trigger:
+        projectId === companionProjectId
+          ? "process test results"
+          : `process test results (project: ${projectId})`,
       meter: `${marked.length} of ${total} marked`,
     });
 
@@ -129,6 +143,7 @@ function Plan({
   plan: TestPlan;
   onChange: (idx: number, patch: Partial<TestStep>) => void;
 }) {
+  const { featureById } = useProjectScope();
   const feat = featureById(plan.featureId);
   const counts = {
     pass: plan.steps.filter((s) => s.result === "pass").length,

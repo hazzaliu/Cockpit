@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { projects } from "@/data/seed";
+import { useCockpitData } from "@/data/data-context";
 
 type FilterValue = "all" | string;
 
@@ -11,7 +11,7 @@ interface Ctx {
 }
 
 const FilterCtx = createContext<Ctx>({
-  projectId: projects[0]?.id ?? "",
+  projectId: "",
   setProjectId: () => {},
   feature: "all",
   setFeature: () => {},
@@ -20,6 +20,7 @@ const FilterCtx = createContext<Ctx>({
 const STORAGE_KEY = "cockpit:projectId";
 
 export function FilterProvider({ children }: { children: ReactNode }) {
+  const { projects } = useCockpitData();
   const [projectId, setProjectIdState] = useState<string>(() => {
     if (typeof window === "undefined") return projects[0]?.id ?? "";
     try {

@@ -1,0 +1,84 @@
+{
+  "id": "029",
+  "featureId": "f-cockpit-hardening",
+  "title": "Release preflight gate bundles all mechanical checks",
+  "owner": "developer",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Preflight bundles all three checks; STOP semantics verified; gate correctly fails mid-cycle on git-fresh",
+  "adrRefs": [
+    "ADR-010"
+  ],
+  "epicSource": "ADR-010",
+  "userStory": "As the release agent, I want a single preflight command that runs every mechanical check before a merge or push, so Hard Rules become exit codes and a violation stops the cycle instead of slipping through.",
+  "acceptanceCriteria": [
+    {
+      "text": "npm run preflight -- --base <ref> runs, in order: schema validation over all entity files, ownership-diff validation (story 028) over the branch-vs-base diff, and a git-state freshness check (git-state.json generatedAt/branches vs actual git HEAD)."
+    },
+    {
+      "text": "Each check reports pass/fail with a one-line reason; any failure exits nonzero."
+    },
+    {
+      "text": "release.md gains a Hard Rule: run preflight before every merge or push; nonzero exit = STOP and report, no override."
+    },
+    {
+      "text": "bmad-workflow.md's phase-close checklist references preflight as the merge gate."
+    }
+  ],
+  "technicalNotes": "Thin orchestrator script; each check already exists or lands in 028/030 — do not reimplement, import. Freshness check compares git-state.json against git for-each-ref output; tolerance: stale if HEAD commit not reflected or generatedAt older than the newest commit on a listed branch.",
+  "dependencies": [
+    "028"
+  ],
+  "outOfScope": "CI/remote enforcement; auto-fixing violations; gating on cockpit UI staleness flags (story 030 surfaces those to humans).",
+  "verificationPlan": [
+    {
+      "command": "Run preflight on a clean branch",
+      "checks": "All checks pass, exit zero, summary printed."
+    },
+    {
+      "command": "Run preflight after an out-of-region edit and after a stale git-state.json",
+      "checks": "Exit nonzero in both cases; failing check identified by name."
+    }
+  ],
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-hardening",
+    "commit": "1bf4b26",
+    "filesTouched": [
+      "cockpit/scripts/preflight.ts (new — schema → ownership → git-fresh, PASS/FAIL per check, nonzero on any failure)",
+      "agents/release.md (new Hard Rule 12: preflight before every merge/push, no override)",
+      "bmad-workflow.md (merge step now runs preflight before release merges)",
+      "cockpit/package.json (script: preflight)"
+    ],
+    "notes": [
+      "Checks are imported from load-fs / ownership-check / flags — nothing reimplemented.",
+      "git-fresh intentionally fails mid-cycle until release rewrites git-state.json (Hard Rule 11c ordering documented in Hard Rule 12)."
+    ],
+    "verificationRun": [
+      "npm run preflight -- --base main on this branch: schema PASS (31 stories/6 features/11 ADRs), ownership PASS (7 changed files clean), git-fresh FAIL (snapshot on main, repo on feat/cockpit-hardening) → exit 1 as designed"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "Single command runs schema → ownership → git-fresh in order",
+        "evidence": "ran `npm run preflight -- --base main` — output shows the three checks in order: schema PASS (31 stories/6 features/11 ADRs/5 questions/5 test plans), ownership PASS (7 changed files clean), git-fresh FAIL (snapshot on main, repo on feat/cockpit-hardening) → exit 1. The git-fresh failure is correct mid-cycle behavior; release rewrites the snapshot at the boundary (documented in Hard Rule 12)."
+      },
+      {
+        "ac": "Per-check PASS/FAIL with one-line reason; any failure → nonzero",
+        "evidence": "observed [PASS]/[FAIL] lines each with a reason; exit code 1 with 'STOP. Do not merge or push.' on the failing run."
+      },
+      {
+        "ac": "release.md Hard Rule added",
+        "evidence": "ran `grep -n preflight agents/release.md` — Hard Rule 12: run before every merge/push, nonzero = STOP, no override, incl. the 11c ordering note."
+      },
+      {
+        "ac": "bmad-workflow.md references preflight as the merge gate",
+        "evidence": "ran `grep -n preflight bmad-workflow.md` — Mode B merge step now runs the preflight gate before release merges."
+      }
+    ],
+    "fixRequests": []
+  }
+}

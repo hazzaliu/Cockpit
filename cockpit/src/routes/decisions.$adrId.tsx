@@ -1,6 +1,5 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { adrById, stories } from "@/data/seed";
-import type { Adr } from "@/data/types";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useProjectScope } from "@/data/use-project-scope";
 import { StatusBadge } from "@/components/status-badge";
 import { refLink } from "@/components/cross-link";
 import { Check, Lock } from "lucide-react";
@@ -15,11 +14,6 @@ export const Route = createFileRoute("/decisions/$adrId")({
       { name: "description", content: `Architecture Decision Record ${params.adrId}` },
     ],
   }),
-  loader: ({ params }) => {
-    const adr = adrById(params.adrId);
-    if (!adr) throw notFound();
-    return { adr };
-  },
   component: AdrDetail,
   notFoundComponent: () => (
     <div className="panel p-8 text-center text-sm text-muted-foreground">ADR not found.</div>
@@ -27,7 +21,15 @@ export const Route = createFileRoute("/decisions/$adrId")({
 });
 
 function AdrDetail() {
-  const { adr } = Route.useLoaderData() as { adr: Adr };
+  // Project-scoped resolution (ADR-012): two projects may both have this adrId.
+  const { adrById, stories } = useProjectScope();
+  const { adrId } = Route.useParams();
+  const adr = adrById(adrId);
+  if (!adr) {
+    return (
+      <div className="panel p-8 text-center text-sm text-muted-foreground">ADR not found.</div>
+    );
+  }
   const accepted = adr.status === "Accepted";
   const supRelated = stories.filter((s) => adr.relatedStoryIds.includes(s.id));
 

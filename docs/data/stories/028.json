@@ -1,0 +1,94 @@
+{
+  "id": "028",
+  "featureId": "f-cockpit-hardening",
+  "title": "Machine-readable ownership manifest + write validator",
+  "owner": "developer",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Manifest, validator, drift suite all verified; one defect found and fixed during QA (see report)",
+  "adrRefs": [
+    "ADR-010"
+  ],
+  "epicSource": "ADR-010",
+  "userStory": "As the coordinator, I want region ownership and status transitions declared in a machine-readable manifest and checked by a validator script, so an agent writing outside its region is caught mechanically instead of relying on prose Hard Rules.",
+  "acceptanceCriteria": [
+    {
+      "text": "A manifest (cockpit/src/data/ownership.ts, exported alongside the Zod schemas) declares, per entity type, each field region's owning agent(s) and every legal status/phase transition with the agent allowed to perform it — matching the tables currently in cockpit-stories/cockpit-features/cockpit-decisions SKILL.md."
+    },
+    {
+      "text": "A validator script (npm run validate:ownership -- --base <ref> --agent <role>) diffs entity JSON files against the base ref and exits nonzero listing any changed field outside the acting agent's regions or any illegal status transition."
+    },
+    {
+      "text": "The test suite asserts the manifest's field names exist in the entity schemas, so schema/manifest drift fails npm test."
+    },
+    {
+      "text": "The cockpit-* skills' ownership tables are updated to defer to the manifest as canonical (prose demoted to a mirror with a pointer), preserving the schema-wins convention."
+    }
+  ],
+  "technicalNotes": "Reuse zod schemas for field enumeration. Diff via git show <base>:<file> vs worktree, JSON-parsed and compared path-by-path; no AST needed. Region granularity: top-level fields, plus status-transition table keyed by (from, to) -> allowed agents. Agents self-run after edits (advisory mode); story 029 wires the same script into the release hard gate per ADR-010.",
+  "dependencies": [],
+  "outOfScope": "Blocking writes at the filesystem level; enforcing ownership inside the free-form impl block; CI integration.",
+  "verificationPlan": [
+    {
+      "command": "Synthesize a diff where qa edits a story's impl block, run validate:ownership --agent qa",
+      "checks": "Exit nonzero; violation names the file, field path, and owning agent."
+    },
+    {
+      "command": "Synthesize a diff where developer sets status Approved -> In Progress and adds impl, run validate:ownership --agent developer",
+      "checks": "Exit zero."
+    },
+    {
+      "command": "npm test",
+      "checks": "Manifest/schema drift suite passes; renaming a manifest field to a nonexistent one fails it."
+    }
+  ],
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-hardening",
+    "commit": "1bf4b26",
+    "filesTouched": [
+      "cockpit/src/data/ownership.ts (new — machine-readable region/transition manifest)",
+      "cockpit/scripts/ownership-check.ts (new — shared diff engine)",
+      "cockpit/scripts/validate-ownership.ts (new — CLI, strict + audit modes)",
+      "cockpit/src/data/ownership.test.ts (new — manifest/schema drift suite)",
+      "skills/cockpit-stories/SKILL.md, skills/cockpit-features/SKILL.md, skills/cockpit-decisions/SKILL.md (ownership tables demoted to mirrors of the manifest)",
+      "cockpit/package.json (script: validate:ownership; devDep: tsx)"
+    ],
+    "notes": [
+      "Manifest lives beside the Zod schemas; INJECTED_FIELDS guards projectId from ever being written to disk.",
+      "Strict mode (--agent <role>) enforces per-agent regions; audit mode (no agent) flags illegal transitions, unknown fields, and injected fields — used by the merge gate where per-change authorship is unknown.",
+      "Transition tables cover story.status, feature.phase, adr.status, question.status including initial values on creation."
+    ],
+    "verificationRun": [
+      "qa editing impl on a committed story → exit 1: 'impl is owned by developer, ui-dev, dba, not qa'",
+      "developer Approved→In Progress + impl → exit 0",
+      "Done→In Progress in audit mode → exit 1: illegal transition (no role may do this)",
+      "ownership.test.ts: 16 tests — bidirectional manifest↔schema coverage + enum validity"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "Machine-readable manifest declares regions + legal transitions per entity type",
+        "evidence": "Read cockpit/src/data/ownership.ts — OWNERSHIP covers story/feature/adr/question/test-plan/git-state with fields→roles and transition tables incl. initial values; INJECTED_FIELDS=[projectId]. Cross-checked against skills' prose tables: consistent."
+      },
+      {
+        "ac": "Validator diffs vs base ref and exits nonzero on out-of-region writes or illegal transitions",
+        "evidence": "ran `npm run validate:ownership -- --base HEAD --agent qa` after tampering story 001's impl → exit 1, 'impl is owned by developer, ui-dev, dba, not qa'. ran audit mode after setting 001 Done→In Progress → exit 1, 'no legal path exists'. Clean tree → exit 0."
+      },
+      {
+        "ac": "Test suite fails on manifest/schema drift",
+        "evidence": "ran `npx vitest run src/data/ownership.test.ts` — 16 tests: bidirectional field coverage (manifest⊆schema and schema⊆manifest, projectId excluded) plus transition-state enum validity, all passing."
+      },
+      {
+        "ac": "Skills defer to the manifest as canonical",
+        "evidence": "ran `grep -l ownership.ts ../skills/*/SKILL.md` — cockpit-stories, cockpit-features, cockpit-decisions each carry the canonical-source callout with the self-run command; tables demoted to mirrors."
+      }
+    ],
+    "fixRequests": [
+      "RESOLVED during QA: cumulative branch diffs squash multi-commit lifecycles, so the original direct-edge check false-positived on every normal feature branch (stories created-then-worked on one branch looked like they were *created* at In Review). Fixed in scripts/ownership-check.ts: legality for squashed diffs = reachability through the transition graph; direct edges still enforce per-agent ownership; truly unreachable hops (Done→In Progress) still fail. Re-verified both directions."
+    ]
+  }
+}

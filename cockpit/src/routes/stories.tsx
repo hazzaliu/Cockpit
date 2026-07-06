@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { features, stories, testPlans } from "@/data/seed";
+import { useCockpitData } from "@/data/data-context";
 import { useFeatureFilter } from "@/components/filter-context";
 import { StatusBadge } from "@/components/status-badge";
 import { refLink, CrossLinkText } from "@/components/cross-link";
@@ -41,6 +41,7 @@ const STATUS_OPTS: (StoryStatus | "all")[] = [
 const QA_OPTS: (QaVerdict | "all")[] = ["all", "none", "Approved", "Needs Changes", "Blocked"];
 
 function StoriesPage() {
+  const { features, stories, testPlans } = useCockpitData();
   const { feature, projectId } = useFeatureFilter();
   const [statusF, setStatusF] = useState<string>("all");
   const [qaF, setQaF] = useState<string>("all");
@@ -63,7 +64,7 @@ function StoriesPage() {
 
   const projectFeatures = useMemo(
     () => features.filter((f) => f.projectId === projectId),
-    [projectId],
+    [features, projectId],
   );
   const projectFeatureIds = useMemo(
     () => new Set(projectFeatures.map((f) => f.id)),
@@ -71,7 +72,7 @@ function StoriesPage() {
   );
   const projectStories = useMemo(
     () => stories.filter((s) => projectFeatureIds.has(s.featureId)),
-    [projectFeatureIds],
+    [stories, projectFeatureIds],
   );
 
   const owners = useMemo(

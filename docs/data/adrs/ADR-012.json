@@ -1,0 +1,55 @@
+{
+  "id": "ADR-012",
+  "title": "Entity identity stays per-project; every lookup, route, and cross-link resolves within a project scope",
+  "status": "Accepted",
+  "date": "2026-07-06",
+  "phase": "Portability",
+  "context": "Story and ADR ids are per-project ('028', 'ADR-010'). The loader injects projectId, but the context helpers (adrById, storyById) and the /decisions/$adrId route match the FIRST hit across all loaded projects — the day two projects both have an ADR-001, the detail page picks one arbitrarily. Cross-links (adrRefs, dependencies, relatedStoryIds, epicSource) are raw ids with no project qualifier, so referential integrity across the multi-project dataset cannot be checked. With the stated goal of running this process on all projects, collisions are a certainty, not a risk.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Globally unique ids — prefix every id with the project slug (ca-028, bm-ADR-001) and migrate existing data",
+      "pros": [
+        "Lookups stay one-argument",
+        "URLs need no project segment"
+      ],
+      "cons": [
+        "Migration touches every existing entity file and every cross-link",
+        "Agents must remember the prefix convention when authoring",
+        "Redundant: the loader already knows the project from the file's location"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Keep per-project ids; scope every lookup, route, and integrity rule by projectId (helpers take the active project; detail routes resolve within it)",
+      "pros": [
+        "Zero data migration — ids on disk unchanged",
+        "Matches how the data is already stored and loaded",
+        "Filter context already tracks the active project; lookups just honor it",
+        "Preflight can verify cross-links resolve within their own project"
+      ],
+      "cons": [
+        "Helpers gain a project argument (or must read the filter context)",
+        "Deep links are only unambiguous with the project in the URL or in localStorage state"
+      ]
+    },
+    {
+      "label": "C",
+      "summary": "Do nothing until a real collision appears",
+      "pros": [
+        "No work now"
+      ],
+      "cons": [
+        "Guaranteed to bite exactly when the second project adopts the process — the stated goal",
+        "Silent wrong-page behavior, the worst failure mode"
+      ]
+    }
+  ],
+  "chosen": "B",
+  "decision": "Ids remain per-project. The data context's lookup helpers become project-scoped (resolving within the active project from the filter context; an explicit projectId parameter overrides). The /decisions/$adrId detail route resolves within the active project. Cross-link fields (adrRefs, dependencies, relatedStoryIds, epicSource where it names an ADR) are defined as intra-project references, and preflight gains a referential-integrity check: every cross-link must resolve to an existing entity in the same project.",
+  "consequences": "No data migration. Component code that calls adrById/storyById is touched once to pass or inherit scope. Cross-project references remain unsupported by design — if a future need arises, a qualified form ({ projectId, id }) can be introduced by a new ADR. Preflight failing on dangling refs will surface pre-existing broken links the day the check lands; fixing those is part of the story. Story 033 implements this decision.",
+  "relatedStoryIds": [
+    "033"
+  ],
+  "relatedOqIds": []
+}

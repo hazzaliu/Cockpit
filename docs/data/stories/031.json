@@ -1,0 +1,99 @@
+{
+  "id": "031",
+  "featureId": "f-cockpit-hardening",
+  "title": "Registry-driven server-side data loading replaces hardcoded globs",
+  "owner": "developer",
+  "status": "Done",
+  "qa": "Approved",
+  "qaNote": "Registry-driven server-side loading verified end to end incl. third-project add and corrupt-file failure",
+  "adrRefs": [
+    "ADR-011",
+    "ADR-005"
+  ],
+  "epicSource": "ADR-011",
+  "userStory": "As the coordinator, I want the cockpit to load project data server-side from a registry file, so adding a project is one registry entry instead of editing the shared app's source, and the UI always reflects what is on disk.",
+  "acceptanceCriteria": [
+    {
+      "text": "A registry file (docs/data/projects-registry.json in the companion repo) lists consuming project roots; the loader reads each root's docs/data/ at request time via node:fs — the import.meta.glob patterns in seed.ts are gone."
+    },
+    {
+      "text": "Adding a third project requires only a registry entry — no change under cockpit/src."
+    },
+    {
+      "text": "Load-time validation is preserved: every file passes its Zod schema via parseOrThrow with the offending file path in the error; projectId is still injected, never stored on disk."
+    },
+    {
+      "text": "Graceful degrade is preserved: a registered but absent repo contributes nothing and renders a note, not an error."
+    },
+    {
+      "text": "All five routes render unchanged against the same data; seed.test.ts validation suite still runs against all entity files."
+    }
+  ],
+  "technicalNotes": "TanStack Start route loaders calling a server fn (loadAllProjects) replacing the module-scope seed import. Registry entries: { id, root } with roots relative to the companion repo. HMR-on-data-change is lost by leaving glob — acceptable; the Reload affordance plus request-time reads supersede it (see ADR-011 consequences). Supersedes the hardcoded-siblings aspect of ADR-005; note it in ADR-005 reconciliation at phase end.",
+  "dependencies": [],
+  "outOfScope": "Per-project git-state (still companion-repo-only, ADR-005 deferral stands); remote/deployed multi-repo access; watching for file changes (manual refresh is fine).",
+  "verificationPlan": [
+    {
+      "command": "Add a temp project root with one valid story to the registry, reload /stories",
+      "checks": "Story appears under the new project without any cockpit/src change; removing the dir degrades gracefully."
+    },
+    {
+      "command": "Corrupt one entity file, reload",
+      "checks": "Error names the exact file path; npm test fails on the same file."
+    }
+  ],
+  "revisionLog": [],
+  "impl": {
+    "branch": "feat/cockpit-hardening",
+    "commit": "1bf4b26",
+    "filesTouched": [
+      "docs/data/projects-registry.json (new — project roots registry)",
+      "cockpit/src/data/load-fs.ts (new — registry-driven fs loader, parseOrThrow preserved, projectId injected)",
+      "cockpit/src/data/data-context.tsx (new — DataProvider/useCockpitData)",
+      "cockpit/src/server/load-data.ts (new — server fn feeding the root loader)",
+      "cockpit/src/routes/__root.tsx (loader + DataProvider wiring)",
+      "9 consumer modules rewired from module-scope seed imports to useCockpitData()",
+      "cockpit/src/data/seed.ts (emptied — marked for deletion; authored in an environment that cannot unlink files)",
+      "cockpit/src/data/seed.test.ts (rewritten against load-fs, registry-driven)",
+      "cockpit/src/data/types.ts (Story gains projectId — pre-existing drift vs other entities)"
+    ],
+    "notes": [
+      "import.meta.glob is gone; data is read from disk per request via the root route loader, so the UI reflects disk state on refresh without rebuild.",
+      "TanStack Start's serializability checker rejects Story.impl (Record<string, unknown>) at the type level; payload crosses the wire through a contained Json cast in load-data.ts and back at the single call site in __root.tsx.",
+      "decisions.$adrId's route loader (module-scope adrById) became a component-level lookup with a not-found panel."
+    ],
+    "verificationRun": [
+      "Temp project added via registry entry only → its feature appears with projectId 'demo-project'; removal degrades gracefully",
+      "Corrupt entity file → load error names the exact path; same file fails seed.test.ts",
+      "npm run build + vite preview: /, /stories, /decisions/ADR-011, /questions all SSR real data (200)",
+      "Full suite: 51 tests, tsc clean, eslint 0 errors"
+    ]
+  },
+  "qaReport": {
+    "verdict": "Approved",
+    "confidence": "high",
+    "perAc": [
+      {
+        "ac": "Registry file drives fs loading at request time; globs gone",
+        "evidence": "ran `grep -rn import.meta.glob src` — only two explanatory comments remain, no live call. Root route loader → loadCockpitData server fn → load-fs.ts readdir/readFile per registered root."
+      },
+      {
+        "ac": "Third project = one registry entry, no cockpit/src change",
+        "evidence": "Created /tmp demo-project with project.json + one feature, appended a registry entry, ran loadAllData → projects [claude-agents, demo-project], feature carried projectId demo-project. Removed dir → graceful degrade, no error."
+      },
+      {
+        "ac": "Validation preserved with file path; projectId injected, never on disk",
+        "evidence": "Wrote a malformed feature file → load error names the exact path; same file fails seed.test.ts. Ownership validator rejects projectId written to disk (INJECTED_FIELDS)."
+      },
+      {
+        "ac": "Graceful degrade for registered-but-absent repos",
+        "evidence": "budget-master-kilo is registered and absent in this checkout; loadAllData succeeds; seed.test.ts asserts not-throw."
+      },
+      {
+        "ac": "Routes render unchanged; validation suite runs against all entity files",
+        "evidence": "vite preview SSR checks: /, /stories (story 028 content), /decisions/ADR-011, /questions all 200 with real data. Full suite 51/51; tsc clean; eslint 0 errors."
+      }
+    ],
+    "fixRequests": []
+  }
+}

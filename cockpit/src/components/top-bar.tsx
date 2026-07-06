@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useFeatureFilter } from "@/components/filter-context";
-import { features, projects } from "@/data/seed";
+import { useCockpitData } from "@/data/data-context";
 import {
   Select,
   SelectContent,
@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { GlobalSearch } from "@/components/global-search";
 
 export function TopBar() {
+  const { features, projects } = useCockpitData();
   const { projectId, setProjectId, feature, setFeature } = useFeatureFilter();
   const [open, setOpen] = useState(false);
   const project = projects.find((p) => p.id === projectId) ?? projects[0];

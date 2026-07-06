@@ -17,10 +17,11 @@ import {
   Scale,
   TestTube2,
 } from "lucide-react";
-import { featureIdsForProject, openQuestions, stories, testPlans } from "@/data/seed";
+import { useCockpitData } from "@/data/data-context";
 import { useFeatureFilter } from "@/components/filter-context";
 
 export function AppSidebar() {
+  const { featureIdsForProject, openQuestions, stories, testPlans } = useCockpitData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { projectId } = useFeatureFilter();
   const fids = featureIdsForProject(projectId);

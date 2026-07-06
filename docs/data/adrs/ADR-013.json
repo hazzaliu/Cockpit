@@ -1,0 +1,53 @@
+{
+  "id": "ADR-013",
+  "title": "Git state goes per-project: release writes each project's snapshot in that project's repo; the cockpit compares each against live git per registered root",
+  "status": "Accepted",
+  "date": "2026-07-06",
+  "phase": "Portability",
+  "context": "git-state.json, liveGitMeta, the Overview branch panels, and preflight's git-fresh check all target the companion repo only (the ADR-005 phase-2 deferral, reaffirmed as a known limit in ADR-011). With one active project that was tolerable; with the process running across all projects, the Overview shows the WRONG repo's branches when any other project is selected, and git-fresh guards only the companion. liveGitMeta(root) already takes an arbitrary path, and the registry already knows every project root — the machinery is one step from multi-repo.",
+  "options": [
+    {
+      "label": "A",
+      "summary": "Status quo — companion-repo git state only",
+      "pros": [
+        "No work"
+      ],
+      "cons": [
+        "Overview is misleading for every non-companion project",
+        "Release's cycle-boundary ritual is unguarded outside the companion repo"
+      ]
+    },
+    {
+      "label": "B",
+      "summary": "Per-project: release writes docs/data/git-state.json in EACH project's repo at that project's cycle boundaries; the loader reads it per root; live git is computed per registered root; Overview and git-fresh are scoped to the selected project",
+      "pros": [
+        "Overview shows the selected project's actual repo",
+        "Same snapshot-as-record + live-compare design as ADR-011, applied uniformly",
+        "Release's contract is unchanged in shape — just executed per project repo",
+        "git-fresh guards every project's merge, not only the companion's"
+      ],
+      "cons": [
+        "Release must know which repo it is operating in (it already does — it runs there)",
+        "Loader and flags gain a per-project dimension"
+      ]
+    },
+    {
+      "label": "C",
+      "summary": "Live-only for all projects — drop snapshots everywhere",
+      "pros": [
+        "No ritual at all"
+      ],
+      "cons": [
+        "Loses the cycle-boundary historical record ADR-011 deliberately kept",
+        "Contradicts a decision accepted days ago without new evidence against it"
+      ]
+    }
+  ],
+  "chosen": "B",
+  "decision": "Git state becomes per-project with the ADR-011 pattern applied uniformly: each project's docs/data/git-state.json is written by release at that project's cycle boundaries and read by the loader per registered root; live git metadata is computed per root; the Overview branch panels, the stale banner, and preflight's git-fresh check all scope to the project in question. The companion repo is simply one registered project among others.",
+  "consequences": "GitState moves from a single object to a per-project map in the loaded data (schema addition, not mutation — per-project files keep the existing GitStateSchema). cockpit-git-state SKILL.md and release.md Hard Rule 11c are updated to say 'in the project repo you are releasing'. Absent snapshots in newly onboarded projects show the existing 'No git snapshot' flag rather than erroring. Story 034 implements this decision.",
+  "relatedStoryIds": [
+    "034"
+  ],
+  "relatedOqIds": []
+}

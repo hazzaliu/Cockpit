@@ -8,7 +8,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { adrs, openQuestions, stories } from "@/data/seed";
+import { useCockpitData } from "@/data/data-context";
 import { useFeatureFilter } from "@/components/filter-context";
 import { ClipboardList, HelpCircle, Scale, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -30,6 +30,7 @@ type Hit = {
  * title (case-insensitive includes) once 3+ characters are typed.
  */
 export function GlobalSearch() {
+  const { adrs, openQuestions, stories } = useCockpitData();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
@@ -100,7 +101,7 @@ export function GlobalSearch() {
       }));
 
     return [...storyHits, ...adrHits, ...oqHits];
-  }, [active, trimmed, navigate, projectId]);
+  }, [active, trimmed, navigate, projectId, adrs, openQuestions, stories]);
 
   return (
     <>
